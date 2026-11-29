@@ -332,7 +332,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------------- ROUTE ---------------- */
 const h=clean(location.hash.slice(1));
-if(h.length===6)startViewer(h);
+if(h==='CAM')startCamera();
+else if(h.length===6)startViewer(h);
 else if(store.get('hc-role')==='camera')startCamera();
 else{show('start');const w=store.get('hc-watch');if(w)$('joinCode').value=w}
 }
