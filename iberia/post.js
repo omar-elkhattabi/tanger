@@ -19,9 +19,9 @@ void main(){vec3 c=texture2D(tC,u).rgb;float d=texture2D(tD,u).r;vec3 P=vp(u);fl
  vec3 a4=texture2D(tA,u).rgb;float ao=a4.r;float lum=dot(c,vec3(.3,.6,.1));ao=mix(ao,1.,smoothstep(1.2,4.,lum)*.5);c*=d<1.?mix(vec3(1.),vec3(ao,ao*1.0,ao),1.):vec3(1.);
  float sd=max(0.,dot(rd,S));vec3 hz=mix(vec3(.62,.78,.98),vec3(1.7,1.42,1.08),pow(sd,5.)*.85)*1.05;if(d<1.){float f=.93*(1.-exp(-max(0.,z-12.)*.0010));c=mix(c,hz,f);}else c*=1.;
  c+=texture2D(tB,u).rgb*.055;c+=vec3(1.,.82,.58)*pow(sd,10.)*.05;
- c*=ex;c=gt(max(c,0.));float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,1.10);c=mix(c,c*vec3(1.025,1.,.955),smoothstep(.25,.95,g));c=mix(c*vec3(.965,.995,1.05),c,smoothstep(0.,.35,g));
+ c*=ex;c=gt(max(c,0.));float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,1.16);c=mix(c,c*vec3(1.025,1.,.955),smoothstep(.25,.95,g));c=mix(c*vec3(.965,.995,1.05),c,smoothstep(0.,.35,g));
  vec2 q=u-.5;c*=1.-.34*dot(q,q);c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
- float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c+=(n-.5)*.012;gl_FragColor=vec4(c,1.);}`,{...D,tC:v(null),tA:v(null),tB:v(null),S:v(sun),cw:v(new T.Matrix4()),ex:v(.90)});
+ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c+=(n-.5)*.012;gl_FragColor=vec4(c,1.);}`,{...D,tC:v(null),tA:v(null),tB:v(null),S:v(sun),cw:v(new T.Matrix4()),ex:v(1.04)});
   // smooth the last stair-steps once the picture is in screen tones
   this.aa=M(`uniform sampler2D t;uniform vec2 d;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}void main(){vec3 m=texture2D(t,u).rgb;float nw=L(texture2D(t,u+vec2(-d.x,d.y)*.5).rgb),ne=L(texture2D(t,u+vec2(d.x,d.y)*.5).rgb),sw=L(texture2D(t,u-vec2(d.x,d.y)*.5).rgb),se=L(texture2D(t,u+vec2(d.x,-d.y)*.5).rgb),c=L(m),lo=min(c,min(min(nw,ne),min(sw,se))),hi=max(c,max(max(nw,ne),max(sw,se)));if(hi-lo<max(.045,hi*.10)){gl_FragColor=vec4(m,1.);return;}vec2 g=vec2((sw+se)-(nw+ne),(nw+sw)-(ne+se));float k=max((nw+ne+sw+se)*.03125,.0078),rc=1./(min(abs(g.x),abs(g.y))+k);g=clamp(g*rc,-8.,8.)*d;vec3 a=.5*(texture2D(t,u+g*(1./3.-.5)).rgb+texture2D(t,u+g*(2./3.-.5)).rgb),b=a*.5+.25*(texture2D(t,u-g*.5).rgb+texture2D(t,u+g*.5).rgb);float l=L(b);gl_FragColor=vec4(l<lo||l>hi?a:b,1.);}`,{t:v(null),d:v(new T.Vector2())});
   this.size()}
