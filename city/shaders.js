@@ -160,8 +160,10 @@ uniform mat3 u_r2n; uniform vec2 u_tan; uniform vec3 u_sun, u_sunc, u_amb, u_gnd
 ` + COMMON + `
 float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a*vn(p); p = mat2(1.6, 1.2, -1.2, 1.6)*p+3.1; a *= .5; } return s; }
 void main(){ vec2 uv = v_textureCoordinates; vec4 src = texture(colorTexture, uv); 
-  vec3 c = src.rgb; vec2 tx = 1./czm_viewport.zw;
-  if (src.a >= .999) { float nb = min(min(texture(colorTexture, uv+vec2(0., tx.y)).a, texture(colorTexture, uv+vec2(0., 2.*tx.y)).a), min(texture(colorTexture, uv+vec2(tx.x, 0.)).a, texture(colorTexture, uv-vec2(tx.x, 0.)).a)); vec3 lo = texture(colorTexture, uv-vec2(0., 3.*tx.y)).rgb; if (nb < .5 && dot(src.rgb, vec3(1.)) < .45*dot(lo, vec3(1.))) src = vec4(0.); }   // a dark seam can appear where far tiles meet the sky
+  vec3 c; vec2 tx = 1./czm_viewport.zw;
+  float nb = min(src.a, min(min(texture(colorTexture, uv+vec2(0., tx.y)).a, texture(colorTexture, uv+vec2(0., 2.*tx.y)).a), min(texture(colorTexture, uv+vec2(tx.x, tx.y)).a, texture(colorTexture, uv+vec2(-tx.x, tx.y)).a)));
+  if (nb < .98 && src.a > .002) { vec4 lo = texture(colorTexture, uv-vec2(0., 4.*tx.y)); vec3 own = src.rgb/src.a; if (lo.a > .98 && dot(own, vec3(1.)) < .85*dot(lo.rgb, vec3(1.))) src.rgb = lo.rgb*src.a; }   // far tiles leave a dark seam against the sky
+  c = src.rgb;
   if (src.a < .999) { vec3 r = normalize(u_r2n*vec3((uv*2.-1.)*u_tan, -1.)); vec3 s = skyBase(normalize(vec3(r.xy, max(r.z, 0.)+.002)));
     float y = max(r.z, 0.); vec2 p = r.xy/(y+.09); float b = fbm(p*1.05+u_time*.0022), b2 = fbm(p*2.6+vec2(9., 4.)-u_time*.003); float cv = smoothstep(.54, .82, b*.72+b2*.34)*smoothstep(.015, .16, y);
     float cs = max(dot(r, u_sun), 0.); float th = fbm(p*1.05+u_sun.xy*.18+u_time*.0022); vec3 cl = u_sunc*(.10+.24*(1.-smoothstep(.35, .75, th))+pow(cs, 10.)*.35)+u_amb*.75+u_glow*.10; s = mix(s, cl, cv*.72);
