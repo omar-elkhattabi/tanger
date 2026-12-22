@@ -17,7 +17,7 @@ void main(){float d0=texture2D(tD,u).r;if(d0>=1.){gl_FragColor=vec4(1.,1.,0.,1.)
 vec3 gt(vec3 x){const float P=1.,a=1.02,m=.24,l=.36,c=1.2,b=0.;float l0=(P-m)*l/a,S0=m+l0,S1=m+a*l0,C2=a*P/(P-S1);vec3 w0=1.-smoothstep(0.,m,x),w2=step(m+l0,x),w1=1.-w0-w2;return m*pow(x/m,vec3(c))*w0+(m+a*(x-m))*w1+(P-(P-S1)*exp(-C2*(x-S0)/P))*w2;}
 void main(){vec3 c=texture2D(tC,u).rgb;float d=texture2D(tD,u).r;vec3 P=vp(u);float z=length(P);vec3 rd=normalize((cw*vec4(P,0.)).xyz);
  vec3 a4=texture2D(tA,u).rgb;float ao=a4.r;float lum=dot(c,vec3(.3,.6,.1));ao=mix(ao,1.,smoothstep(1.2,4.,lum)*.5);c*=d<1.?mix(vec3(1.),vec3(ao,ao*1.0,ao),1.):vec3(1.);
- float sd=max(0.,dot(rd,S));vec3 hz=mix(vec3(.62,.78,.98),vec3(1.7,1.42,1.08),pow(sd,5.)*.85)*1.05;if(d<1.){float f=1.-exp(-max(0.,z-12.)*.00125);c=mix(c,hz,f);}else c*=1.;
+ float sd=max(0.,dot(rd,S));vec3 hz=mix(vec3(.62,.78,.98),vec3(1.7,1.42,1.08),pow(sd,5.)*.85)*1.05;if(d<1.){float f=.93*(1.-exp(-max(0.,z-12.)*.0010));c=mix(c,hz,f);}else c*=1.;
  c+=texture2D(tB,u).rgb*.055;c+=vec3(1.,.82,.58)*pow(sd,10.)*.05;
  c*=ex;c=gt(max(c,0.));float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,1.10);c=mix(c,c*vec3(1.025,1.,.955),smoothstep(.25,.95,g));c=mix(c*vec3(.965,.995,1.05),c,smoothstep(0.,.35,g));
  vec2 q=u-.5;c*=1.-.34*dot(q,q);c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
