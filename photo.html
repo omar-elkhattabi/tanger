@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tanger</title><meta name="theme-color" content="#2f5f7a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#14232c;--soft:#53656f;--card:#fff;--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f5f7a;color:var(--ink);font:400 16px/1.35 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #14232c;outline-offset:2px}
+#map{position:fixed;inset:0;touch-action:none;opacity:0;transition:opacity .8s}#map.on{opacity:1}
+#street{position:fixed;inset:0;z-index:6;background:#0d1418;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+#street.on{opacity:1;visibility:visible;transition:opacity .7s}
+#street iframe{position:absolute;border:0;inset:0;width:100%;height:100%}
+#tomap{position:fixed;z-index:7;left:16px;bottom:calc(34px + var(--b));height:52px;padding:0 24px;border-radius:26px;background:#fff;font-weight:600;font-size:17px;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .4s}#tomap.on{opacity:1;visibility:visible}
+#pin{position:fixed;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:5px solid #c8412f;box-shadow:0 2px 12px rgba(0,0,0,.5);pointer-events:none;display:none}
+#note{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(120px + var(--b));background:#14232c;color:#fff;padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;width:max-content;max-width:86vw}#note.on{opacity:1}
+.cesium-viewer-bottom{display:block!important;left:12px!important;right:auto!important;bottom:calc(2px + var(--b))!important;opacity:.8;transform:scale(.72);transform-origin:left bottom}
+#names{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.n{position:absolute;left:0;top:0;padding:8px 6px;white-space:nowrap;text-align:center;color:#fff;font-weight:600;font-size:14px;line-height:1.15;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;text-shadow:0 0 3px rgba(8,18,26,.85),0 0 10px rgba(8,18,26,.7)}
+.n.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
+.n::before{content:"";display:block;width:9px;height:9px;margin:0 auto 5px;border-radius:50%;background:#fff;border:2px solid #14232c}
+.n.d{pointer-events:none;font-size:17px;font-weight:500}.n.d::before{display:none}
+#panel{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(42px + var(--b));background:var(--card);border-radius:18px;box-shadow:0 8px 28px rgba(8,22,32,.28);overflow:hidden;display:flex;flex-direction:column;max-height:min(66vh,560px)}
+@media(min-width:760px){#panel{left:20px;right:auto;width:360px;top:20px;bottom:auto;max-height:calc(100vh - 80px)}}
+#row{display:flex;align-items:center;height:56px;flex:none;padding:0 6px 0 18px;gap:12px}
+#row svg{flex:none}#q{flex:1;height:56px;outline:0;font-size:17px}#q::placeholder{color:var(--soft)}#q::-webkit-search-cancel-button{display:none}
+#x{height:44px;padding:0 14px;font-weight:600;display:none}#panel.open #x{display:block}
+#list{display:none;overflow:auto;padding:0 8px 12px;-webkit-overflow-scrolling:touch}#panel.open #list{display:block}
+@media(max-width:759px){#panel{flex-direction:column-reverse}#list{padding:12px 8px 0}}
+#list h2{margin:14px 12px 2px;font-size:14px;font-weight:500;color:var(--soft)}
+#list button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:14px;padding:6px 12px;border-radius:10px;text-align:left}
+#list button span+span{color:var(--soft);white-space:nowrap}@media(hover:hover){#list button:hover{background:#eef2f3}}
+#north{position:fixed;z-index:2;right:12px;top:calc(12px + var(--t));width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:0 4px 16px rgba(8,22,32,.25);display:grid;place-items:center}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:40px;pointer-events:none}
+</style></head><body>
+<div id="msg"></div><div id="map" aria-label="Tanger"></div><div id="names"></div><div id="pin"></div><div id="note" role="status"></div>
+<div id="street"></div><button id="tomap">Map</button>
+<button id="north" aria-label="Face north"><svg id="needle" width="16" height="30" viewBox="0 0 16 30"><path d="M8 1 14 15H2Z" fill="#c8412f"/><path d="M8 29 2 15h12Z" fill="#b9c4c9"/></svg></button>
+<div id="panel"><div id="row"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#53656f" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="m13.2 13.2 4.6 4.6"/></svg><input id="q" type="search" placeholder="Tanger" aria-label="Search" autocomplete="off"><button id="x">Close</button></div><div id="list"></div></div>
+<script type="module" src="map/app.js"></script></body></html>
