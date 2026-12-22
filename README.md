@@ -6,3 +6,5 @@ Stand anywhere in Tangier. 360 views: Google Street View and photo spheres, thro
 `iberia/` is the Place Iberia quarter as a district you walk and drive through. Building outlines, streets, crossings and trees are traced from the aerial photo and OpenStreetMap; storeys are counted from the photo; window and door designs are not copied from each building.
 Credits: OpenStreetMap contributors (ODbL); Esri World Imagery (tracing reference); Poly Haven (CC0) textures, sky, tree, lamp; people from Avaturn, Avatar SDK and Ready Player Me (non-commercial use); movement from Mixamo via three.js; three.js.
 Building fronts, storeys, shop signs, lamps, kerbs and the school wall were read off street photos on Mapillary by kaartcam (3 April 2018) and tangermycity (8 August 2017), CC BY-SA 4.0: https://www.mapillary.com/app/?lat=35.7814&lng=-5.8208&z=16
+
+Cars (Sketchfab, CC BY 4.0, simplified and recoloured; via github.com/cadusr/obd-car-models): Renault Logan 2004 by Denis Petrushin; 2011 Dacia Duster by razor24; 2025 Renault Captur, 2008 Peugeot 307 and 2015 Citroën C3 by tonielpro520; Fiat Doblo MK1 by Merc_TV; Renault Master and Renault Fluence by Nieve5677.
