@@ -21,7 +21,7 @@ void main(){vec3 c=texture2D(tC,u).rgb;float d=texture2D(tD,u).r;vec3 P=vp(u);fl
  c+=texture2D(tB,u).rgb*.055;c+=vec3(1.,.82,.58)*pow(sd,10.)*.05;
  c*=ex;c=gt(max(c,0.));float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,1.10);c=mix(c,c*vec3(1.025,1.,.955),smoothstep(.25,.95,g));c=mix(c*vec3(.965,.995,1.05),c,smoothstep(0.,.35,g));
  vec2 q=u-.5;c*=1.-.34*dot(q,q);c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
- float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c+=(n-.5)*.012;gl_FragColor=vec4(c,1.);}`,{...D,tC:v(null),tA:v(null),tB:v(null),S:v(sun),cw:v(new T.Matrix4()),ex:v(.78)});
+ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c+=(n-.5)*.012;gl_FragColor=vec4(c,1.);}`,{...D,tC:v(null),tA:v(null),tB:v(null),S:v(sun),cw:v(new T.Matrix4()),ex:v(.90)});
   this.size()}
  size(){for(const k of['rt','a','b'])this[k]?.dispose();this.bm?.forEach(t=>t.dispose());const s=this.R.getDrawingBufferSize(new T.Vector2()),h=T.HalfFloatType,o={type:h,depthBuffer:false};this.w=s.x;this.h=s.y;
   this.rt=new T.WebGLRenderTarget(s.x,s.y,{type:h,samples:4});this.rt.depthTexture=new T.DepthTexture(s.x,s.y,T.UnsignedIntType);const k=this.touch?.5:.6,aw=Math.ceil(s.x*k),ah=Math.ceil(s.y*k);this.a=new T.WebGLRenderTarget(aw,ah,o);this.b=new T.WebGLRenderTarget(aw,ah,o);this.bm=[];for(let i=2;i<=32;i*=2)this.bm.push(new T.WebGLRenderTarget(Math.ceil(s.x/i),Math.ceil(s.y/i),o))}
