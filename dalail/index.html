@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dala'il"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>Dala'il</title>
+<style>html{height:100%;background:#fff}body{margin:0;height:100%;display:grid;place-items:center;font:18px/1.5 Georgia,serif;color:#1f2b45;text-align:center}p{max-width:17em;padding:0 24px}</style></head><body><p id="m">Opening…</p><script>
+(async()=>{const say=t=>document.getElementById("m").textContent=t;const k=new URLSearchParams(location.search).get("k");
+if(!("serviceWorker" in navigator)||!self.caches){say("Open this link in Safari.");return}
+try{const c=await caches.open("dal1"),B=new URL("./",location.href).href;
+if(k)await c.put(B+"_key",new Response(k));else if(!await c.match(B+"_key")){say("This app is private.");return}
+if(!await c.match(B+"_map")){const r=await fetch("files.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;await c.put(B+"_map",r)}
+await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready;
+if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,3000)});
+const n=+sessionStorage.getItem("n")||0;if(n>2){say("This link does not open the app.");return}sessionStorage.setItem("n",n+1);location.reload()}
+catch(e){say("Connect to the internet once to set up the app.")}})()</script></body></html>
