@@ -2,9 +2,9 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=21';
+import {Post} from './post.js?v=22';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,AREA=window.AREA||null,A=new URL('a/',import.meta.url).href,OWN=new Set(AREA?['block.v','block.i','road.v','road.i','curb.v','curb.i','marks.v','marks.i','far.v','far.i','frd.v','frd.i','hor.v','hor.i','sky.v','skr.v','mosque.v','mosque.c','mosque.g','surf.webp','gi.webp','gi.b','hero.json','hero.bin','walk.png','plan.webp','area.json',...(window.OWNX||[])]:[]),SHR=window.SHARE||{},AT=f=>(SHR[f]||(OWN.has(f)?AREA:A))+f,bar=$('#load i'),V='?v=21';let got=0;const TOTAL=65;const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
+const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,AREA=window.AREA||null,A=new URL('a/',import.meta.url).href,OWN=new Set(AREA?['block.v','block.i','road.v','road.i','curb.v','curb.i','marks.v','marks.i','far.v','far.i','frd.v','frd.i','hor.v','hor.i','sky.v','skr.v','mosque.v','mosque.c','mosque.g','surf.webp','gi.webp','gi.b','hero.json','hero.bin','walk.png','plan.webp','area.json',...(window.OWNX||[])]:[]),SHR=window.SHARE||{},AT=f=>(SHR[f]||(OWN.has(f)?AREA:A))+f,bar=$('#load i'),V='?v=22';let got=0;const TOTAL=65;const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
 const raw=async(f,K)=>tick(new K(await unz(await(await fetch(AT(f)+V)).arrayBuffer()))),js=async f=>tick(await(await fetch(AT(f)+V)).json());
 const TL=new T.TextureLoader(),GL=new GLTFLoader(),glb=async f=>tick(await GL.loadAsync(AT(f)+V));
@@ -39,6 +39,8 @@ const COMMON=`uniform sampler2D uGI;uniform vec3 uEye;varying vec3 vW;vec2 shUv(
 const vec3 SKYE=vec3(3.10,3.26,3.52),SUNE=vec3(5.6,4.75,3.85),BNC=vec3(1.55,1.40,1.22);
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y);}
 vec3 giT(vec2 p){vec3 g=texture2D(uGI,shUv(p)).rgb;vec2 d=abs(p)-vec2(${gl1(HX-20)},${gl1(HZ-15)});return mix(g,vec3(.80,1.,.22),smoothstep(0.,12.,max(d.x,d.y)));}
+vec3 rub2(vec2 p){vec2 w=p+.05*vec2(vn(p*3.1),vn(p*3.1+9.));vec2 q=w/vec2(.155,.088);q.x+=.5*mod(floor(q.y),2.)+.3*vn(vec2(floor(q.y)*3.7,2.));vec2 c=floor(q),f=q-c;float d1=9.,d2=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h12(c+g),h12(c+g+17.3))*.72+.14,r=(g+o-f)*vec2(1.,1.15);float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=h12(c+g+5.1);}else if(d<d2)d2=d;}
+float e=sqrt(d2)-sqrt(d1),fw=clamp(fwidth(p.x)+fwidth(p.y),0.,.2),j=mix(smoothstep(.05,.19,e),.72,smoothstep(.03,.12,fw));vec3 st=mix(vec3(.335,.285,.215),vec3(.545,.475,.37),id);st=mix(st,vec3(.30,.265,.22),step(.84,fract(id*7.3)));st*=.86+.3*vn(p*19.);vec3 mo=vec3(.585,.53,.435)*(.86+.24*vn(p*11.));vec3 o=mix(mo,st,j);float pt=smoothstep(.56,.68,vn(p*.42+3.)*.7+.3*vn(p*1.9));vec3 pl=vec3(.63,.575,.475)*(.88+.2*vn(p*2.7))*(.96+.08*vn(p*31.));return mix(o,pl,pt*.85);}
 vec3 rubble(vec2 p){p+=.012*vec2(vn(p*9.)-.5,vn(p*9.+7.)-.5);float y=p.y/.235,r=floor(y),fy=fract(y),wd=.34+.26*h12(vec2(r,3.7)),x=p.x/wd+h12(vec2(r,9.1))*7.,c=floor(x),fx=fract(x),s=h12(vec2(c,r)+2.3);vec2 id=vec2(c,r);float hh=.235;if(s>.52){float k=.42+.2*h12(id+5.);if(fy<k){fy/=k;hh*=k;}else{fy=(fy-k)/(1.-k);hh*=1.-k;id.y+=.5;}}else if(s<.2){float k=.4+.25*h12(id+8.);if(fx<k){fx/=k;wd*=k;}else{fx=(fx-k)/(1.-k);wd*=1.-k;id.x+=.5;}}
  vec2 e=min(vec2(fx,fy),1.-vec2(fx,fy))*vec2(wd,hh);float d=min(e.x,e.y)+.006*(vn(p*34.)-.5),aa=clamp(fwidth(p.x)+fwidth(p.y),.002,.2),m=smoothstep(.007-aa*.5,.013+aa,d),t=h12(id+1.7),u=h12(id+4.4);vec3 st=mix(mix(vec3(.205,.180,.150),vec3(.335,.300,.245),t),vec3(.225,.225,.215),step(.68,u));st=mix(st,vec3(.36,.27,.185),step(.88,t)*.7);st*=(.66+.5*vn(p*13.+id*3.)+.2*vn(p*47.))*mix(.75,1.05,smoothstep(0.,.05,d));return mix(vec3(.40,.375,.33)*(.8+.3*vn(p*20.)),st,m);}
 float far01(){vec2 d=abs(vW.xz-uEye.xz);return smoothstep(40.,52.,max(d.x,d.y));}
@@ -194,7 +196,7 @@ const ROOMS=[],v1h=new T.Vector3();let heroM;{
  else if(k<13.5){float s1=abs(fract(vF.x*4.2)-.5)*2.,rw=floor(vF.y*5.);o=mix(vec3(.17,.055,.028),vec3(.47,.185,.092),smoothstep(.0,.7,s1))*mix(.72,1.22,h12(vec2(floor(vF.x*4.2),rw)))*(1.-.35*smoothstep(.40,.5,abs(fract(vF.y*5.)-.5)));fR=.85;}
  else if(k<14.5){vec2 q=vec2(vF.x/.25,vW.y/.075);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);float j=max(smoothstep(.45-min(.4,fwidth(q.x)),.47,e.x),smoothstep(.40-min(.35,fwidth(q.y)),.44,e.y));o=mix(vec3(.62,.115,.10)*(.78+.42*h12(floor(q))),vec3(.60,.33,.29),j*.55)*mix(.8,1.1,pl*1.4);}
  else if(k<15.5)o=vec3(.40,.135,.07)*dirt;
- else if(k<16.5){o=abs(vN0.y)>.6?vec3(.36,.34,.30)*(.6+.5*vn(pq*3.)+.3*vn(pq*21.)):rubble(vec2(vF.x,vW.y));}
+ else if(k<16.5){o=abs(vN0.y)>.6?vec3(.36,.34,.30)*(.6+.5*vn(pq*3.)+.3*vn(pq*21.)):rub2(vec2(vF.x,vW.y));}
  else if(k<17.5){o=vec3(.016,.045,.20)*mix(.8,1.2,vn(pq*vec2(9.,2.)));fR=.8;}
  else if(k<18.5){o=vec3(.56,.022,.035)*mix(.85,1.1,vn(pq*3.));fR=.7;}
  else if(k<19.5){float s1=smoothstep(.45,.55,abs(fract(vF.x*2.2)-.5)*2.);o=mix(vec3(.05,.20,.12),vec3(.80,.78,.70),s1)*mix(.85,1.05,bl);fR=.85;}
