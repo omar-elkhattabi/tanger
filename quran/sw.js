@@ -1,7 +1,8 @@
 /* serves the app from the phone's own storage; its files are locked and opened here */
 const C="q1",B=self.registration.scope;let K=null,MAP=null;
 self.addEventListener("install",()=>self.skipWaiting());
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();try{const c=await caches.open(C),o=await c.match(B+"_map");if(!o)return;const m=await o.json(),r=await fetch(B+"files.json",{cache:"no-store"});if(!r.ok)return;const n=await r.json();
+  if(n["index.html"][0]===m["index.html"][0])return;const u=B+"x/"+n["index.html"][0],p=await fetch(u);if(!p.ok)return;await c.put(u,p);await c.put(B+"_map",new Response(JSON.stringify(n)));MAP=null}catch(e){}})()));
 self.addEventListener("message",e=>{if(e.data==="map")MAP=null;if(e.data==="key")K=null;if(e.ports[0])e.ports[0].postMessage(1)});
 const TYPE={html:"text/html;charset=utf-8",json:"application/json",mp3:"audio/mpeg",woff2:"font/woff2"};
 async function key(c){if(K)return K;const r=await c.match(B+"_key");if(!r)return null;const s=(await r.text()).replace(/-/g,"+").replace(/_/g,"/");
