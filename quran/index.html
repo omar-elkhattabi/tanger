@@ -5,7 +5,7 @@
 if(!("serviceWorker" in navigator)||!self.caches){say("Open this link in Safari.");return}
 try{const c=await caches.open("q1"),B=new URL("./",location.href).href;
 if(k)await c.put(B+"_key",new Response(k));else if(!await c.match(B+"_key")){say("This app is private.");return}
-if(!await c.match(B+"_map")){const r=await fetch("files.json",{cache:"no-store"});if(!r.ok)throw 0;await c.put(B+"_map",r)}
+if(!await c.match(B+"_map")){const r=await fetch("files.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;await c.put(B+"_map",r)}
 await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready;
 if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,3000)});
 const n=+sessionStorage.getItem("n")||0;if(n>2){say("This link does not open the app.");return}sessionStorage.setItem("n",n+1);location.reload()}
