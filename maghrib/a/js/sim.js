@@ -32,12 +32,12 @@ export class Sim{
   u.men.forEach((i,k)=>this.slot[i]=k)}
  setForm(u,f){u.form=f;u.files=this.defFiles(u);this.reslot(u)}
  // orders ---------------------------------------------------------------
- order(u,o,add){if(u.rout||u.gone)return;if(!add&&o.k==='mv'&&u.wait&&!o.lie)u.wait=false;u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
+ order(u,o,add){if(u.rout||u.gone)return;if(!add&&o.k==='mv')u.hunt=0;if(!add&&o.k==='mv'&&u.wait&&!o.lie)u.wait=false;u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
  next(u){const o=u.q.shift();u.cur=o||null;u.atk=null;if(!o)return;u.run=!!o.run;if(o.k==='atk'){u.atk=o.u;return}
   const back=o.yaw!==undefined&&Math.cos(o.yaw-u.yaw)<-.3;if(o.files&&!u.d.guns)u.files=clamp(o.files,1,u.men.length);
   let yaw=o.yaw;if(yaw===undefined)yaw=Math.hypot(o.x-u.x,o.z-u.z)>12?Math.atan2(o.x-u.x,o.z-u.z):u.yaw;u.tyaw=yaw;u.tx=clamp(o.x,-745,745);u.tz=clamp(o.z,-745,745);
   const dir=Math.atan2(u.tx-u.x,u.tz-u.z),far=Math.hypot(u.tx-u.x,u.tz-u.z)>16;const want=far?dir:yaw;if(Math.cos(want-u.yaw)<.55){u.yaw=want;u.x=u.cx;u.z=u.cz;this.reslot(u)}u.route=this.path(u)}
- stop(u){u.q=[];u.cur=null;u.atk=null;u.tx=u.x;u.tz=u.z;u.tyaw=u.yaw;u.route=null}
+ stop(u){u.hunt=0;u.q=[];u.cur=null;u.atk=null;u.tx=u.x;u.tz=u.z;u.tyaw=u.yaw;u.route=null}
  // walls ----------------------------------------------------------------
  setWalls(w){this.walls=w}
  path(u){if(!this.walls||!mounted(u.d)&&!u.d.guns)return null;const W=this.walls,a=W.inside(u.x,u.z),b=W.inside(u.tx,u.tz);if(a===b)return null;let best=null,bd=1e9;for(const g of W.segs)if(g.broken||(g.gate&&(u.side===W.side||g.broken))){const d=Math.hypot(g.cx-u.x,g.cz-u.z)+Math.hypot(g.cx-u.tx,g.cz-u.tz);if(d<bd){bd=d;best=g}}if(!best)return null;const s=a?1:-1;return[[best.cx-best.nx*9*s*-1*-1,best.cz-best.nz*9*s*-1*-1],[best.cx+best.nx*10*s,best.cz+best.nz*10*s]]}
@@ -52,7 +52,7 @@ export class Sim{
   if((s.tick+u.i)%40===0&&u.dirty){u.dirty=0;if(u.eng<.15||u.men.length<u.n0*.5){u.files=Math.min(u.files,u.men.length);s.reslot(u)}}
   if(u.rout){u.wait=u.raid=false;s.flee(u,dt);return}if((u.wait||u.raid)&&(s.tick+u.i*3)%16===0)s.little(u);
   let tx=u.tx,tz=u.tz,yaw=u.tyaw,go=true;const d=u.d;
-  if(u.atk){const e=u.atk;if(e.gone||e.rout&&!mounted(d)||(e.rout&&Math.hypot(e.cx-u.x,e.cz-u.z)>160)){u.atk=null;u.tx=u.x=u.cx;u.tz=u.z=u.cz;u.tyaw=u.yaw;s.next(u);return}
+  if(u.atk){const e=u.atk;if(e.gone||e.rout&&!mounted(d)||(e.rout&&Math.hypot(e.cx-u.x,e.cz-u.z)>160)){u.atk=null;u.tx=u.x=u.cx;u.tz=u.z=u.cz;u.tyaw=u.yaw;s.next(u);if(u.hunt&&!u.atk&&!u.cur){let b=null,bd=260;for(const q of s.units){if(q.side===u.side||q.gone||q.rout||q.seen===false)continue;const D=Math.hypot(q.cx-u.cx,q.cz-u.cz)+s.units.filter(o=>o.side===u.side&&o.atk===q).length*45;if(D<bd){bd=D;b=q}}if(b)s.order(u,{k:'atk',u:b,run:bd<70})}return}
    const dx=e.cx-u.x,dz=e.cz-u.z,D=Math.hypot(dx,dz);yaw=Math.atan2(dx,dz);const rg=ranged(d)&&u.ammo>0&&u.fire&&!u.melee;
    if(rg){const R=d.R*(d.k==='skirm'?.8:.82);if(D<R&&s.los(u,e)){tx=u.x;tz=u.z;go=false}else{tx=e.cx;tz=e.cz}}
    else{const stand=(u.h*2+(mounted(d)?1:.4));tx=e.cx-Math.sin(yaw)*Math.min(stand,D);tz=e.cz-Math.cos(yaw)*Math.min(stand,D);if(!u.run&&D<(mounted(d)?95:38)&&u.eng<.1)u.run=true;if(D<(mounted(d)?90:40)&&u.eng<.1&&!u.chgT){u.chgT=9;s.fx.push({k:'charge',u})}}
@@ -79,7 +79,7 @@ export class Sim{
   if(n){if(!u.seen||(u.fresh||0)>s.t)s.spring(u,e);u.ammo=Math.max(0,u.ammo-n/Math.max(1,u.men.length));u.shots+=n}}
  fireOne(u,i,e,D){const s=this,d=u.d,sm=['gun','rifle','mg','hacav'].includes(d.k)&&d.G>30;if(!e.men.length)return;const j=e.men[s.R()*e.men.length|0],dx=s.px[j]-s.px[i],dz=s.pz[j]-s.pz[i],r=Math.hypot(dx,dz);s.setClip(i,CLIP.shoot);s.yaw[i]=Math.atan2(dx,dz);
   const cov=s.f.cover(s.px[j],s.pz[j]),up=clamp((s.y[i]-s.y[j])/40,-.18,.22);let p=d.P*((u.amb||0)>s.t?1.28:1)*(1.12-.72*(r/d.R)**1.3)*(1-cov*.75)*(1+up)*(1-u.fat*.0025)*(1+u.xp*.05);
-  p=Math.min(.95,p*(u.skill||1));if(s.march)p*=e.mar&&!e.rout?.135:.40;if(e.form==='loose')p*=.62;if(e.d.stealth&&!e.moving)p*=.72;if(e.moving&&mounted(e.d))p*=.7;if(mounted(d)&&u.moving)p*=.7;if(e.crew)p*=.6;if(s.walls&&s.onWall(j))p*=.42;
+  p=Math.min(.95,p*(u.skill||1));if(s.march)p*=e.mar&&!e.rout?.115:.95;if(e.form==='loose')p*=.62;if(e.d.stealth&&!e.moving)p*=.72;if(e.moving&&mounted(e.d))p*=.7;if(mounted(d)&&u.moving)p*=.7;if(e.crew)p*=.6;if(s.walls&&s.onWall(j))p*=.42;
   const face=Math.cos(s.yaw[j]-Math.atan2(-dx,-dz)),sh=!sm&&['inf','spear'].includes(e.d.k)?(face>.3?(e.form==='wall'?.72:.5):.05):0;p*=1-sh;
   const tof=sm?r/520:r/(d.k==='skirm'||r<60&&d.G>16&&d.R<60?24:42)+.05,hit=s.R()<p,ex=hit?s.px[j]:s.px[j]+(s.R()-.5)*7,ez=hit?s.pz[j]:s.pz[j]+(s.R()-.5)*7;
   s.shots.push({t:s.t+.42+tof,j:hit?j:-1,g:d.G*(.75+s.R()*.5),ap:sm?.75:d.k==='miss'&&d.G>20?.55:.15,u,x:ex,z:ez});

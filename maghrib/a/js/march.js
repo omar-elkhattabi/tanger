@@ -13,7 +13,7 @@ export function setMarch(sim,un,R,c){const A=un[c],B=un[1-c],rank=u=>u.gen?4.5:u
  return M}
 // where each unit of the column is on the road, and who has got out
 export function marchStep(sim,ai){const M=sim.march,R=M.R;for(const u of sim.units){if(u.side!==M.side||u.gone)continue;const p=R.near(u.cx,u.cz);u.rs=p.s;if(p.s>R.len-26&&p.d<60){M.out+=u.men.length;u.saved=u.men.length;u.fled=(u.fled||0)+u.men.length;for(const i of u.men)sim.st[i]=2;u.men.length=0;u.gone=1;u.passed=1;continue}
-  if(u.rout||!u.ai&&!u.follow||u.eng>.12)continue;if(u.halt>sim.t)continue;if(u.d.R&&!u.guns.length&&u.sup>20&&(u.halted||-99)<sim.t-26){u.halted=sim.t;u.halt=sim.t+8;sim.stop(u);continue}if(u.cur&&u.cur.k==='mv')continue;
+  if(u.rout||!u.ai&&!u.follow||u.eng>.12)continue;if(u.halt>sim.t)continue;if(u.d.R&&!u.guns.length&&u.sup>20&&(u.halted||-99)<sim.t-24){u.halted=sim.t;u.halt=sim.t+10;sim.stop(u);continue}if(u.cur&&u.cur.k==='mv')continue;
   const e=sim.enemyNear(u,u.d.h?150:u.d.R?55:40);if(e&&u.d.h&&u.fat<70&&(M.ch||0)<sim.t&&e.e.seen!==false){M.ch=sim.t+16;sim.order(u,{k:'atk',u:e.e,run:true});continue}if(e&&e.d<34&&!u.guns.length){sim.order(u,{k:'atk',u:e.e,run:true});continue}
   const[x,z,a]=R.at(Math.min(R.len,p.s+62));sim.order(u,{k:'mv',x,z,yaw:a,files:u.d.h?4:u.guns.length?undefined:6,run:!!u.d.h||M.hurry||sim.t>45&&u.sup>8})}}
 export function marchOver(sim){const M=sim.march,c=M.side,A=sim.units.filter(u=>u.side===c),B=sim.units.filter(u=>u.side!==c&&!u.gone&&!u.rout),left=A.filter(u=>!u.gone&&!u.rout&&!(u.gen&&A.length>1));if(M.out>=M.n0*M.need||!B.length)return{w:c,march:1};if(!left.length||M.out+A.reduce((q,u)=>q+(u.gone?0:u.men.length),0)<M.n0*M.need)return{w:1-c,march:1};return null}
