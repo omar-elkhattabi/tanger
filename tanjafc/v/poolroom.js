@@ -16,7 +16,7 @@ float fall(vec3 p,vec3 n){ float s=0.; for(int i=0;i<3;i++){ vec3 l=vec3(float(i
 `;
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const texOf = (im, srgb, wrap, an = 8) => { const t = new T.Texture(im); if (srgb) t.colorSpace = T.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; return t; };
-const OUT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
+const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 export class Room {
   constructor(){ this.s = new T.Scene(); this.s.background = new T.Color('#120a07'); this.cam = new T.PerspectiveCamera(38, 2, .03, 40); }
   load(){ return this.job ||= (async () => {
@@ -34,11 +34,11 @@ export class Room {
       void main(){ int k=int(t+.5); vec3 N=normalize(n),A=abs(N),V=normalize(cameraPosition-w),L=texture2D(lm,u).rgb; L*=L*rg; vec3 a; float f0=.04,ro=.05; vec2 q; float up=step(max(A.x,A.z),A.y);
         if(k==0) q=mix(mix(vec2(w.y,w.x),vec2(w.z,w.y),step(A.z,A.x)),vec2(w.z,w.x),up); else if(k==1) q=mix(mix(vec2(w.x,w.y),vec2(w.y,w.z),step(A.z,A.x)),vec2(w.x,w.z),up); else q=vec2(w.x+w.z*.7,w.y);
         if(k<3){ a=texture2D(wd,q*.9+vec2(float(k)*.37,0.)).rgb*(k==2?vec3(.70,.54,.46):vec3(.80,.62,.52)); } else if(k==3){ a=texture2D(le,vec2(w.x+w.y,w.z+w.y)*5.).rgb*vec3(.45,.30,.24)*step(-.10,w.y); ro=.22; f0=.03; } else { a=vec3(.86,.82,.72); ro=.03; f0=.06; }
-        vec3 R=reflect(-V,N); float F=f0+(1.-f0)*pow(1.-max(dot(N,V),0.),5.)*(1.-ro*2.); vec3 c=a*L/3.14159; float seen=k==3?smoothstep(-.02,.04,w.y):1.; c+=F*seen*(roomAt(w,R,1.+ro*60.)*.9+vec3(1.,.82,.60)*shades(w,R,ro)*11.*lampK);
+        vec3 R=reflect(-V,N); float F=f0+(1.-f0)*pow(1.-max(dot(N,V),0.),5.)*(1.-ro*2.); vec3 c=a*L; float seen=k==3?smoothstep(-.02,.04,w.y):1.; c+=F*seen*(roomAt(w,R,1.+ro*60.)*.9+vec3(1.,.82,.60)*shades(w,R,ro)*11.*lampK);
         gl_FragColor=vec4(c,1.); ${OUT}\n}` }), PTAB.table.s);
     const cu = { ...U, lm:{ value:texOf(lc) }, rg:{ value:PTAB.cloth.r }, fe:{ value:texOf(felt, true, true) } };
     mesh(G('cloth'), new T.ShaderMaterial({ uniforms:cu, vertexShader:vert(), fragmentShader:LIGHT + `uniform sampler2D lm,fe; uniform float rg; varying vec3 w,n; varying vec2 u; varying float t;
-      void main(){ int k=int(t+.5); vec3 N=normalize(n),V=normalize(cameraPosition-w),L=texture2D(lm,u).rgb; L*=L*rg; float f=texture2D(fe,vec2(w.x,w.z+w.y)*3.2).g; f=.62+f*1.05+(texture2D(fe,vec2(w.z,w.x+w.y)*11.).g-.36)*.5; vec3 a=k==6?vec3(.16,.36,.24):k==7?vec3(.008,.02,.014):vec3(.0125,.098,.054)*f; float s=pow(1.-max(dot(N,V),0.),3.); a+=vec3(.018,.040,.026)*s; gl_FragColor=vec4(a*L/3.14159,1.); ${OUT}\n}` }), PTAB.cloth.s);
+      void main(){ int k=int(t+.5); vec3 N=normalize(n),V=normalize(cameraPosition-w),L=texture2D(lm,u).rgb; L*=L*rg; float f=texture2D(fe,vec2(w.x,w.z+w.y)*3.2).g; f=.62+f*1.05+(texture2D(fe,vec2(w.z,w.x+w.y)*11.).g-.36)*.5; vec3 a=k==6?vec3(.16,.36,.24):k==7?vec3(.008,.02,.014):vec3(.0100,.078,.044)*f; float s=pow(1.-max(dot(N,V),0.),3.); a+=vec3(.018,.040,.026)*s; gl_FragColor=vec4(a*L,1.); ${OUT}\n}` }), PTAB.cloth.s);
     // the lamp
     this.lamp = mesh(G('lamp'), new T.ShaderMaterial({ uniforms:U, side:T.DoubleSide, vertexShader:vert(), fragmentShader:LIGHT + `varying vec3 w,n; varying float t;
       void main(){ int k=int(t+.5); vec3 N=normalize(n),V=normalize(cameraPosition-w); if(dot(N,V)<0.) N=-N; vec3 R=reflect(-V,N),c; float F=pow(1.-max(dot(N,V),0.),5.); if(k==10) c=vec3(1.,.80,.55)*5.; else if(k==9) c=vec3(.80,.55,.24)*(roomAt(w,R,8.)*1.7+.10); else { float lx=.38-abs(abs(w.x)-.38); float x=min(abs(w.x),min(abs(w.x-.76),abs(w.x+.76))); float r=length(vec2(x,w.z)); vec3 inw=normalize(vec3(w.x-(abs(w.x)<.38?0.:sign(w.x)*.76),0.,w.z)); float inside=step(dot(n,inw),0.); c=inside>.5?vec3(1.,.80,.54)*(1.0+1.2*smoothstep(.18,.03,r)):vec3(.010,.055,.035)*.5+(.05+.95*F)*roomAt(w,R,2.); } gl_FragColor=vec4(c,1.); ${OUT}\n}` }), PTAB.lamp.s);
@@ -55,7 +55,7 @@ export class Room {
       void main(){ vec3 N=normalize(n),V=normalize(cameraPosition-w),a=texture2D(art,u).rgb; float hole=smoothstep(-.02,.012,w.y); float E=fall(w,N)*3.6*lampK, under=fall(vec3(w.x,0.,w.z),vec3(0.,1.,0.))*3.6*lampK;
         float ao=.35+.65*smoothstep(-1.,.4,N.y); for(int i=0;i<16;i++){ if(abs(float(i)-me)<.5) continue; vec3 q=near[i].xyz-w; float l=length(q); if(l<.12) ao*=1.-clamp(dot(N,q/l),0.,1.)*clamp(${(P.R*P.R).toFixed(8)}/(l*l),0.,1.)*.75; }
         vec3 amb=mix(vec3(.030,.105,.060)*under*.55,vec3(.55,.36,.24)*.55,smoothstep(-.7,.7,N.y)); vec3 c=a*(vec3(1.,.87,.70)*E+amb*ao)*.62; vec3 R=reflect(-V,N); float F=.045+.955*pow(1.-max(dot(N,V),0.),5.);
-        vec3 rc,nn; float id; float t=hit(w,R,nn,id); if(id>=0.){ vec3 p=w+R*t; rc=ballCol(id)*(fall(p,nn)*3.6*.62+.08); } else if(R.y<0.){ vec3 p=w+R*(w.y/-R.y); bool on=abs(p.x)<${(P.L + .03).toFixed(3)}&&abs(p.z)<${(P.W + .03).toFixed(3)}; rc=on?vec3(.0125,.098,.054)*1.15*fall(vec3(p.x,0.,p.z),vec3(0.,1.,0.))*3.6*.62:vec3(.05,.018,.01); } else rc=roomAt(w,R,1.)*.9; c+=F*(rc+vec3(1.,.84,.64)*shades(w,R,.004)*26.*lampK*step(id,-.5));
+        vec3 rc,nn; float id; float t=hit(w,R,nn,id); if(id>=0.){ vec3 p=w+R*t; rc=ballCol(id)*(fall(p,nn)*3.6*.62+.08); } else if(R.y<0.){ vec3 p=w+R*(w.y/-R.y); bool on=abs(p.x)<${(P.L + .03).toFixed(3)}&&abs(p.z)<${(P.W + .03).toFixed(3)}; rc=on?vec3(.0100,.078,.044)*1.15*fall(vec3(p.x,0.,p.z),vec3(0.,1.,0.))*3.6*.62:vec3(.05,.018,.01); } else rc=roomAt(w,R,1.)*.9; c+=F*(rc+vec3(1.,.84,.64)*shades(w,R,.004)*26.*lampK*step(id,-.5));
         gl_FragColor=vec4(c*mix(.12,1.,hole),1.); ${OUT}\n}` })); m.frustumCulled = false; this.s.add(m);
     // soft shadows: one from each shade and the dark where ball meets cloth
     const N = 16*4 + 14, q = new T.PlaneGeometry(1, 1).rotateX(-Math.PI/2), sg = new T.InstancedBufferGeometry(); sg.index = q.index; sg.setAttribute('position', q.attributes.position); sg.setAttribute('uv', q.attributes.uv); this.sa = new T.InstancedBufferAttribute(new Float32Array(N*4), 4); this.sb = new T.InstancedBufferAttribute(new Float32Array(N*2), 2); sg.setAttribute('at', this.sa); sg.setAttribute('k', this.sb); sg.instanceCount = N; this.shN = N;
