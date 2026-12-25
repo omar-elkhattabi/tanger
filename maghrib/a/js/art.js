@@ -1,7 +1,66 @@
 // real places and paintings of the time. [file, what it shows, whose picture, focus]
-const E=[['e0','Rock engraving, Yagour plateau','Hamza M\'hilla, CC BY-SA 4.0','50% 40%'],['e1','Lixus, near Larache','Ideophagous, CC BY-SA 4.0','50% 45%'],['e2','The basilica of Volubilis','Sambasoccer27, CC BY-SA 4.0','60% 45%'],['e3','The Qarawiyyin, Fez','Ahmed.magdy, CC BY-SA 4.0','60% 55%'],['e4','Almoravid dome, Marrakesh','Mike Prince, CC BY 2.0','50% 30%'],['e5','The mosque of Tinmel','Acoilier, CC BY-SA 4.0','50% 48%'],['e6','Bou Inania Madrasa, Fez','Timothy A. Gonsalves, CC BY-SA 4.0','50% 34%'],['e7','The Saadian Tombs, Marrakesh','Jakub Hałun, CC BY 4.0','50% 42%'],['e8','Bab Mansour, Meknes','Jerzy Strzelecki, CC BY 3.0','50% 50%'],['e9','Mariano Fortuny, The Battle of Tetouan, detail','public domain','45% 50%'],['e10','The Rif mountains','Hamza.hayoun, CC BY-SA 4.0','50% 60%'],['e11','Mausoleum of Mohammed V, Rabat','Petar Milošević, CC BY-SA 4.0','50% 50%']];
-const B={navas:['b_nav','Francisco van Halen, Las Navas de Tolosa','public domain','50% 55%'],isly:['b_isly','Horace Vernet, The Battle of Isly, 1846','public domain','40% 80%'],tetouan:['b_fort','Mariano Fortuny, The Battle of Tetouan, detail','public domain','45% 45%'],title:['title','Eugène Delacroix, The Sultan of Morocco, 1845','public domain','45% 20%']};
-export const art=c=>typeof c==='number'?E[c]:B[c.id]||E[c.age]||E[8];
+const P='public domain',S4='CC BY-SA 4.0',S3='CC BY-SA 3.0',S2='CC BY-SA 2.0';
+const E=[['e0','Rock engraving, Yagour plateau',"Hamza M'hilla, "+S4,'50% 40%'],['e1','Lixus, near Larache','Ideophagous, '+S4,'50% 45%'],['e2','The basilica of Volubilis','Sambasoccer27, '+S4,'60% 45%'],['e3','The Qarawiyyin, Fez','Ahmed.magdy, '+S4,'60% 55%'],['e4','Almoravid dome, Marrakesh','Mike Prince, CC BY 2.0','50% 30%'],['e5','The mosque of Tinmel','Acoilier, '+S4,'50% 48%'],['e6','Bou Inania Madrasa, Fez','Timothy A. Gonsalves, '+S4,'50% 34%'],['e7','The Saadian Tombs, Marrakesh','Jakub Hałun, CC BY 4.0','50% 42%'],['e8','Bab Mansour, Meknes','Jerzy Strzelecki, CC BY 3.0','50% 50%'],['e9','Mariano Fortuny, The Battle of Tetouan, detail',P,'45% 50%'],['e10','The Rif mountains','Hamza.hayoun, '+S4,'50% 60%'],['e11','Mausoleum of Mohammed V, Rabat','Petar Milošević, '+S4,'50% 50%']];
+const A={
+title:['title','Eugène Delacroix, The Sultan of Morocco, 1845',P,'45% 20%'],
+cirta:['b_cirta','Jugurtha in chains. Tiepolo, The Triumph of Marius, 1729',P,'50% 70%'],
+tingis:['b_tingis','Sertorius. Gerard van Kuijl, 1638',P,'55% 35%'],
+aedemon:E[2],
+tahuda:['b_tahuda','Chetma, near Biskra. Maurice Bompard',P,'55% 55%'],
+guadalete:['b_guadalete','King Roderic before the battle. Bernardo Blanco, 1871',P,'50% 55%'],
+nobles:['b_nobles','Moroccan horsemen. Delacroix, 1843-44',P,'40% 35%'],
+bagdoura:['b_bagdoura','A ford in Morocco. Delacroix, 1858',P,'35% 45%'],
+zallaqa:['b_zallaqa','The citadel of Badajoz','Carlos Teixidor Cadenas, CC BY 4.0','50% 55%'],
+buhayra:['b_buhayra','The Menara garden, Marrakesh','Urbain J. Kinet, no known restrictions','45% 40%'],
+marrakesh:['b_marrakesh','The battle for Marrakesh in the 1260s. Cantigas de Santa Maria, 13th century',P,'50% 50%'],
+alarcos:['b_alarcos','The castle of Alarcos','Raimundo Pastor, '+S3,'50% 40%'],
+navas:['b_nav','Francisco Van Halen, Las Navas de Tolosa, 1864',P,'50% 55%'],
+ecija:['b_ecija','Moroccan horsemen. Delacroix, 1833',P,'60% 50%'],
+salado:['b_salado','The Battle of Río Salado, 17th century',P,'35% 55%'],
+ceuta:['b_ceuta','The conquest of Ceuta. Jorge Colaço, tiles, Porto','photo HombreDHojalata, '+S4,'45% 40%'],
+tangier1437:['b_tangier1437','Tangier in the Pastrana tapestries, 15th century',P,'45% 55%'],
+mamora:['b_mamora','The rampart of Mehdia','Starssurfer, '+S4,'50% 70%'],
+agadir:['b_agadir','The kasbah of Agadir','Daniel*D, '+S3,'60% 60%'],
+laban:['b_laban','Moroccan cavalry. Delacroix, 1832',P,'45% 50%'],
+makhazin:['b_makhazin','The only early picture of the battle. Miguel Leitão de Andrade, 1629',P,'45% 60%'],
+tondibi:['b_tondibi','The tomb of Askia, Gao','David Sessoms, '+S2,'35% 40%'],
+tangier1664:['b_tangier1664','English Tangier. Wenceslaus Hollar',P,'40% 60%'],
+larache:['b_larache','Moroccan horsemen. Aimé Morot',P,'62% 40%'],
+chelif:['b_chelif','A memory of Algeria. Eugène Fromentin',P,'55% 55%'],
+isly:['b_isly','Horace Vernet, The Battle of Isly, 1846',P,'40% 80%'],
+tetouan:['b_fort','Mariano Fortuny, The Battle of Tetouan, detail',P,'45% 45%'],
+lobo:['b_lobo','The Ravine of the Wolf, with Melilla below','Miguel González Novo, '+S2,'55% 50%'],
+bouothman:['b_bouothman','The walls of Marrakesh','Pedro, CC BY 2.0','65% 50%'],
+herri:['b_herri','The country of Khenifra','Maxim Massalitin, '+S2,'60% 40%'],
+abarran:E[10],
+annual:['b_annual','The last men of Igueriben. Antonio Muñoz Degrain, 1924',P,'50% 45%'],
+uarga:['b_uarga','The French camp at Aïn Aïcha, on the Ouergha, 1925','Agence Meurisse, '+P,'55% 40%'],
+alhucemas:['b_alhucemas','José Moreno Carbonero, The Landing at Al Hoceima, 1929',P,'60% 45%'],
+bougafer:['b_bougafer','Jbel Saghro','Bernhard Holub, '+S4,'50% 40%'],
+aurunci:['b_aurunci','The Aurunci mountains','Gabriele Altimari, CC BY 3.0','45% 35%'],
+edchera:['b_edchera','Saguia el-Hamra','Zaineb Hachami, '+S4,'55% 45%'],
+sand:['b_sand','The desert near Tindouf','Farfora13, '+S4,'50% 40%'],
+carthage:['c_carthage','Turner, Dido Building Carthage, 1815',P,'45% 50%'],
+vandals:['c_vandals','The Vandals in Rome. Karl Briullov, 1830s',P,'40% 55%'],
+poitiers:['c_poitiers','Charles de Steuben, The Battle of Poitiers, 1837',P,'50% 45%'],
+granada:['c_granada','Francisco Pradilla, The Surrender of Granada, 1882',P,'55% 50%'],
+mongols:['c_baghdad','The Mongols before Baghdad, miniature, 15th century',P,'50% 70%'],
+quake:['c_quake','Lisbon, 1755',P,'50% 50%'],
+battuta:['c_musa','Mansa Musa of Mali. Catalan Atlas, 1375',P,'52% 45%'],
+saladin:['c_saladin','Saladin at Jerusalem. Alexandre-Évariste Fragonard',P,'50% 45%'],
+yasin:['c_caravan','A caravan. Al-Wasiti, Baghdad, 1237',P,'50% 40%'],
+elizabeth:['c_ambassador','Abd al-Wahid, ambassador of Morocco, 1600',P,'50% 28%'],
+wattasid:['c_tapestry','The fall of Tangier. Pastrana tapestries, 15th century',P,'35% 50%'],
+republic:['c_ajdir','Riffian headquarters at Ajdir, 1925','Agence Rol, '+P,'50% 45%'],
+krim:['c_ajdir','Riffian headquarters at Ajdir, 1925','Agence Rol, '+P,'50% 45%'],
+gas:['c_chaouen','Chefchaouen','Sgroey, CC BY 4.0','55% 45%'],
+hassan1:['c_camp','A camp near Marrakesh. Théo van Rysselberghe',P,'70% 45%'],
+algiers1830:['c_mornay','The sultan receives the Count of Mornay. Delacroix, 1832',P,'50% 35%'],
+drummond:['title','Eugène Delacroix, The Sultan of Morocco, 1845',P,'45% 20%'],
+kaiser:['c_kasbah','The palace of justice, Tangier. Henry Ossawa Tanner',P,'55% 60%']};
+export const art=c=>typeof c==='number'?E[c]:A[c.id]||E[c.age]||E[8];
+export const own=c=>!!A[c.id];
 export const bg=a=>`background-image:url(assets/art/${a[0]}.webp);background-position:${a[3]}`;
-export const hero=c=>{const a=art(c);return`<div class="hart art" style="${bg(a)}"><small>${a[1]}</small></div>`};
-export const credits=()=>[...Object.values(B),...E].map(a=>`${a[1]} (${a[2]})`).join('. ')+'.';
+export const hero=c=>{const a=art(c);return`<div class="hart art" style="${bg(a)}"></div>`};
+export const acap=c=>`<p class=acap>${art(c)[1]}</p>`;
+export const credits=()=>[...new Set([...Object.values(A),...E].map(a=>`${a[1]} (${a[2]})`))].join('. ')+'.';
