@@ -1,7 +1,7 @@
 // Battle simulation. Every man is simulated; units give him a place, morale and orders.
 import {U} from './units.js';
 import {CLIP,LEN} from './crowd.js';
-import {clamp,lerp} from './gfx.js';
+import {clamp,lerp} from './gfx.js';import {tactics} from './tactics.js';
 export const DT=1/20;const CELL=3,GN=540,OFF=810;
 const HP={cav:58,hcav:66,lcav:50,hacav:50,gen:120,geninf:110};
 export const mounted=d=>!!d.h,ranged=d=>!!d.R;
@@ -32,7 +32,7 @@ export class Sim{
   u.men.forEach((i,k)=>this.slot[i]=k)}
  setForm(u,f){u.form=f;u.files=this.defFiles(u);this.reslot(u)}
  // orders ---------------------------------------------------------------
- order(u,o,add){if(u.rout||u.gone)return;u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
+ order(u,o,add){if(u.rout||u.gone)return;if(!add&&o.k==='mv'&&u.wait&&!o.lie)u.wait=false;u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
  next(u){const o=u.q.shift();u.cur=o||null;u.atk=null;if(!o)return;u.run=!!o.run;if(o.k==='atk'){u.atk=o.u;return}
   const back=o.yaw!==undefined&&Math.cos(o.yaw-u.yaw)<-.3;if(o.files&&!u.d.guns)u.files=clamp(o.files,1,u.men.length);
   let yaw=o.yaw;if(yaw===undefined)yaw=Math.hypot(o.x-u.x,o.z-u.z)>12?Math.atan2(o.x-u.x,o.z-u.z):u.yaw;u.tyaw=yaw;u.tx=clamp(o.x,-745,745);u.tz=clamp(o.z,-745,745);
@@ -46,11 +46,11 @@ export class Sim{
  step(){const s=this,dt=DT;s.t+=dt;s.tick=(s.tick||0)+1;s.ox.set(s.px);s.oz.set(s.pz);s.oy.set(s.yaw);s.oyy.set(s.y);s.grid();
   for(const u of s.units)if(!u.gone)s.unit(u,dt);
   for(const u of s.units)if(!u.gone)s.men_(u,dt);
-  s.shoot(dt);if(s.tick%10===0)s.morale(.5);if(s.tick%20===0)s.judge()}
- enemyNear(u,r){let b=null,bd=r;for(const e of this.units)if(e.side!==u.side&&!e.gone&&!e.rout){const d=Math.hypot(e.cx-u.cx,e.cz-u.cz)-(Math.min(this.width(e),40)*.25);if(d<bd){bd=d;b=e}}return b&&{e:b,d:bd}}
+  s.shoot(dt);if(s.tick%10===0){s.morale(.5);s.spot()}if(s.tick%20===0)s.judge()}
+ enemyNear(u,r){let b=null,bd=r;for(const e of this.units)if(e.side!==u.side&&!e.gone&&!e.rout&&e.seen!==false){const d=Math.hypot(e.cx-u.cx,e.cz-u.cz)-(Math.min(this.width(e),40)*.25);if(d<bd){bd=d;b=e}}return b&&{e:b,d:bd}}
  unit(u,dt){const s=this;if(!u.men.length){u.gone=true;return}if((s.tick+u.i)%4===0)s.cen(u);u.abT=Math.max(0,u.abT-dt);u.ab=Math.max(0,u.ab-dt);u.sup=Math.max(0,u.sup-dt*4);
   if((s.tick+u.i)%40===0&&u.dirty){u.dirty=0;if(u.eng<.15||u.men.length<u.n0*.5){u.files=Math.min(u.files,u.men.length);s.reslot(u)}}
-  if(u.rout){s.flee(u,dt);return}
+  if(u.rout){u.wait=u.raid=false;s.flee(u,dt);return}if((u.wait||u.raid)&&(s.tick+u.i*3)%16===0)s.little(u);
   let tx=u.tx,tz=u.tz,yaw=u.tyaw,go=true;const d=u.d;
   if(u.atk){const e=u.atk;if(e.gone||e.rout&&!mounted(d)||(e.rout&&Math.hypot(e.cx-u.x,e.cz-u.z)>160)){u.atk=null;u.tx=u.x=u.cx;u.tz=u.z=u.cz;u.tyaw=u.yaw;s.next(u);return}
    const dx=e.cx-u.x,dz=e.cz-u.z,D=Math.hypot(dx,dz);yaw=Math.atan2(dx,dz);const rg=ranged(d)&&u.ammo>0&&u.fire&&!u.melee;
@@ -66,19 +66,19 @@ export class Sim{
    const lag=Math.hypot(u.cx-u.x+Math.sin(u.yaw)*u.h*.8,u.cz-u.z+Math.cos(u.yaw)*u.h*.8);sp*=clamp(1.5-lag/9,.12,1);if(u.eng>.12&&!u.chgT)sp*=.16;const m=Math.min(D,sp*dt);u.x+=dx/D*m;u.z+=dz/D*m;u.moving=1}
   else{if(u.moving&&!u.atk){u.moving=0;if(u.q.length)s.next(u);else{if(u.cur&&u.cur.k!=='atk')u.cur=null;u.run=false}}}
   u.fat=clamp(u.fat+dt*(u.eng>.1?.42*(1+s.heat*.5):mv?(u.run?.62*(1+s.heat*.6):.03+s.heat*.05):-.7),0,100);
-  if(ranged(d)&&u.fire&&u.ammo>0&&u.eng<.25&&(!mv||mounted(d)||d.k==='skirm'))s.volley(u,dt);
+  if(ranged(d)&&u.fire&&!u.wait&&u.ammo>0&&u.eng<.25&&(!mv||mounted(d)||d.k==='skirm'))s.volley(u,dt);
   if(u.guns.length)s.guns(u,dt,mv)}
  los(u,e){if(this.d3===undefined)this.d3=0;const f=this.f,a=f.h(u.cx,u.cz)+2.2,b=f.h(e.cx,e.cz)+1.6;const arc=!['gun','rifle','mg','hacav'].includes(u.d.k)||u.d.G<30;const lift=u.d.k==='art'?14:arc?9:.8;for(let i=1;i<8;i++){const t=i/8,x=lerp(u.cx,e.cx,t),z=lerp(u.cz,e.cz,t);if(f.h(x,z)>lerp(a,b,t)+lift*Math.sin(t*Math.PI))return false}
   return true}
- pickTarget(u){const d=u.d;if(u.atk&&!u.atk.gone&&Math.hypot(u.atk.cx-u.cx,u.atk.cz-u.cz)<d.R*1.02&&this.los(u,u.atk))return u.atk;let b=null,bs=-1e9;for(const e of this.units){if(e.side===u.side||e.gone)continue;const D=Math.hypot(e.cx-u.cx,e.cz-u.cz);if(D>d.R)continue;if(e.eng>.3&&!['rifle','mg'].includes(d.k))if(D>1e9)continue;let sc=-D/d.R*1.2-(e.rout?1.4:0)-(e.eng>.25?1.2:0);const a=Math.atan2(e.cx-u.cx,e.cz-u.cz);if(!mounted(d)&&Math.cos(a-u.yaw)<.35)sc-=1.5;if(d.k==='art'||d.k==='mg')sc+=e.men.length/120;if(!this.los(u,e))continue;if(sc>bs){bs=sc;b=e}}return b}
+ pickTarget(u){const d=u.d;if(u.atk&&!u.atk.gone&&Math.hypot(u.atk.cx-u.cx,u.atk.cz-u.cz)<d.R*1.02&&this.los(u,u.atk))return u.atk;let b=null,bs=-1e9;for(const e of this.units){if(e.side===u.side||e.gone||e.seen===false)continue;const D=Math.hypot(e.cx-u.cx,e.cz-u.cz);if(D>d.R)continue;if(e.eng>.3&&!['rifle','mg'].includes(d.k))if(D>1e9)continue;let sc=-D/d.R*1.2-(e.rout?1.4:0)-(e.eng>.25?1.2:0);const a=Math.atan2(e.cx-u.cx,e.cz-u.cz);if(!mounted(d)&&Math.cos(a-u.yaw)<.35)sc-=1.5;if(d.k==='art'||d.k==='mg')sc+=e.men.length/120;if(!this.los(u,e))continue;if(sc>bs){bs=sc;b=e}}return b}
  volley(u,dt){const s=this,d=u.d;if((s.tick+u.i)%8===0)u.tgt=s.pickTarget(u);const e=u.tgt;if(!e||e.gone){return}
   if(d.k==='art')return;const D=Math.hypot(e.cx-u.cx,e.cz-u.cz);if(!u.moving&&!u.atk&&!mounted(d)){const a=Math.atan2(e.cx-u.x,e.cz-u.z);const q=Math.atan2(Math.sin(a-u.yaw),Math.cos(a-u.yaw));if(Math.abs(q)<.9)u.tyaw=u.yaw+clamp(q,-.02,.02)}
   const maxRank=['gun','rifle'].includes(d.k)&&!s.f.siege?(u.form==='loose'||u.ab>0?9:2+(s.f.h(u.cx,u.cz)-s.f.h(e.cx,e.cz)>4?3:0)):99;
   if(d.k==='mg'){u.mgc=(u.mgc||0)-dt;if(u.mgc<=0){u.mgc=d.L/Math.max(1,Math.ceil(u.men.length/4));const w=u.men[(s.R()*Math.min(u.men.length,3))|0];s.fireOne(u,w,e,D);u.ammo-=1/12;u.burst=(u.burst||0)+1;if(u.burst>22){u.burst=0;u.mgc=1.3}e.sup=Math.min(60,e.sup+1.1)}return}
   const vol=u.ab>0&&d.k!=='skirm';let n=0;for(const i of u.men){if(s.st[i]||s.det[i]===2)continue;s.cd[i]-=dt*(vol?1.6:1)*(1-u.fat*.003)*(1-Math.min(.45,u.sup*.008));if(s.cd[i]<=0&&s.tg[i]<0){const k=s.slot[i];if((u.form==='square'?false:(k/u.files|0)>=maxRank))continue;s.cd[i]=d.L*(.82+s.R()*.36);s.fireOne(u,i,e,D);n++}}
-  if(n){u.ammo=Math.max(0,u.ammo-n/Math.max(1,u.men.length));u.shots+=n}}
+  if(n){if(!u.seen||(u.fresh||0)>s.t)s.spring(u,e);u.ammo=Math.max(0,u.ammo-n/Math.max(1,u.men.length));u.shots+=n}}
  fireOne(u,i,e,D){const s=this,d=u.d,sm=['gun','rifle','mg','hacav'].includes(d.k)&&d.G>30;if(!e.men.length)return;const j=e.men[s.R()*e.men.length|0],dx=s.px[j]-s.px[i],dz=s.pz[j]-s.pz[i],r=Math.hypot(dx,dz);s.setClip(i,CLIP.shoot);s.yaw[i]=Math.atan2(dx,dz);
-  const cov=s.f.cover(s.px[j],s.pz[j]),up=clamp((s.y[i]-s.y[j])/40,-.18,.22);let p=d.P*(1.12-.72*(r/d.R)**1.3)*(1-cov*.75)*(1+up)*(1-u.fat*.0025)*(1+u.xp*.05);
+  const cov=s.f.cover(s.px[j],s.pz[j]),up=clamp((s.y[i]-s.y[j])/40,-.18,.22);let p=d.P*((u.amb||0)>s.t?1.28:1)*(1.12-.72*(r/d.R)**1.3)*(1-cov*.75)*(1+up)*(1-u.fat*.0025)*(1+u.xp*.05);
   p=Math.min(.95,p*(u.skill||1));if(e.form==='loose')p*=.62;if(e.d.stealth&&!e.moving)p*=.72;if(e.moving&&mounted(e.d))p*=.7;if(mounted(d)&&u.moving)p*=.7;if(e.crew)p*=.6;if(s.walls&&s.onWall(j))p*=.42;
   const face=Math.cos(s.yaw[j]-Math.atan2(-dx,-dz)),sh=!sm&&['inf','spear'].includes(e.d.k)?(face>.3?(e.form==='wall'?.72:.5):.05):0;p*=1-sh;
   const tof=sm?r/520:r/(d.k==='skirm'||r<60&&d.G>16&&d.R<60?24:42)+.05,hit=s.R()<p,ex=hit?s.px[j]:s.px[j]+(s.R()-.5)*7,ez=hit?s.pz[j]:s.pz[j]+(s.R()-.5)*7;
@@ -130,9 +130,9 @@ export class Sim{
    if(!busy){let w=CLIP.idle;if(v>(mt?4.6:2.5))w=(u.chgT||j>=0)&&!u.rout?CLIP.charge:CLIP.run;else if(v>.42)w=CLIP.walk;else if(j>=0||u.eng>.05)w=CLIP.guard;else if(u.cheer>s.t)w=CLIP.cheer;else if(c===CLIP.shoot&&['gun','rifle','hacav'].includes(d.k))w=CLIP.load;else if(u.form==='wall'||u.form==='square'||u.near)w=CLIP.guard;if(w!==c){s.clip[i]=w;s.at[i]=s.rnd[i]*2}}
    if(Math.abs(nx)>790||Math.abs(nz)>790){if(u.rout){s.st[i]=2;u.men.splice(k,1);u.fled=(u.fled||0)+1;k--;if(!u.men.length)u.gone=true}else{s.px[i]=clamp(nx,-788,788);s.pz[i]=clamp(nz,-788,788)}}}
   u.eng=lerp(u.eng,u.men.length?eng/u.men.length:0,.25)}
- strike(u,i,j,D){const s=this,e=s.units[s.u[j]],d=u.d,ed=e.d;s.setClip(i,s.R()<.5?4:5);const back=Math.cos(s.yaw[j]-s.yaw[i]);const flank=back>.35?.30:back>-.35?.14:0;let c=s.chg[i]>d.s*.5&&!u.rout?d.c*clamp(s.chg[i]/d.s,0,1.15):0;if(u.form==='wedge')c*=1.25;s.chg[i]*=.35;
+ strike(u,i,j,D){const s=this,e=s.units[s.u[j]],d=u.d,ed=e.d;if(!u.seen||(u.fresh||0)>s.t)s.spring(u,e);s.setClip(i,s.R()<.5?4:5);const back=Math.cos(s.yaw[j]-s.yaw[i]);const flank=back>.35?.30:back>-.35?.14:0;let c=s.chg[i]>d.s*.5&&!u.rout?d.c*clamp(s.chg[i]/d.s,0,1.15):0;if(u.form==='wedge')c*=1.25;s.chg[i]*=.35;
   const sp=['spear','pike'].includes(d.k),esp=['spear','pike'].includes(ed.k),mt=mounted(d),em=mounted(ed);if(mt&&esp&&back<-.35&&!e.moving){c*=e.form==='wall'||e.form==='square'?.05:.25;if(s.R()<(ed.k==='pike'?.75:.42))s.hurt(i,ed.g*1.6+s.chg[i]*2,e,.3)}else if(mt&&e.form==='square'&&back<-.2)c*=.2;
-  let def=ed.d*(flank?.45:1)*(e.form==='wall'?1.25:1)*(e.rout?.2:1)*(s.tg[j]>=0&&s.tg[j]!==i?.85:1);let a=d.a+c*.45+u.xp*1.2+u.atkBonus+(u.ab>0?4:0);if(ranged(d)&&d.k!=='skirm'&&d.k!=='gen'&&d.k!=='geninf'&&!['rifle','gun'].includes(d.k))a*=.8;if(sp&&em)a+=7;const hi=clamp((s.y[i]-s.y[j])*.06,-.12,.12);
+  let def=ed.d*(flank?.45:1)*(e.form==='wall'?1.25:1)*(e.rout?.2:1)*(s.tg[j]>=0&&s.tg[j]!==i?.85:1);let a=d.a+c*.45+u.xp*1.2+u.atkBonus+(u.ab>0?4:0)+((u.amb||0)>s.t?7:0);if(ranged(d)&&d.k!=='skirm'&&d.k!=='gen'&&d.k!=='geninf'&&!['rifle','gun'].includes(d.k))a*=.8;if(sp&&em)a+=7;const hi=clamp((s.y[i]-s.y[j])*.06,-.12,.12);
   let p=clamp(.36+(a-def)*.021+flank+hi-u.fat*.0018,.06,.94);if(u.skill)p=clamp(p*Math.sqrt(u.skill),.04,.95);if(s.lead===i)p=Math.min(.97,p+.25);if(s.R()<p){let g=d.g*(.65+s.R()*.7)+c*.9;if(sp&&em)g*=1.5;s.hurt(j,g,u,.15);if(s.st[j])s.kills[i]++;if(c>9){const q=c*.12;s.vx[j]+=Math.sin(s.yaw[i])*q;s.vz[j]+=Math.cos(s.yaw[i])*q;e.mor-=c*.035}}
   if(flank)e.flankT=s.t;s.fx.push({k:'clash',x:s.px[j],z:s.pz[j],y:s.y[j]})}
  morale(dt){const s=this,b=[0,0];for(const u of s.units)if(!u.gone&&!u.rout)b[u.side]+=u.men.length;
@@ -167,3 +167,5 @@ export class Walls{
   if(on)return[nx,nz,this.H];// leaving: step down quickly
   const dn=Math.max(0,lift0-(own?6:3.4)*dt);if(Math.abs(q.s)>=T&&dn>.3){const hold=(edge-.1)*Math.sign(q.s),k=hold-q.s;return[nx+g.nx*k,nz+g.nz*k,dn]}return[nx,nz,dn]}
 }
+
+Object.assign(Sim.prototype,tactics);

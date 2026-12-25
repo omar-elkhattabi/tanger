@@ -45,7 +45,7 @@ export const saga={
   if(w.sg.m==='real'){const r=realAt(y);if(realAt(w.year).y===r.y&&dt<3){s.sgPass(dt);w.year=y;s.ui();return}o={...r.o};F=r.f}
   else{const r=run({y:w.year,o:o0,f:facesOf(w),push:w.sg.push,leg:w.sg.leg,from:0},A,(w.seed|0)+w.sg.at*13+1,y,1);o={...r.S.o};F=r.S.f;w.sg.push=r.S.push;w.sg.leg=r.S.leg;const a={};for(const k in F)a[k]={since:F[k].since,cy:F[k].cy};w.sg.age=a;const same=cs.every(c=>o[c]===o0[c]);if(same&&dt<3){s.sgPass(dt);w.year=y;s.ui();return}}
   s.sgPass(Math.min(dt,60));const old=w,has=k=>cs.some(c=>o[c]===k);let me=w.me,W;
-  const was=leading(o0),now=leading(o);if(!has(me))me=await s.sgHeir(o,F,y);else if(me===was&&now!==me&&HOME.some(h=>o[h]===now)&&HOME.filter(h=>o[h]===me).length<3)me=await s.sgHeir(o,F,y,me);
+  const was=leading(o0),now=leading(o);if(!has(me))me=await s.sgHeir(o,F,y);else if(now!==was&&now!==me&&HOME.some(h=>o[h]===now)&&HOME.filter(h=>o[h]===me).length<3)me=await s.sgHeir(o,F,y,me);
   if(me!==me0||dt>20){const cap_=7000+cs.filter(c=>o[c]===me).length*250;w.f[me0].gold=Math.min(w.f[me0].gold,cap_)}
   W=build(y,me,o,F,w.diff,w);if(me===me0&&w.C.f[me]&&dt<25)W.C.f[me].lead=w.C.f[me].lead;s.swap(W);const ch=cs.filter(c=>o0[c]!==o[c]&&(o[c]===me||o0[c]===me0)),won=ch.filter(c=>o[c]===me).map(c=>W.name(c)),lost=ch.filter(c=>o[c]!==me).map(c=>W.name(c));if(me===me0&&(won.length||lost.length))toast([won.length?`Gained: ${won.slice(0,4).join(', ')}`:'',lost.length?`Lost: ${lost.slice(0,4).join(', ')}`:''].filter(Boolean).join('. '),4200)},
  // years that pass between two events still fill the treasury and finish what was being built
