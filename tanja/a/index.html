@@ -9409,7 +9409,8 @@ if ((a === 9 || a === 15) && age < .5) P.fkWant = .8; else if (a === 10 && slide
   if (P.rt) P.rt();
 }
 function footRest(P){ if (P.fr9) return P.fr9; let sk = null; P.model.traverse(m => { if (!sk && m.isSkinnedMesh) sk = m.skeleton; }); const g = L => { const i = sk.bones.indexOf(L ? P.b.lFoot : P.b.rFoot), q = new T3.Quaternion(), m = new T3.Matrix4().copy(sk.boneInverses[i]).invert(); m.decompose(new T3.Vector3(), q, new T3.Vector3()); return q.invert(); }; return P.fr9 = [g(true), g(false)]; }
-function feet(P, p, S, w, dt, o){
+const now9 = () => feet.T || 0;
+function feet(P, p, S, w, dt, o){ if (P === R.players[0]) feet.T = (feet.T || 0) + dt*1000;
   const b = P.b, ball = w.ball; P.root.updateMatrix(); P.pivot.updateMatrix(); P.model.updateMatrix(); _mw.multiplyMatrices(P.root.matrix, P.pivot.matrix).multiply(P.model.matrix); _mi.copy(_mw).invert();
   const duty = MV.duty(o.sp), ph = ((S.ph % 1) + 1) % 1, run = o.mv > .5, gh = .068*P.legK;
   { let dy = P.yaw - (S.yp ?? P.yaw); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yp = P.yaw; const yr = dt > 0 ? dy/dt : 0; S.yr9 = (S.yr9 || 0) + (yr - (S.yr9 || 0))*Math.min(1, dt*30);
@@ -9432,6 +9433,7 @@ function feet(P, p, S, w, dt, o){
     l.r += (Math.max(0, r) - l.r)*(1 - Math.exp(-dt*(r > l.r ? 45 : 18)));
     if (l.r > .02 && ball) { const bx = ball.x - p.x, bz = ball.z - p.z, D = Math.hypot(bx, bz) || 1, q = Math.min(1, l.r); { const rc = Math.min(o.kickW > .25 ? 9 : .46, Math.max(.12, D - .16)); tx += (p.x + bx/D*rc - tx)*q; tz += (p.z + bz/D*rc - tz)*q; } ty += (Math.max(gh, Math.min(.5, ball.y + .01)) - ty)*q*.8; }
     if (SK) { const q = SK.w; tx += (SK.x - tx)*q; ty += (SK.y - ty)*q; tz += (SK.z - tz)*q; }
+    { const w9 = l.w9 || (l.w9 = [tx, ty, tz, 0]), dd = Math.hypot(tx - w9[0], ty - w9[1], tz - w9[2]), m9 = (o.kickW > .1 ? 27 : 17)*dt; if (dt > 0 && dt < .06 && now9() - w9[3] < 120 && dd > m9 && dd < 1.6) { const k = m9/dd; tx = w9[0] + (tx - w9[0])*k; ty = w9[1] + (ty - w9[1])*k; tz = w9[2] + (tz - w9[2])*k; } w9[0] = tx; w9[1] = ty; w9[2] = tz; w9[3] = now9(); }
     if (Math.abs(tx - ax) + Math.abs(ty - ay) + Math.abs(tz - az) > .002 || st9 > .01) { _vb.set(tx, ty, tz).applyMatrix4(_mi); legIK(P, L, _vb); }
   }
 }
@@ -9550,7 +9552,12 @@ function fpMen(w, me, f, D){
     for (const [k, q, d] of L.slice(0, 4)) { const v = _fh.set(f*q.x, 2.12, f*q.z).applyMatrix4(R.camera.matrixWorldInverse), z = v.z, on = z < -.4; v.applyMatrix4(R.camera.projectionMatrix); let x = (v.x + 1)/2*W, y = (1 - v.y)/2*H, off = !on || x < 26 || x > W - 26; if (off && k !== -1) continue;
       if (off) { const l = _fh.set(f*q.x, 1, f*q.z).applyMatrix4(R.camera.matrixWorldInverse).x < 0; x = l ? 44 : W - 44; y = pt ? H*.40 : H*.46; }
       const e = FM.el[n++], y2 = Math.max(pt ? 150 : 98, Math.min(H*.62, y)); e.className = "fpm on" + (k === -1 ? " me9" : "") + (off ? x < W/2 ? " l9" : " r9" : ""); if (e._n !== q.name) { e._n = q.name; e.firstChild.textContent = q.name.split(" ").slice(-1)[0]; } e.style.transform = `translate(${x.toFixed(1)}px,${y2.toFixed(1)}px)`; e.style.opacity = k === -1 ? 1 : Math.max(.35, .85 - d/45); } }
-  for (; n < 5; n++) if (FM.el[n].className !== "fpm") FM.el[n].className = "fpm"; }
+  for (; n < 5; n++) if (FM.el[n].className !== "fpm") FM.el[n].className = "fpm";
+  { let e = FM.ball; if (!e) { e = FM.ball = document.createElement("div"); e.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;transition:opacity .18s;opacity:0"; e.innerHTML = '<svg width="34" height="34" viewBox="-17 -17 34 34" style="position:absolute;left:-17px;top:-17px;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))"><circle r="9" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 -5L17.5 0L11 5z" fill="#fff"/></svg>'; stage.append(e); }
+    const b = w.ball, d = Math.hypot(b.x - p.x, b.z - p.z), v = _fh.set(f*b.x, Math.max(.12, b.y), f*b.z).applyMatrix4(R.camera.matrixWorldInverse), front = v.z < -.4, lx = v.x, up = v.y; v.applyMatrix4(R.camera.projectionMatrix); let x = (v.x + 1)/2*W, y = (1 - v.y)/2*H; const off = !front || x < 14 || x > W - 14 || y < 0 || y > H, live = w.ph === "play" && w.mode !== "pens" && !mine && !w.restart && (off ? d > 1.5 : d > 9);
+    if (live) { let a = 0; if (off) { const s = front ? x < W/2 : lx < 0; x = s ? 30 : W - 30; y = pt ? H*.34 : H*.40; if (front && y > 0 && Math.abs(v.x) < 1) { x = (v.x + 1)/2*W; y = up > 0 ? (pt ? 150 : 74) : H*.62; a = up > 0 ? -90 : 90; } else a = s ? 180 : 0; }
+      const ar = e.firstChild.lastChild; ar.style.display = off ? "" : "none"; if (off) ar.setAttribute("transform", "rotate(" + a + ")"); const k = off ? 1 : Math.max(.62, 1.15 - d/60); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(2)})`; }
+    e.style.opacity = live ? .92 : 0; } }
 function fpView(w, dt, f){
   const pens = w.mode === "pens", me = pens ? (w.pen ? ((w.pen.first + w.pen.k) % 2 === myTeam() ? w.pen.sh : w.pen.gk) : -1) : myTeam()*11 + fpSlot(), P = R.players[me], p = w.pl[me]; if (!P || !p) return false;
   if (FP.P !== P) { fpHide(FP.P, false); FP.P = P; FP.off = null; FP.held = null; fpHide(P, true); const b = w.ball; FP.yaw = Math.atan2(f*(b.z - p.z), f*(b.x - p.x)); }
