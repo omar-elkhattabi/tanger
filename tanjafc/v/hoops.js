@@ -138,6 +138,8 @@ function catches(g){
 
 /* ---- thinking ---- */
 function go(g, p, X, Z, spr, dt, stop = .25){ const x = X - p.x, z = Z - p.z, d = hyp(x, z); move(g, p, d < stop ? 0 : x*Math.min(1, 1.6/d), d < stop ? 0 : z*Math.min(1, 1.6/d), spr && d > .9, dt); return d; }
+// goes to a place, sets himself there, and stays until the place has really moved
+function to(g, p, X, Z, far, keep, dt){ const j = hyp(X - (p.gx ?? X), Z - (p.gz ?? Z)); if (p.gx == null || j > 5) { p.gx = X; p.gz = Z; } else { const k = 1 - Math.exp(-9*dt); p.gx += (X - p.gx)*k; p.gz += (Z - p.gz)*k; } const x = p.gx - p.x, z = p.gz - p.z, d = hyp(x, z); if (p.rest) { if (d < keep) return move(g, p, 0, 0, false, dt); p.rest = false; } if (d < .16) { p.rest = true; return move(g, p, 0, 0, false, dt); } p.fast = d > far + (p.fast ? -.7 : .2); const m = p.fast ? 1 : clamp(d/.8, .3, 1); return move(g, p, x/d*m, z/d*m, p.fast, dt); }
 function onBall(g, p, dt){
   const H = g.diff, D = D0(p) || 1, [q, qd] = guardOf(g, p), hx = -p.x/D, hz = -p.z/D; p.think -= dt; p.planT -= dt;
   if (g.need) { const a = Math.atan2(p.x || .3, Math.max(.5, p.z + 1)); return go(g, p, clamp(Math.sin(a)*7.7, -6.4, 6.4), Math.max(3.4, Math.cos(a)*7.7), true, dt); }
@@ -152,16 +154,16 @@ function onBall(g, p, dt){
 function offBall(g, p, dt){
   const b = g.b, o = own(g); if (p.scr > 0) { p.scr -= dt; const d = o && g.pl[o.man]; if (!o || o.t !== p.t || !d) p.scr = 0; else { const a = Math.atan2(-o.x, -o.z), s = p.side ||= Math.sign(wrap(Math.atan2(p.x - o.x, p.z - o.z) - a)) || 1, X = d.x + Math.sin(a + s*1.57)*.72, Z = d.z + Math.cos(a + s*1.57)*.72; const q = go(g, p, X, Z, true, dt, .3); if (q < .5) p.set = (p.set || 0) + dt; if (p.set > 1) { p.scr = 0; p.set = 0; p.side = 0; p.cut = 1.5; } return; } }
   p.think -= dt; if (p.cut > 0) { p.cut -= dt; const D = D0(p); if (D < 1.9) p.cut = 0; return go(g, p, p.x*.12, 1.0, true, dt); }
-  if (p.think <= 0) { p.think = rn(g, .8, 1.8); const m = g.pl[p.man], ln = guardOf(g, p)[1]; if (o && !g.need && D0(p) > 4 && g.rnd() < (ln > 1.6 ? .22 : .10) && D0(o) > 4.5) { p.cut = 1.6; return; }
+  if (p.think <= 0) { p.think = rn(g, .8, 1.8); const m = g.pl[p.man], ln = guardOf(g, p)[1], busy = team(g, p.t).some(q => q !== p && (q.cut > 0 || q.scr > 0)); if (o && !g.need && !busy && D0(p) > 4 && D0(o) > 4.2) { const just = g.passer === p.id && g.t - (g.passT || -9) < 1.2, r = g.rnd(); if (r < (just ? .55 : ln > 1.6 ? .26 : .14)) { p.cut = 1.6; return; } if (r > .88 && !g.human[p.t] && hyp(o.x - p.x, o.z - p.z) < 6.5) { p.scr = 2.8; p.set = 0; p.side = 0; emit(g, 'screen', { p:p.id }); return; } }
     let s = -9; for (const [X, Z] of SPOTS) { const db = hyp(X - b.x, Z - b.z); let mt = 9, fo = 9; for (const q of team(g, p.t)) if (q !== p && q !== o) mt = Math.min(mt, hyp((q.tx ?? q.x) - X, (q.tz ?? q.z) - Z)); for (const q of foes(g, p)) if (q !== m) fo = Math.min(fo, hyp(q.x - X, q.z - Z)); const v = Math.min(5, db)*.5 + Math.min(5, mt)*.7 + Math.min(3, fo)*.3 - hyp(X - p.x, Z - p.z)*.18 + g.rnd()*.7 - (db < 2.6 ? 3 : 0); if (v > s) { s = v; p.tx = X; p.tz = Z; } } }
-  go(g, p, p.tx, p.tz, hyp(p.tx - p.x, p.tz - p.z) > 3, dt);
+  to(g, p, p.tx, p.tz, 3, 1, dt);
 }
 function defend(g, p, dt){
   const o = own(g) || (g.b.to >= 0 ? g.pl[g.b.to] : null), H = g.diff, m = g.pl[p.man], hum = g.human[p.t]; if (!o) return offLoose(g, p, dt); const D = D0(o) || 1, od = g.pl[o.man], S = o.st, d = hyp(o.x - p.x, o.z - p.z);
   const beaten = !g.need && D < 6 && (od.stun > .1 || D0(od) > D + .15 || hyp(od.x - o.x, od.z - o.z) > 2.6), helper = beaten && team(g, p.t).filter(q => q !== od).sort((a, c) => D0(a) - D0(c))[0] === p;
   if (S && !p.st && !p.stun && d < 2.0 && (S.k === 'jumper' || S.k === 'layup' || S.k === 'dunk')) { p.seen = (p.seenS === S ? p.seen : 0) + dt; p.seenS = S; const re = [.30, .22, .15][hum ? 1 : H], tim = S.k === 'jumper' ? S.t > .16 : S.t > S.rel - .34; if (p.seen > re && tim && !S['j' + p.id]) { S['j' + p.id] = 1; if (g.rnd() < [.55, .75, .9][hum ? 1 : H]) { p.vx += (o.x - p.x)*.8; p.vz += (o.z - p.z)*.8; return tackle(g, p, true); } } }
   if (p === od || helper || g.dbl && hum && p.id !== g.ctl && team(g, p.t).filter(q => q.id !== g.ctl).sort((a, c) => hyp(a.x - o.x, a.z - o.z) - hyp(c.x - o.x, c.z - o.z))[0] === p) { const k = helper ? Math.min(D*.55, 1.4) : g.need ? 2.0 : D < 3 ? .85 : o.three < .35 ? 1.45 : 1.12, X = o.x + o.vx*.16 - o.x/D*k, Z = o.z + o.vz*.16 - o.z/D*k; if (d < 1.15 && !p.st && !p.cd && !S && g.rnd() < dt*(hum ? .10 : [.10, .20, .34][H])) tackle(g, p, false); return go(g, p, X, Z, d > 2.2 || o.v > 4, dt, .12); }
-  const M = D0(m) || 1, sag = helper ? 0 : clamp(1.1 + M*.16, 1, 2.3), X = m.x - m.x/M*sag + (o.x - m.x)*.12, Z = m.z - m.z/M*sag + (o.z - m.z)*.12; go(g, p, X, Z, hyp(X - p.x, Z - p.z) > 1.4, dt, .15);
+  const M = D0(m) || 1, sag = helper ? 0 : clamp(1.1 + M*.16, 1, 2.3), X = m.x - m.x/M*sag + (o.x - m.x)*.12, Z = m.z - m.z/M*sag + (o.z - m.z)*.12; to(g, p, X, Z, 1.4, .45, dt);
 }
 function offLoose(g, p, dt){ const b = g.b, [X, Z, T] = landing(b), sh = b.shot, mine = near2(g, p.t, X, Z) === p; if (sh && !sh.hit && sh.make) { if (p.t !== sh.t && mine) return go(g, p, 0, 1, false, dt); return move(g, p, 0, 0, false, dt); }
   if (sh && !sh.hit) { const m = g.pl[p.man], a = Math.atan2(m.x, m.z), r = p.t === sh.t ? 2.2 : 1.5; return go(g, p, mine ? Math.sin(a)*1.3 : Math.sin(a)*r, mine ? Math.max(.4, Math.cos(a)*1.3) : Math.max(.3, Math.cos(a)*r), true, dt); }
