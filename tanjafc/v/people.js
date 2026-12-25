@@ -1,0 +1,140 @@
+// Players: one athletic body, swappable heads, recorded movement, and IK so feet and hands reach real targets.
+import * as T from './three.module.js';
+import { PEOPLE as PP, MOVES, TONE } from './data.js';
+const NJ = 22, PAR = PP.parent, J = PP.J;
+export const JI = { pelvis:0, spine:1, spine1:2, chest:3, neck:4, head:5, lclav:6, larm:7, lfore:8, lhand:9, rclav:10, rarm:11, rfore:12, rhand:13, lthigh:14, lcalf:15, lfoot:16, ltoe:17, rthigh:18, rcalf:19, rfoot:20, rtoe:21 };
+const OFF = J.map((p, i) => i ? [p[0]-J[PAR[i]][0], p[1]-J[PAR[i]][1], p[2]-J[PAR[i]][2]] : [0, 0, 0]);
+export const A = { geo:{}, img:{}, clip:{} };
+const imgs = {};
+export async function bytes(u){ const s = atob(await fetch(u).then(r => { if (!r.ok) throw new Error('missing ' + u); return r.text(); })), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; }
+export function img(u){ return imgs[u] || (imgs[u] = new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => x(new Error('missing ' + u)); i.src = u; })); }
+export async function loadPeople(){
+  const [pb, mb] = await Promise.all(['a/people.txt', 'a/moves.txt'].map(bytes));
+  A.pb = pb;
+  for (const c of MOVES) A.clip[c.name] = { ...c, root:new Float32Array(mb, c.r, c.n*3), q:new Int16Array(mb, c.q, c.n*NJ*4) };
+  const L = { skin:'a/skin.webp', boots:'a/boots.webp', fold:'a/fold.webp', norm:'a/body_n.webp', rough:'a/rough.webp' };
+  await Promise.all(Object.entries(L).map(async ([k, u]) => A.img[k] = await img(u)));
+  A.norm = tex(A.img.norm, 0); A.rough = tex(A.img.rough, 0);
+}
+export function tex(im, srgb = 1, an = 4){ const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = an; t.needsUpdate = true; return t; }
+export function geo(name, buf = A.pb, P = PP.parts){
+  if (A.geo[name]) return A.geo[name];
+  const d = P[name], g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(buf, d.p, d.n*3), 3));
+  g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, d.nr, d.n*3), 3, true));
+  g.setAttribute('uv', new T.BufferAttribute(new Float32Array(buf, d.u, d.n*2), 2));
+  g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(buf, d.i, d.n*4), 4));
+  g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(buf, d.w, d.n*4), 4, true));
+  g.setIndex(new T.BufferAttribute(new Uint16Array(buf, d.f, d.t), 1));
+  g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 2.2);
+  return A.geo[name] = g;
+}
+
+/* ---------- kits ---------- */
+export const SKIN = { a:'#d9a88c', b:'#cf9c7c', c:'#bd8b68', d:'#a97853', e:'#81543a', f:'#553728', g:'#3f281d' };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function kitCanvas(p, kit, crest, gk, X){
+  const c = document.createElement('canvas'); c.width = c.height = X; const g = c.getContext('2d'), k = gk ? gkKit(gk) : kit;
+  const [a, b, trim, shorts, socks, band, ink, edge] = k.c, R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x*X, y*X, w*X, h*X); };
+  R(a, 0, 0, 1, 1);
+  if (k.kind === 0) { const w = .0465; for (let i = -4; i < 5; i++) if (i & 1) R(b, .5 + i*w - w/2, .06, w, .80); }
+  // sleeves, then the trim that joins them to the body
+  for (const s of [0, 1]) { g.save(); if (s) { g.translate(X, 0); g.scale(-1, 1); }
+    g.fillStyle = k.kind === 1 || gk ? b : a; g.beginPath();
+    for (const [i, [x, y]] of [[.352, .31], [.392, .345], [.408, .40], [.455, .45], [.455, .50], [.408, .54], [.39, .575], [.335, .607], [.27, .64], [.22, .60], [.22, .30]].entries()) i ? g.lineTo(x*X, y*X) : g.moveTo(x*X, y*X); g.closePath(); g.fill();
+    if (k.kind === 0) { g.save(); g.clip(); for (let i = 0; i < 4; i++) R(b, .286 + i*.052, .28, .026, .38); g.restore(); }
+    R(trim, .232, .30, .040, .34); g.restore(); }
+  g.fillStyle = trim; g.beginPath(); g.ellipse(.5*X, .478*X, .046*X, .043*X, 0, 0, 7); g.fill();
+  // shorts and socks
+  for (const x of [0, .713]) { R(shorts, x, 0, .287, .207); R(trim, x, .194, .287, .009); }
+  for (const x of [.283, .65]) R(shorts, x, 0, .067, .302);
+  for (const x of [0, .738]) { R(socks, x, .306, .262, .268); R(band, x, .338, .262, .022); R(band, x, .372, .262, .012); }
+  // back: name and number, painted upside down on the sheet
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const word = (s, x, y, h, w, fam) => { g.save(); g.translate(x*X, y*X); g.font = `${fam} ${h*X}px "Archivo Narrow", "Arial Narrow", sans-serif`; const m = g.measureText(s).width; if (m > w*X) g.scale(w*X/m, 1); g.lineWidth = h*X*.09; g.strokeStyle = edge; g.fillStyle = ink; g.strokeText(s, 0, 0); g.fillText(s, 0, 0); g.restore(); };
+  g.save(); g.translate(.5*X, .29*X); g.rotate(Math.PI); g.translate(-.5*X, -.29*X); word(String(p.num), .5, .305, .165, .2, 700); word(p.n.toUpperCase(), .5, .198, .040, .21, 700); g.restore();
+  word(String(p.num), .5, .665, .062, .1, 700);
+  if (crest) { const h = .050*X, w = h*crest.width/crest.height; g.drawImage(crest, .553*X - w/2, .578*X - h/2, w, h); }
+  // cloth folds over everything woven, then bare skin and boots on top
+  g.globalCompositeOperation = 'multiply'; g.drawImage(A.img.fold, 0, 0, X, X); g.globalCompositeOperation = 'source-over';
+  const o = document.createElement('canvas'); o.width = o.height = X; const q = o.getContext('2d'), want = rgb(SKIN[p.skin]), f = want.map((v, i) => v/TONE.skin[i]*1.02), mx = Math.max(1, ...f);
+  q.filter = mx > 1 ? `brightness(${mx})` : 'none'; q.drawImage(A.img.skin, 0, 0, X, X); q.filter = 'none';
+  q.globalCompositeOperation = 'multiply'; q.fillStyle = `rgb(${f.map(v => Math.round(v/mx*255))})`; q.fillRect(0, 0, X, X);
+  if (gk) { q.fillStyle = '#e9e9e4'; q.globalCompositeOperation = 'source-over'; q.fillRect(0, .80*X, .23*X, .2*X); q.fillRect(.77*X, .80*X, .23*X, .2*X); q.globalCompositeOperation = 'multiply'; q.globalAlpha = .55; q.drawImage(A.img.skin, 0, 0, X, X); q.globalAlpha = 1; }
+  q.globalCompositeOperation = 'destination-in'; q.drawImage(A.img.skin, 0, 0, X, X); g.drawImage(o, 0, 0);
+  q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, X, X); q.drawImage(A.img.boots, 0, 0, X, X); q.globalCompositeOperation = 'multiply'; q.fillStyle = BOOT[p.num % BOOT.length]; q.fillRect(0, 0, X, X); q.globalCompositeOperation = 'destination-in'; q.drawImage(A.img.boots, 0, 0, X, X); g.drawImage(o, 0, 0);
+  return c;
+}
+const BOOT = ['#ffffff', '#3a3b40', '#ff6a3a', '#e6f04a', '#ffffff', '#58c7ff', '#3a3b40'];
+function gkKit(n){ const y = n === 2; return { kind:2, c: y ? ['#2c6b57', '#235746', '#e8e4d8', '#2c6b57', '#2c6b57', '#e8e4d8', '#ffffff', '#183d31'] : ['#d9c840', '#c4b434', '#26262b', '#26262b', '#d9c840', '#26262b', '#26262b', '#efe48a'] }; }
+
+/* ---------- which head ---------- */
+const HEAD = { 'Messi':3, 'Ronaldinho':1, 'Puyol':6, 'Cruyff':3, 'Iniesta':12, 'Xavi':2, 'Piqué':15, 'Neymar':8, 'Marcelo':5, 'Zidane':13, 'Modrić':4, 'Kroos':14, 'Cristiano':8, 'Bale':4, 'Benzema':7, 'Ramos':16, 'Bergkamp':14, 'Petit':14, 'Pirès':16, 'Ljungberg':10, 'Hakimi':7, 'Ounahi':5, 'Amrabat':13, 'Brahim Díaz':8, 'Bounou':16, 'Dida':11, 'Nesta':4, 'Pirlo':4, 'Maldini':16, 'Beckham':14, 'Rooney':10, 'Cantona':2, 'Scholes':10, 'Gerrard':0, 'Torres':14, 'Salah':5, 'Van Dijk':1, 'Adams':12, 'Koeman':14, 'Dani Alves':7, 'Rivaldo':7 };
+export function headOf(p){
+  if (p.n in HEAD) return HEAD[p.n]; const h = [...p.n].reduce((a, c) => a*31 + c.charCodeAt(0) >>> 0, 7), of = a => a[h % a.length];
+  if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : 11;
+  if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? 11 : 7;
+  if ('ly'.includes(p.hair)) return of([14, 3, 10]);
+  if (p.vol < 1) return of([13, 12]);
+  if ('cd'.includes(p.skin)) return p.vol > 17 ? of([5, 16, 6]) : of([7, 9, 15, 2, 16]);
+  return p.vol > 17 ? of([4, 6, 16]) : of([0, 2, 15, 8, 3]);
+}
+const headTone = (k, p) => { const f = rgb(SKIN[p.skin]).map((v, i) => (v/TONE.neck[k][i])); const m = f.reduce((a, b) => a + b)/3, c = Math.min(1.5, Math.max(.35, m)); return new T.Color().setRGB(...f.map(v => Math.pow(Math.min(1.6, Math.max(.3, v*.75 + c*.25)), 1.9))); };
+
+/* ---------- pose maths on flat arrays ---------- */
+const qm = (o, i, a, j, b, k) => { const ax=a[j], ay=a[j+1], az=a[j+2], aw=a[j+3], bx=b[k], by=b[k+1], bz=b[k+2], bw=b[k+3]; o[i]=ax*bw+aw*bx+ay*bz-az*by; o[i+1]=ay*bw+aw*by+az*bx-ax*bz; o[i+2]=az*bw+aw*bz+ax*by-ay*bx; o[i+3]=aw*bw-ax*bx-ay*by-az*bz; };
+const rot = (o, i, q, j, v) => { const x=q[j], y=q[j+1], z=q[j+2], w=q[j+3], tx=2*(y*v[2]-z*v[1]), ty=2*(z*v[0]-x*v[2]), tz=2*(x*v[1]-y*v[0]); o[i]=v[0]+w*tx+y*tz-z*ty; o[i+1]=v[1]+w*ty+z*tx-x*tz; o[i+2]=v[2]+w*tz+x*ty-y*tx; };
+const tq = new Float64Array(4), tr = new Float64Array(4), tv = new Float64Array(3);
+const arc = (a, b) => { const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1; let x = a[1]*b[2]-a[2]*b[1], y = a[2]*b[0]-a[0]*b[2], z = a[0]*b[1]-a[1]*b[0], w = la*lb + a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const l = Math.hypot(x, y, z, w) || 1; return [x/l, y/l, z/l, w/l]; };
+export class Pose {
+  constructor(){ this.q = new Float32Array(NJ*4); this.root = new Float32Array(3); this.G = new Float64Array(NJ*4); this.P = new Float64Array(NJ*3); this.w = 0; }
+  begin(){ this.q.fill(0); this.root.fill(0); this.w = 0; }
+  add(name, t, w){ // t in frames (30 a second)
+    if (w <= .001) return; const c = A.clip[name], n = c.n; if (c.loop) { t %= n - 1; if (t < 0) t += n - 1; } else t = Math.max(0, Math.min(n - 1.001, t));
+    const i = Math.floor(t), f = t - i, a = i*NJ*4, b = Math.min(n - 1, i + 1)*NJ*4, Q = this.q;
+    for (let k = 0; k < NJ*4; k += 4) {
+      let d = 0; for (let m = 0; m < 4; m++) d += Q[k+m]*c.q[a+k+m]; const s = (d < 0 ? -1 : 1)*w/32767;
+      for (let m = 0; m < 4; m++) Q[k+m] += (c.q[a+k+m]*(1 - f) + c.q[b+k+m]*f)*s; }
+    for (let m = 0; m < 3; m++) this.root[m] += (c.root[i*3+m]*(1 - f) + c.root[Math.min(n - 1, i + 1)*3+m]*f)*w;
+    this.w += w;
+  }
+  end(){ const Q = this.q; for (let k = 0; k < NJ*4; k += 4) { const l = Math.hypot(Q[k], Q[k+1], Q[k+2], Q[k+3]) || 1; Q[k]/=l; Q[k+1]/=l; Q[k+2]/=l; Q[k+3]/=l; } if (this.w) for (let m = 0; m < 3; m++) this.root[m] /= this.w; }
+  mix(from, w){ const Q = this.q, F = from.q; for (let k = 0; k < NJ*4; k += 4) { let d = 0; for (let m = 0; m < 4; m++) d += Q[k+m]*F[k+m]; const s = d < 0 ? -w : w; for (let m = 0; m < 4; m++) Q[k+m] = Q[k+m]*(1 - w) + F[k+m]*s; const l = Math.hypot(Q[k], Q[k+1], Q[k+2], Q[k+3]) || 1; for (let m = 0; m < 4; m++) Q[k+m] /= l; } for (let m = 0; m < 3; m++) this.root[m] = this.root[m]*(1 - w) + from.root[m]*w; }
+  copy(p){ this.q.set(p.q); this.root.set(p.root); }
+  turn(j, x, y, z, pre = 1){ // extra rotation (radians, small-ish) in the parent's frame
+    const a = Math.hypot(x, y, z); if (a < 1e-5) return; const s = Math.sin(a/2)/a; tr[0]=x*s; tr[1]=y*s; tr[2]=z*s; tr[3]=Math.cos(a/2);
+    pre ? qm(tq, 0, tr, 0, this.q, j*4) : qm(tq, 0, this.q, j*4, tr, 0); for (let m = 0; m < 4; m++) this.q[j*4+m] = tq[m]; }
+  fk(from = 0){ const { q, G, P } = this; if (!from) { for (let m = 0; m < 4; m++) G[m] = q[m]; for (let m = 0; m < 3; m++) P[m] = this.root[m]; from = 1; }
+    for (let j = from; j < NJ; j++) { const p = PAR[j]; qm(G, j*4, G, p*4, q, j*4); rot(tv, 0, G, p*4, OFF[j]); for (let m = 0; m < 3; m++) P[j*3+m] = P[p*3+m] + tv[m]; } }
+  at(j){ return [this.P[j*3], this.P[j*3+1], this.P[j*3+2]]; }
+  spinG(j, r){ // rotate joint j by world rotation r, keep the parent, then refresh below it
+    qm(tq, 0, r, 0, this.G, j*4); const p = PAR[j], inv = [-this.G[p*4], -this.G[p*4+1], -this.G[p*4+2], this.G[p*4+3]]; qm(tr, 0, inv, 0, tq, 0); for (let m = 0; m < 4; m++) this.q[j*4+m] = tr[m]; }
+  reach(a, target, w = 1, pole = null){ // two-bone IK: a = thigh or upper arm; end joint keeps its own direction
+    if (w <= .001) return; const b = a + 1, c = a + 2, pa = this.at(a), pb = this.at(b), pc = this.at(c), endG = this.G.slice(c*4, c*4 + 4), sub = (x, y) => [x[0]-y[0], x[1]-y[1], x[2]-y[2]];
+    const t = pc.map((v, i) => v + (target[i] - v)*w), l1 = Math.hypot(...sub(pb, pa)), l2 = Math.hypot(...sub(pc, pb)), d = sub(t, pa), D0 = Math.hypot(...d) || 1e-6, D = Math.min(l1 + l2 - .004, Math.max(Math.abs(l1 - l2) + .02, D0)), u = d.map(v => v/D0);
+    let k = pole || sub(pb, pa), h = k[0]*u[0]+k[1]*u[1]+k[2]*u[2]; k = k.map((v, i) => v - u[i]*h); let kl = Math.hypot(...k); if (kl < 1e-3) { k = [0, 0, a > 13 ? 1 : -1]; h = k[2]*u[2]; k = k.map((v, i) => v - u[i]*h); kl = Math.hypot(...k) || 1; } k = k.map(v => v/kl);
+    const x = (l1*l1 - l2*l2 + D*D)/(2*D), y = Math.sqrt(Math.max(0, l1*l1 - x*x)), kn = pa.map((v, i) => v + u[i]*x + k[i]*y), en = pa.map((v, i) => v + u[i]*D);
+    this.spinG(a, arc(sub(pb, pa), sub(kn, pa))); this.fk(a); this.spinG(b, arc(sub(this.at(c), this.at(b)), sub(en, this.at(b)))); this.fk(b);
+    const inv = [-this.G[b*4], -this.G[b*4+1], -this.G[b*4+2], this.G[b*4+3]]; qm(tr, 0, inv, 0, endG, 0); for (let m = 0; m < 4; m++) this.q[c*4+m] = tr[m]; this.fk(c); }
+}
+
+/* ---------- a person in the scene ---------- */
+export class Human {
+  constructor(){
+    const bones = J.map(() => new T.Bone()); bones.forEach((b, i) => { if (i) bones[PAR[i]].add(b); b.position.set(...(i ? OFF[i] : J[0])); b.matrixAutoUpdate = true; });
+    this.bones = bones; this.g = new T.Group(); this.g.add(bones[0]); this.skel = new T.Skeleton(bones, J.map(p => new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2])));
+    this.body = this.mesh(geo('body'), this.mb = new T.MeshStandardMaterial({ normalMap:A.norm, roughnessMap:A.rough, roughness:1, envMapIntensity:1 }));
+    this.head = this.mesh(geo('h0'), this.mh = new T.MeshStandardMaterial({ roughness:.58 })); this.hair = this.mesh(geo('h1o'), this.mo = new T.MeshStandardMaterial({ roughness:.75, alphaTest:.45, side:T.DoubleSide })); this.hair.visible = false; this.pose = new Pose();
+  }
+  mesh(g, m){ const s = new T.SkinnedMesh(g, m); s.bind(this.skel, new T.Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.g.add(s); return s; }
+  async dress(p, team, side, crest, gk, lite){
+    const key = p.n + team.code + side + (gk ? 'g' + gk : '') + (lite ? 'l' : ''); if (this.key === key) return; this.key = key; this.p = p;
+    this.mb.map?.dispose(); this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024), 1, 8); this.mb.needsUpdate = true;
+    const k = headOf(p), o = `h${k}o` in PP.parts, [m, n, op] = await Promise.all([img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null]); if (this.key !== key) return;
+    const share = (i, s) => { if (!lite) return i._t || (i._t = tex(i, s)); if (i._l) return i._l; const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0, 512, 512); return i._l = tex(c, s); }; this.lite = lite; this.low = !!lite; this.k = k; this.body.geometry = geo(lite ? 'bodyl' : 'body'); this.head.geometry = geo('h' + k + (lite ? 'l' : '')); this.mh.map = share(m, 1); this.mh.normalMap = share(n, 0); this.mh.color.copy(headTone(k, p)); this.mh.needsUpdate = true;
+    this.hair.visible = !!o; if (o) { this.hair.geometry = geo(`h${k}o`); this.mo.map = share(op, 1); this.mo.needsUpdate = true; this.mo.color.copy(this.mh.color); }
+    this.g.scale.setScalar(p.h/181*(1.0));
+  }
+  full(on){ const l = this.lite && !on; if (this.k == null || this.low === l) return; this.low = l; this.body.geometry = geo(l ? 'bodyl' : 'body'); this.head.geometry = geo('h' + this.k + (l ? 'l' : '')); }
+  write(P = this.pose){ const b = this.bones, q = P.q; b[0].position.set(P.root[0], P.root[1], P.root[2]); for (let j = 0; j < NJ; j++) b[j].quaternion.set(q[j*4], q[j*4+1], q[j*4+2], q[j*4+3]); }
+}

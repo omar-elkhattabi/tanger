@@ -1,0 +1,193 @@
+// The game itself: no graphics here, so it can be played and measured on its own.
+export const HL = 14, HW = 8, GW = 1.6, GH = 2.05, R = .11, G = 9.81;
+const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a)*k;
+const wrap = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a; };
+export const TRICK = { panna:.66, elastico:.46, roulette:.74, drag:.42, stepover:.5, flick:.34, sombrero:.8 };
+const PTS = { panna:60, elastico:30, roulette:40, drag:15, stepover:15, flick:15, sombrero:70, wall:15, volley:40 };
+const dir = t => t ? -1 : 1;
+export function create(o){
+  const g = { mode:o.mode || 'match', diff:o.diff ?? 1, human:o.human ?? [true, false], teams:o.teams, rnd:o.rnd || Math.random, sc:[0, 0], bank:[0, 0], style:[0, 0], t:0, clock:o.secs || 180, ph:'intro', pt:0, ev:[], pl:[], ctl:-1, kick:0, slow:1, stats:[0, 1].map(() => ({ shots:0, saves:0, tricks:0, pannas:0, passes:0, tackles:0 })), hist:['', ''] };
+  for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) { const s = o.teams[t][i], r = s.r.map(v => clamp((v - 40)/58, 0, 1)); g.pl.push({ id:t*4 + i, t, i, gk:i === 0, s, pace:r[0], pas:r[1], sho:r[2], dri:r[3], def:r[4], x:0, z:0, vx:0, vz:0, a:0, st:null, stun:0, inv:0, cd:0, boost:0, tx:0, tz:0, think:g.rnd()*.4, out:false, want:0, last:'' }); }
+  g.b = { x:0, y:R, z:0, vx:0, vy:0, vz:0, cz:0, own:-1, lock:-1, lockT:0, to:-1, shot:null, lastT:0, lastP:-1, ph:0, air:0, wall:0 };
+  place(g, g.rnd() < .5 ? 0 : 1); g.ph = 'intro'; return g;
+}
+export const live = (g, t) => g.pl.filter(p => p.t === t && !p.out);
+const own = g => g.b.own >= 0 ? g.pl[g.b.own] : null;
+export function place(g, t){
+  const H = [[-13.1, 0], [-1.1, 0], [-5, -4.2], [-5, 4.2]];
+  for (const p of g.pl) { const s = dir(p.t), [x, z] = H[p.i]; p.x = (p.i === 1 && p.t !== t ? -3.4 : x)*s; p.z = z*s; if (p.out) { p.x = s*-HL*.6; p.z = HW + 3; } p.vx = p.vz = 0; p.a = Math.PI/2*s; p.st = null; p.stun = p.inv = p.cd = p.boost = 0; }
+  let k = g.pl[t*4 + 1]; if (k.out) { k = live(g, t).find(p => !p.gk) || g.pl[t*4]; k.x = -1.1*dir(t); k.z = 0; }
+  Object.assign(g.b, { x:0, y:R, z:0, vx:0, vy:0, vz:0, cz:0, own:-1, lock:-1, lockT:0, to:-1, shot:null, air:0 }); g.taker = k.id; g.kick = t; g.ph = 'ready'; g.pt = 0; auto(g);
+}
+function auto(g){ for (const t of [0, 1]) if (g.human[t]) { const o = own(g); if (o && o.t === t) { g.ctl = o.id; return; } const c = g.pl[g.ctl]; if (!c || c.out || c.gk) g.ctl = near(g, t).id; } }
+function near(g, t, skip = -1){ let b = null, d = 1e9; const s = dir(t); for (const p of live(g, t)) { if (p.gk || p.id === skip) continue; const q = hyp(p.x - g.b.x - g.b.vx*.25, p.z - g.b.z - g.b.vz*.25) + ((p.x - g.b.x)*s > .6 ? 1.6 : 0) + p.stun*3; if (q < d) { d = q; b = p; } } return b || live(g, t)[0]; }
+const press = (g, p) => { let d = 9; for (const q of g.pl) if (q.t !== p.t && !q.out && !q.stun) d = Math.min(d, hyp(q.x - p.x, q.z - p.z)); return d; };
+function lane(g, t, x, z, X, Z){ let m = 9; const dx = X - x, dz = Z - z, L = dx*dx + dz*dz || 1; for (const q of g.pl) { if (q.t === t || q.out || q.stun > .3) continue; const k = clamp(((q.x - x)*dx + (q.z - z)*dz)/L, .06, 1); m = Math.min(m, hyp(q.x - x - dx*k, q.z - z - dz*k)/(.55 + .6*k)); } return m; }
+const emit = (g, e, o = {}) => g.ev.push({ e, ...o });
+export function points(g, p, k){ const again = g.hist[p.t] === k ? .4 : 1; g.hist[p.t] = k; const v = Math.round(PTS[k]*again); if (g.style[p.t] < 1) { g.style[p.t] = Math.min(1, g.style[p.t] + v/260); if (g.style[p.t] >= 1) emit(g, 'full', { t:p.t }); } if (g.mode === 'panna') g.bank[p.t] = Math.min(9, g.bank[p.t] + (k === 'panna' || k === 'sombrero' ? 2 : k === 'elastico' || k === 'roulette' ? 1 : 0)); emit(g, 'style', { t:p.t, k, v, p:p.id }); }
+
+/* ---- on the ball ---- */
+function free(g, p, vx, vy, vz){ const b = g.b; b.own = -1; b.vx = vx; b.vy = vy; b.vz = vz; b.cz = 0; b.lock = p.id; b.lockT = .28; b.lastT = p.t; b.lastP = p.id; b.to = -1; b.shot = null; b.air = 0; b.wall = 0; }
+export function target(g, p, dx, dz){
+  const m = hyp(dx, dz); let best = null, bs = -1e9; const ux = m > .2 ? dx/m : Math.sin(p.a), uz = m > .2 ? dz/m : Math.cos(p.a);
+  for (const q of live(g, p.t)) { if (q === p || q.stun > .4) continue; const x = q.x + q.vx*.3 - p.x, z = q.z + q.vz*.3 - p.z, d = hyp(x, z) || 1, off = Math.acos(clamp((x*ux + z*uz)/d, -1, 1)); const s = -off*(m > .2 ? 4.2 : 1.6) + Math.min(2.4, lane(g, p.t, p.x, p.z, q.x, q.z))*.9 + Math.min(3, press(g, q))*.35 - Math.max(0, d - 11)*.15 - (d < 2.2 ? 2 : 0) - (q.gk ? 1.8 : 0) + (q.x - p.x)*dir(p.t)*.05; if (s > bs) { bs = s; best = q; } }
+  return best;
+}
+export function pass(g, p, dx, dz, chip){
+  if (p.st && !['juggle'].includes(p.st.k)) return; const q = target(g, p, dx, dz); if (!q) return; p.st = { k:'pass', t:0, d:.34, hit:p.gk ? .16 : .1, to:q.id, chip:chip || g.b.y > .45, foot:1 }; const a = Math.atan2(q.x - p.x, q.z - p.z); p.st.a = a;
+}
+function doPass(g, p){
+  const q = g.pl[p.st.to], b = g.b; let D = hyp(q.x - b.x, q.z - b.z), chip = p.st.chip; const v = chip ? 8 + D*.35 : clamp(7.5 + D*.75, 8.5, 15.5)*(.94 + .1*p.pas), T = D/v*(chip ? 1 : 1.1), lead = q.gk ? 0 : .8;
+  let X = clamp(q.x + q.vx*T*lead, -HL + .6, HL - .6), Z = clamp(q.z + q.vz*T*lead, -HW + .5, HW - .5); const e = (1 - p.pas)*.05*(g.human[p.t] ? .5 : 1); let a = Math.atan2(X - b.x, Z - b.z) + (g.rnd() - .5)*e; D = hyp(X - b.x, Z - b.z);
+  free(g, p, Math.sin(a)*v, chip ? Math.min(6, G*(D/v)*.5) : .25, Math.cos(a)*v); b.to = q.id; g.stats[p.t].passes++; emit(g, 'kick', { p:p.id, v, pass:1 }); if (g.human[p.t]) g.ctl = q.gk ? g.ctl : q.id;
+}
+export function shoot(g, p, pow, aim){
+  if (p.gk || p.st && p.st.k !== 'juggle') return; const b = g.b, s = dir(p.t), vol = b.y > .4; const back = Math.cos(p.a - Math.PI/2*s) < -.25;
+  p.st = { k:vol && back && b.y > .8 ? 'bicycle' : vol ? 'volley' : 'shot', t:0, d:vol ? .62 : .56, hit:vol ? .16 : .2, pow, aim, foot:1, a:Math.atan2(s*HL - p.x, (aim ?? 0)*GW*.8 - p.z) }; if (p.st.k === 'bicycle') { p.st.d = .95; p.st.a = wrap(p.st.a + Math.PI); }
+}
+function doShot(g, p){
+  const b = g.b, s = dir(p.t), S = p.st, D = hyp(s*HL - b.x, b.z), hot = g.style[p.t] >= 1, k = g.pl[(1 - p.t)*4]; if (hot) g.style[p.t] = 0;
+  let aim = S.aim; if (aim == null) aim = k.z > .1 ? -.8 : k.z < -.1 ? .8 : (g.rnd() < .5 ? -.8 : .8);
+  const v = (15.5 + 9.5*S.pow)*(.9 + .16*p.sho)*(hot ? 1.22 : 1)*(S.k === 'shot' ? 1 : 1.06), er = (g.human[1 - p.t] ? [1.7, 1.5, 1.12][g.diff] : 1)*(.10 + .42*(1 - p.sho))*(D/9)*(press(g, p) < 1.3 ? 1.35 : 1)*(hot ? .35 : 1)*(S.k === 'bicycle' ? 1.35 : 1), n = () => g.rnd() + g.rnd() + g.rnd() - 1.5;
+  const Z = clamp(aim, -1, 1)*GW*.84 + n()*er, Y = clamp(.28 + S.pow*1.3 + n()*er*.6, .13, 3), X = s*HL, T = Math.max(.12, hyp(X - b.x, Z - b.z)/v), cz = (g.rnd() < .5 ? -1 : 1)*(2 + 6*p.sho)*(hot ? 1.5 : 1)*(D > 5 ? 1 : 0);
+  free(g, p, (X - b.x)/T, (Y - b.y)/T + .5*G*T, (Z - b.z)/T - .5*cz*T); b.cz = cz; b.shot = { t:p.t, p:p.id, at:g.t, hot, k:S.k }; g.stats[p.t].shots++; if (S.k !== 'shot') points(g, p, 'volley'); emit(g, 'kick', { p:p.id, v, shot:1, hot, k:S.k });
+}
+function ahead(g, p, a, reach){ let b = null, d = reach; for (const q of g.pl) { if (q.t === p.t || q.out || q.gk || q.stun > .25) continue; const x = q.x - p.x, z = q.z - p.z, D = hyp(x, z); if (D < d && Math.cos(Math.atan2(x, z) - a) > .62) { d = D; b = q; } } return b; }
+export function trick(g, p, dx, dz){
+  const b = g.b, m = hyp(dx, dz), a = m > .3 ? Math.atan2(dx, dz) : p.a; if (p.gk || p.cd > 0) return;
+  if (p.st && p.st.k === 'juggle' && b.y > .5) { const q = ahead(g, p, a, 3); return start(g, p, 'sombrero', a, q); }
+  if (p.st) return; const rel = wrap(a - p.a), q = ahead(g, p, m > .3 ? a : p.a, 2.5), qd = q ? hyp(q.x - p.x, q.z - p.z) : 9;
+  if (m < .3) return start(g, p, 'flick', p.a, null);
+  if (Math.abs(rel) > 2.1) return start(g, p, 'drag', a, null);
+  if (Math.abs(rel) > .62) { const c = near1(g, p); return start(g, p, c && c[1] < 1.25 ? 'roulette' : 'elastico', a, c && c[1] < 2.4 ? c[0] : null, Math.sign(rel)); }
+  return start(g, p, q ? (qd < .8 ? 'roulette' : 'panna') : 'stepover', a, q);
+}
+function near1(g, p){ let b = null, d = 9; for (const q of g.pl) if (q.t !== p.t && !q.out && !q.gk) { const D = hyp(q.x - p.x, q.z - p.z); if (D < d) { d = D; b = q; } } return b && [b, d]; }
+function start(g, p, k, a, q, side){
+  const b = g.b, S = p.st = { k, t:0, d:TRICK[k], a0:p.a, a, x:p.x, z:p.z, bx:b.x, bz:b.z, q:q ? q.id : -1, side:side || (g.rnd() < .5 ? -1 : 1), foot:1, ok:true }; p.cd = .22; g.stats[p.t].tricks++;
+  if (q) { const same = g.hist[p.t] === k ? .22 : 0, base = { panna:.60, elastico:.72, roulette:.8, sombrero:.78 }[k] ?? 1, late = q.st && (q.st.k === 'poke' || q.st.k === 'slide') ? .35 : 0, hard = g.human[p.t] ? [.22, .15, .05][g.diff] : [-.25, -.2, -.1][g.diff]; S.ok = g.rnd() < base + .28*p.dri - .3*q.def - same + late + hard; }
+  if (k === 'panna') { const D = hyp(q.x - p.x, q.z - p.z); S.go = D + 1.35; S.a = Math.atan2(q.x - p.x, q.z - p.z); const w = Math.abs(p.z) > HW - 1.6 ? -Math.sign(p.z)*Math.sign(Math.sin(S.a) || 1) : S.side; S.side = w || 1; }
+  if (k === 'sombrero') { S.go = q ? hyp(q.x - p.x, q.z - p.z) + 1.6 : 2.6; S.y0 = b.y; if (q) S.a = Math.atan2(q.x - p.x, q.z - p.z); }
+  p.inv = S.ok ? S.d*.92 : .1; emit(g, 'trick', { p:p.id, k, ok:S.ok });
+}
+const ez = k => k*k*(3 - 2*k);
+function runTrick(g, p, dt){ // scripted feet, free result
+  const S = p.st, b = g.b, k = clamp(S.t/S.d, 0, 1), sn = Math.sin(S.a), cs = Math.cos(S.a), rx = -cs, rz = sn; let u = 0, w = 0, bu = 0, bw = 0, by = R, face = S.a; const q = S.q >= 0 ? g.pl[S.q] : null;
+  if (S.k === 'panna') { u = S.go*ez(k) - .3*k; w = S.side*.74*Math.sin(Math.PI*clamp(k*1.05, 0, 1)); bu = lerp(.4, S.go + .15, clamp((k - .12)/.62, 0, 1)); bw = 0;
+    if (!S.ok && k > .34) { free(g, p, sn*1.5 + rx*S.side*1.2, .8, cs*1.5 + rz*S.side*1.2); b.lock = p.id; b.lockT = .5; p.st = null; p.stun = .35; return; } }
+  else if (S.k === 'elastico') { const o = -.32*Math.sin(Math.PI*clamp(k/.42, 0, 1)); u = 1.35*ez(k); bu = u + .42; bw = 0; w = 0; const oa = S.a - S.side*Math.PI/2; bw = 0; b.x = p.x + Math.sin(S.a)*(.42) + Math.sin(oa)*-o*1.2; face = lerp(S.a0, S.a0 + wrap(S.a - S.a0), ez(clamp((k - .3)/.6, 0, 1))); bu = u + .42 + o*1.1; }
+  else if (S.k === 'roulette') { u = 1.75*ez(k); bu = u + .1 + .26*Math.cos(k*6.28); bw = S.side*.24*Math.sin(k*6.28); face = S.a + S.side*6.283*ez(k); }
+  else if (S.k === 'drag') { u = .5*ez(clamp((k - .35)/.65, 0, 1)); const f0 = S.a0; const m = ez(k); b.x = lerp(S.bx, S.x + sn*.95, m); b.z = lerp(S.bz, S.z + cs*.95, m); b.y = R; face = S.a0 + wrap(S.a - S.a0)*ez(clamp((k - .2)/.75, 0, 1)); }
+  else if (S.k === 'stepover') { u = 1.9*k; bu = u + .5; }
+  else if (S.k === 'sombrero') { u = S.go*.94*ez(k); bu = lerp(.35, S.go + .1, k); by = Math.max(R, S.y0*(1 - k) + R*k + 4*2.25*k*(1 - k)); }
+  else if (S.k === 'flick') { p.vx *= .94; p.vz *= .94; p.x += p.vx*dt; p.z += p.vz*dt; b.x = p.x + Math.sin(p.a)*.36; b.z = p.z + Math.cos(p.a)*.36; b.y = lerp(R, .5, ez(k)); if (k >= 1) { p.st = { k:'juggle', t:0, d:1.05 }; b.vy = 4.3; points(g, p, 'flick'); } return; }
+  const nx = clamp(S.x + sn*u + rx*w, -HL + .4, HL - .4), nz = clamp(S.z + cs*u + rz*w, -HW + .4, HW - .4); p.vx = lerp(p.vx, (nx - p.x)/dt, .5); p.vz = lerp(p.vz, (nz - p.z)/dt, .5); p.x = nx; p.z = nz; p.a = wrap(face);
+  if (S.k !== 'drag') { b.x = clamp(S.x + sn*bu + rx*bw, -HL + R, HL - R); b.z = clamp(S.z + cs*bu + rz*bw, -HW + R, HW - R); b.y = by; }
+  if (!S.done && k > (S.k === 'panna' ? .45 : .4)) { S.done = 1; if (S.ok) { if (q) { q.stun = { panna:.95, elastico:.6, roulette:.6, sombrero:.8 }[S.k] || 0; q.beat = S.k; q.beatS = S.side; } if (S.k === 'panna') { g.stats[p.t].pannas++; emit(g, 'panna', { p:p.id, q:S.q }); } points(g, p, S.k); } else if (q && S.k !== 'panna' && hyp(q.x - b.x, q.z - b.z) < 1.5) { steal(g, q, p); return; } }
+  if (k >= 1) { p.st = null; p.a = wrap(S.a); const v = S.k === 'drag' ? 2 : 5.2; p.vx = sn*v; p.vz = cs*v; b.y = Math.max(R, by); p.boost = S.k === 'drag' ? .2 : .8; p.cd = .28; }
+}
+function steal(g, q, p){ const a = q.a; g.stats[q.t].tackles++; p.stun = Math.max(p.stun, .42); p.st = null; if (g.rnd() < .55 + .3*q.def) { take(g, q); q.st = null; q.boost = .4; } else free(g, q, Math.sin(a)*3.4 + (g.rnd() - .5)*3, .8, Math.cos(a)*3.4 + (g.rnd() - .5)*3); emit(g, 'steal', { p:q.id, q:p.id }); }
+function take(g, p){ const b = g.b, was = b.lastT; b.own = p.id; b.vx = b.vz = b.vy = b.cz = 0; b.shot = null; b.air = 0; if (b.to === p.id && b.wall && b.lastT === p.t) points(g, p, 'wall'); b.to = -1; b.wall = 0; b.lastT = p.t; b.lastP = p.id; p.hold = 0; if (was !== p.t) { g.hist[p.t] = ''; emit(g, 'turn', { t:p.t }); } if (g.human[p.t] && !p.gk) g.ctl = p.id; if (g.human[1 - p.t] && was !== p.t) g.ctl = near(g, 1 - p.t).id; }
+export function tackle(g, p, slide){ if (p.st || p.stun || p.cd > 0 || p.gk) return; const b = g.b, a = Math.atan2(b.x - p.x, b.z - p.z); if (Math.abs(wrap(a - p.a)) < 1.5) p.a = a; p.st = { k:slide ? 'slide' : 'poke', t:0, d:slide ? .82 : .42, a:p.a, foot:1 }; emit(g, 'lunge', { p:p.id, slide }); }
+export function swap(g, t){ g.ctl = near(g, t, g.ctl).id; }
+
+/* ---- bodies ---- */
+function move(g, p, dx, dz, spr, dt){
+  const has = g.b.own === p.id, m = Math.min(1, hyp(dx, dz)); let top = spr ? 5.7 + 1.5*p.pace : 3.7 + .4*p.pace; if (has) top *= .9 + .05*p.dri; if (p.boost > 0) top *= 1.16; if (g.b.own >= 0 && g.pl[g.b.own].t !== p.t && !g.human[p.t]) top *= [.80, .84, .91][g.diff];
+  const tx = m > .08 ? dx/hyp(dx, dz)*top*m : 0, tz = m > .08 ? dz/hyp(dx, dz)*top*m : 0, ac = (has ? 17 : 19)*dt, ex = tx - p.vx, ez = tz - p.vz, e = hyp(ex, ez); if (e > ac) { p.vx += ex/e*ac; p.vz += ez/e*ac; } else { p.vx = tx; p.vz = tz; }
+  p.x += p.vx*dt; p.z += p.vz*dt; const v = hyp(p.vx, p.vz); let want = p.a; if (v > .5) want = Math.atan2(p.vx, p.vz); if (!has && v < 4.4) { const bd = Math.atan2(g.b.x - p.x, g.b.z - p.z); want = v < .5 ? bd : p.look ? bd : want; } p.a = wrap(p.a + clamp(wrap(want - p.a), -(has ? 11 : 9)*dt, (has ? 11 : 9)*dt)); p.v = v;
+}
+function bodies(g, dt){
+  for (const p of g.pl) { if (p.out) continue; const L = p.gk ? HL + .1 : HL - .32; p.x = clamp(p.x, -L, L); p.z = clamp(p.z, -HW + .3, HW - .3); }
+  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const p = g.pl[i], q = g.pl[j]; if (p.out || q.out || p.st?.k === 'panna' || q.st?.k === 'panna' || p.st?.k === 'sombrero' || q.st?.k === 'sombrero') continue; const x = q.x - p.x, z = q.z - p.z, d = hyp(x, z) || .01, m = .62; if (d < m) { const k = (m - d)/2/d, o = g.b.own; p.x -= x*k; p.z -= z*k; q.x += x*k; q.z += z*k; if (p.t !== q.t && (o === p.id || o === q.id)) { const c = o === p.id ? p : q, r = c === p ? q : p; if (!c.st && !r.stun && !c.inv && g.rnd() < dt*(1.1 + 1.6*r.def - 1.2*c.dri)*(g.human[c.t] ? [.35, .46, .68][g.diff] : [1.5, 1.2, 1][g.diff])) steal(g, r, c); } } }
+}
+/* ---- the ball ---- */
+function ball(g, dt){
+  const b = g.b, o = own(g); b.lockT -= dt; if (b.lockT <= 0) b.lock = -1;
+  if (o) { b.px = b.x; b.pz = b.z; const S = o.st;
+    if (S && S.k === 'juggle') { b.vy -= G*dt; b.y += b.vy*dt; const x = o.x + Math.sin(o.a)*.4, z = o.z + Math.cos(o.a)*.4; b.x += (x - b.x)*Math.min(1, 12*dt); b.z += (z - b.z)*Math.min(1, 12*dt); if (b.y < .34 && b.vy < 0) { b.y = Math.max(R, b.y); o.st = null; o.cd = .1; } }
+    else if (S && S.k in TRICK) { /* placed by the trick */ }
+    else if (o.gk) { b.x += (o.x + Math.sin(o.a)*.32 - b.x)*Math.min(1, 16*dt); b.z += (o.z + Math.cos(o.a)*.32 - b.z)*Math.min(1, 16*dt); b.y += (1.02 - b.y)*Math.min(1, 9*dt); }
+    else { const v = o.v || 0; b.ph += dt*(5 + v*1.25); const l = .40 + .035*v + .05*v*(.5 + .5*Math.sin(b.ph)), side = .13; const x = o.x + Math.sin(o.a)*l - Math.cos(o.a)*side*(v < 1 ? 0 : 1), z = o.z + Math.cos(o.a)*l + Math.sin(o.a)*side*(v < 1 ? 0 : 1), k = Math.min(1, 15*dt); b.x += (x - b.x)*k + o.vx*dt*(1 - k); b.z += (z - b.z)*k + o.vz*dt*(1 - k); b.y += (R - b.y)*Math.min(1, 14*dt); }
+    b.x = clamp(b.x, -HL + R, HL - R); b.z = clamp(b.z, -HW + R, HW - R); return; }
+  b.vz += b.cz*dt; b.vy -= G*dt; const dr = b.y > R + .02 ? .06 : .55; b.vx -= b.vx*dr*dt; b.vz -= b.vz*dr*dt; if (b.y <= R + .02) { const v = hyp(b.vx, b.vz), f = Math.max(0, v - 1.3*dt)/(v || 1); b.vx *= f; b.vz *= f; }
+  const ox = b.x; b.x += b.vx*dt; b.y += b.vy*dt; b.z += b.vz*dt; let hit = 0;
+  if (b.y < R) { b.y = R; if (b.vy < -1.2) { hit = -b.vy*.4; b.vy *= -.58; emit(g, 'bounce', { v:-b.vy }); } else b.vy = 0; b.cz *= .5; }
+  if (b.y > 3.6) { b.y = 3.6; b.vy = -Math.abs(b.vy)*.3; }
+  const wall = (ax, s, v) => { b[ax] = s*v; const w = b['v' + ax]; b['v' + ax] = -w*.74; b.cz = 0; b.wall = 1; if (Math.abs(w) > 1.5) emit(g, 'wall', { v:Math.abs(w), high:b.y > .95 }); if (b.shot) { b.shot = null; } };
+  if (Math.abs(b.z) > HW - R) wall('z', Math.sign(b.z), HW - R);
+  const s = Math.sign(b.x) || 1;
+  if (Math.abs(b.x) > HL - R && g.ph === 'play') {
+    const post = [-GW, GW].find(z => Math.abs(b.z - z) < .16 && b.y < GH + .1), bar = Math.abs(b.y - GH) < .16 && Math.abs(b.z) < GW;
+    if (Math.abs(ox) <= HL && (post !== undefined || bar)) { b.x = s*(HL - .17); b.vx *= -.62; if (bar) b.vy += (b.y > GH ? 2 : -2); else b.vz += (b.z - post)*22; b.shot = null; b.cz = 0; emit(g, 'post', { v:hyp(b.vx, b.vz) }); }
+    else if (Math.abs(b.z) < GW && b.y < GH) { if (Math.abs(b.x) > HL + R) return goal(g, s > 0 ? 0 : 1); }
+    else wall('x', s, HL - R);
+  }
+  if (g.ph === 'goal') { if (Math.abs(b.x) > HL + .85) { b.x = s*(HL + .85); b.vx *= -.08; b.vz *= .3; b.vy *= .3; } if (Math.abs(b.x) > HL && Math.abs(b.z) > GW - R) { b.z = Math.sign(b.z)*(GW - R); b.vz *= -.1; } }
+  if (g.ph !== 'play') return;
+  const sp = hyp(b.vx, b.vz); let best = null, bd = 9;
+  for (const p of g.pl) { if (p.out || p.id === b.lock || p.stun > .15 || p.st && !['run'].includes(p.st.k) && !(p.gk && p.st.k === 'dive')) continue; if (p.gk && b.shot && b.shot.t !== p.t) continue; const d = hyp(b.x - p.x, b.z - p.z), r = p.id === b.to ? .82 : b.shot ? .27 : sp > 10 ? .46 : .62; if (d < r && b.y < (p.gk ? 2 : 1.35) && d < bd) { bd = d; best = p; } }
+  if (best) { const p = best, mine = p.id === b.to || p.t === b.lastT; if (!mine && sp > 9.5 && g.rnd() > .55 + .35*p.def || b.shot && !mine && sp > 13) { if (!(b.nod > g.t)) { b.nod = g.t + .25; b.lock = p.id; b.lockT = .25; b.vx *= -.22 + g.rnd()*.4; b.vz = b.vz*.4 + (g.rnd() - .5)*5; b.vy = 1 + g.rnd()*2; b.shot = null; b.to = -1; b.cz = 0; emit(g, 'block', { p:p.id }); } } else { const hi = b.y > .55, vy = b.vy; take(g, p); emit(g, 'touch', { p:p.id }); if (hi && !p.gk) { p.st = { k:'juggle', t:.35, d:1.05 }; b.vy = Math.max(1.6, Math.min(3, -vy*.35)); } } }
+}
+function goal(g, t){
+  const b = g.b, p = g.pl[b.lastP], og = p.t !== t; g.ph = 'goal'; g.pt = 0; const worth = g.mode === 'panna' ? 1 + g.bank[t] : 1; g.sc[t] += worth; g.bank = [0, 0]; g.scorer = og ? near(g, t).id : p.id; g.goalT = t; emit(g, 'goal', { t, p:g.scorer, og, worth, y:b.y, z:b.z, v:hyp(b.vx, b.vz), hot:b.shot?.hot, k:b.shot?.k }); g.conc = 1 - t;
+  if (g.mode === 'last') { const c = live(g, t).filter(q => !q.gk), out = c.find(q => q.id === g.scorer) || c[0]; g.leave = out ? out.id : -1; }
+}
+const over = g => g.mode === 'last' ? g.sc.some(s => s >= 3) || g.clock <= 0 && g.sc[0] !== g.sc[1] : g.mode === 'match' ? g.sc.some(s => s >= 5) || g.clock <= 0 && g.sc[0] !== g.sc[1] : g.clock <= 0 && g.sc[0] !== g.sc[1];
+export function next(g){ if (g.leave >= 0) { g.pl[g.leave].out = true; g.leave = -1; } if (over(g)) { g.ph = 'end'; g.pt = 0; emit(g, 'end'); } else place(g, g.conc); }
+
+/* ---- keepers ---- */
+function keeper(g, p, dt){
+  const b = g.b, s = dir(p.t), gx = -s*HL, S = p.st, foe = b.shot && b.shot.t !== p.t;
+  if (b.own === p.id) { p.hold += dt; p.a = wrap(p.a + clamp(wrap(Math.PI/2*s - p.a), -6*dt, 6*dt)); if (S) { if (S.k === 'dive' && S.t >= S.d) p.st = null; return; } p.vx *= .85; p.vz *= .85; p.v = 0; const m = g.human[p.t] ? 1.7 : .9; if (p.hold > m) { const q = live(g, p.t).filter(q => q !== p).sort((a, c) => Math.min(3, press(g, c)) + Math.min(2.5, lane(g, p.t, p.x, p.z, c.x, c.z)) - Math.min(3, press(g, a)) - Math.min(2.5, lane(g, p.t, p.x, p.z, a.x, a.z)))[0]; if (q) pass(g, p, q.x - p.x, q.z - p.z, lane(g, p.t, p.x, p.z, q.x, q.z) < .9); } return; }
+  if (S && S.k === 'dive') { const k = clamp(S.t/S.d, 0, 1); p.vx *= .9; p.vz = S.t < .34 ? S.vz : p.vz*.86; p.z += p.vz*dt; p.x += p.vx*dt; if (S.t >= S.d) p.st = null;
+    if (foe && !S.done && (b.x - p.x)*s <= .25) { S.done = 1; const mz = Math.abs(b.z - p.z), lim = S.lim; if (mz < lim && b.y < 2.15) saved(g, p, mz/lim, b); else b.miss = 1; } return; }
+  if (foe && Math.sign(b.vx) === -s && !S) { const T = (p.x - b.x)/b.vx, z = b.z + b.vz*T + .5*b.cz*T*T, y = b.y + b.vy*T - .5*G*T*T; b.seen = (b.seenBy === b.shot ? b.seen : 0) + dt; b.seenBy = b.shot;
+    const re = [.27, .24, .19][g.human[1 - p.t] ? g.diff : g.human[p.t] ? 2 - g.diff : 1] - .07*p.def + (b.shot.hot ? .1 : 0); if (b.seen > re && T > 0 && T < .9) { const d = z - p.z, need = Math.abs(d), sp = clamp((need - .45)/Math.max(.08, T), 0, 2.7 + 1.2*p.def); p.st = { k:'dive', t:0, d:need > .55 ? .95 : .55, side:Math.sign(d) || 1, far:need, y, z, vz:Math.sign(d)*sp, lim:(.47 + .24*p.def)*(g.human[p.t] ? [1.35, 1.27, 1.12][g.diff] : 1)*(b.shot.hot ? .75 : 1)*(1 - .16*clamp((hyp(b.vx, b.vz) - 17)/9, 0, 1)), T }; emit(g, 'dive', { p:p.id }); return; }
+    if (T < .03 && Math.abs(z - p.z) < .28) saved(g, p, .5, b); return; }
+  const bx = b.x + b.vx*.1, bz = b.z + b.vz*.1, D = hyp(bx - gx, bz), out = clamp(.35 + (D < 7 ? (7 - D)*.28 : 0), .35, 1.7), l = D || 1; let X = gx + (bx - gx)/l*out, Z = bz/l*out*1.15; Z = clamp(Z, -1.35, 1.35); X = gx + s*Math.max(.35, Math.abs(X - gx));
+  if (b.own < 0 && !b.shot && D < 3.6 && hyp(b.vx, b.vz) < 7) { X = b.x; Z = b.z; } const dx = X - p.x, dz = Z - p.z, d = hyp(dx, dz); p.look = 1; const v = Math.min(4.6, d*7); p.vx = lerp(p.vx, d ? dx/d*v : 0, Math.min(1, 12*dt)); p.vz = lerp(p.vz, d ? dz/d*v : 0, Math.min(1, 12*dt)); p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); p.a = wrap(p.a + clamp(wrap(Math.atan2(b.x - p.x, b.z - p.z) - p.a), -9*dt, 9*dt));
+}
+function saved(g, p, k, b){ const v = hyp(b.vx, b.vz), hot = b.shot?.hot; g.stats[p.t].saves++; if (k < .55 && v < 19 && !hot && g.rnd() < .7) { take(g, p); emit(g, 'save', { p:p.id, held:1 }); } else { const s = dir(p.t); b.lastT = p.t; b.lastP = p.id; b.lock = p.id; b.lockT = .45; b.vx = s*(2.5 + g.rnd()*4); b.vz = (Math.sign(b.z - p.z) || 1)*(2.5 + g.rnd()*4); b.vy = 1.5 + g.rnd()*2.5; b.shot = null; b.cz = 0; b.to = -1; emit(g, 'save', { p:p.id, held:0 }); } }
+
+/* ---- thinking ---- */
+function brain(g, p, dt){
+  const b = g.b, o = own(g), s = dir(p.t); p.think -= dt; p.look = 0;
+  if (o === p) { // on the ball
+    const D = hyp(s*HL - p.x, p.z), pr = press(g, p), hard = g.diff;
+    if (p.st?.k === 'juggle') { if (p.st.t > .5 && b.y > .5 && D < 9 && g.rnd() < dt*6) shoot(g, p, .5 + g.rnd()*.4, null); }
+    else if (p.think <= 0 && !p.st) { p.think = (g.human[1 - p.t] ? [.46, .38, .28] : [.42, .3, .2])[hard]*(.7 + g.rnd()*.6); const open = lane(g, p.t, p.x, p.z, s*HL, 0), c = ahead(g, p, Math.atan2(s*HL - p.x, -p.z*.6), 2.1);
+      const want = (g.human[1 - p.t] ? [.42, .5, .68][hard] : 1)*(D < 5 ? 1 : D < 8 ? .8 : D < 11 ? .3 : 0)*(open > .5 ? 1 : .35)*(.7 + .5*p.sho);
+      if (g.rnd() < want) return shoot(g, p, clamp(.25 + g.rnd()*.55, 0, 1), g.rnd() < .35 + .08*hard ? null : (g.rnd() < .5 ? -1 : 1)*(.35 + g.rnd()*.65));
+      const cq = c && hyp(c.x - p.x, c.z - p.z); if (c && cq > .85 && cq < 2 && g.rnd() < (.18 + .5*p.dri)*[.5, .6, .85][hard]) { const r = g.rnd(), a = Math.atan2(c.x - p.x, c.z - p.z); return r < .36 ? trick(g, p, Math.sin(a), Math.cos(a)) : trick(g, p, Math.sin(p.a + (r < .68 ? .95 : -.95)), Math.cos(p.a + (r < .68 ? .95 : -.95))); }
+      let best = null, bs = -9; for (const q of live(g, p.t)) { if (q === p || q.gk && pr > 1.2) continue; const L = lane(g, p.t, p.x, p.z, q.x, q.z), v = Math.min(2, L)*1.1 + Math.min(3, press(g, q))*.6 + (q.x - p.x)*s*.13 - (q.gk ? 2 : 0) - (L < .8 ? 2.5 : 0); if (v > bs) { bs = v; best = q; } } if (best && bs > 1.1 && g.rnd() < (pr < 1.7 ? .62 : .2)) return pass(g, p, best.x - p.x, best.z - p.z, false); }
+    let ax = s*HL - p.x, az = -p.z*(D < 7 ? .9 : .35), l = hyp(ax, az) || 1; ax /= l; az /= l; for (const q of g.pl) { if (q.t === p.t || q.out) continue; const x = p.x - q.x, z = p.z - q.z, d = hyp(x, z) || 1; if (d < 2.6) { const f = (2.6 - d)*.55/d; ax += x*f*.4 - z*f*(x*0 + (p.z > q.z ? -1 : 1))*0; az += z*f + (Math.abs(z) < .4 ? (p.z > 0 ? -.6 : .6) : 0); } } if (Math.abs(p.z) > HW - 1.2) az -= Math.sign(p.z)*.7; return move(g, p, ax, az, pr > 2.2 || p.boost > 0, dt);
+  }
+  if (b.to === p.id) { const T = .22, x = b.x + b.vx*T - p.x, z = b.z + b.vz*T - p.z, L = hyp(b.vx, b.vz) || 1, off = ((p.x - b.x)*b.vz - (p.z - b.z)*b.vx)/L; const near0 = hyp(p.x - b.x, p.z - b.z) < 3; return move(g, p, near0 ? x : p.vx*.2 - off*b.vz/L*1.6 + x*.12, near0 ? z : p.vz*.2 + off*b.vx/L*1.6 + z*.12, true, dt); }
+  const att = o ? o.t === p.t : b.lastT === p.t && b.own < 0, mates = live(g, p.t).filter(q => !q.gk);
+  if (!o && near(g, p.t) === p && !b.shot) return move(g, p, b.x + b.vx*.3 - p.x, b.z + b.vz*.3 - p.z, true, dt);
+  if (att) { if (p.think <= 0) { p.think = .45 + g.rnd()*.35; let bs = -99; const others = mates.filter(q => q !== p && q !== o); for (let k = 0; k < 16; k++) { const X = clamp(b.x + s*(-3.5 + g.rnd()*10), -HL + 1.5, HL - 1.6), Z = (g.rnd()*2 - 1)*(HW - 1.1); const db = hyp(X - b.x, Z - b.z); if (db < 2.6) continue; let op = 9; for (const q of g.pl) if (q.t !== p.t && !q.out) op = Math.min(op, hyp(q.x - X, q.z - Z)); let sp = 9; for (const q of others) sp = Math.min(sp, hyp((q.tx || q.x) - X, (q.tz || q.z) - Z)); const v = Math.min(3, op)*1.2 + Math.min(1.8, lane(g, p.t, b.x, b.z, X, Z))*2 + Math.min(4, sp)*.75 + (X - b.x)*s*.10 - Math.abs(db - 6)*.18 - hyp(X - p.x, Z - p.z)*.16 + (hyp(s*HL - X, Z) < 5 ? .7 : 0); if (v > bs) { bs = v; p.tx = X; p.tz = Z; } } }
+    const x = p.tx - p.x, z = p.tz - p.z, d = hyp(x, z); p.look = d < 1; return move(g, p, d < .3 ? 0 : x*Math.min(1, 1/d + .3), d < .3 ? 0 : z*Math.min(1, 1/d + .3), d > 2.4, dt); }
+  // defending
+  const c = o || g.pl[b.lastP], presser = o && o.gk ? null : near(g, p.t); const cx = c.x, cz = c.z, gx = -s*HL;
+  if (p === presser || g.human[p.t] && g.ctl >= 0 && presser && presser.id === g.ctl && mates.filter(q => q.id !== g.ctl).sort((a, e) => hyp(a.x - cx, a.z - cz) - hyp(e.x - cx, e.z - cz))[0] === p && g.call) { const l = hyp(gx - cx, cz) || 1, k = [1.35, 1.27, 1.1][g.human[p.t] ? 2 : g.diff], X = cx + c.vx*.18 + (gx - cx)/l*k, Z = cz + c.vz*.18 - cz/l*k, d = hyp(cx - p.x, cz - p.z), D = hyp(X - p.x, Z - p.z); p.look = d < 3.2; if (o && !p.st && !p.cd && d < 1.5 && !g.human[p.t] && g.rnd() < dt*(g.human[1 - p.t] ? [.28, .40, .72] : [.55, 1.15, 1.9])[g.diff]*(o.st ? .5 : 1)) { tackle(g, p, false); p.cd = .7; return; } return move(g, p, (X - p.x)*Math.min(1, 1.4/(D || 1)), (Z - p.z)*Math.min(1, 1.4/(D || 1)), D > 1.1, dt); }
+  const foes = live(g, 1 - p.t).filter(q => !q.gk && q !== c), mine = mates.filter(q => q !== presser); const idx = mine.indexOf(p); const q = foes.sort((a, e) => (a.x - e.x)*s)[idx % Math.max(1, foes.length)]; let X, Z; if (q) { X = lerp(q.x, gx, .26) + (b.x - q.x)*.10; Z = lerp(q.z, 0, .24) + (b.z - q.z)*.14; } else { X = lerp(b.x, gx, .55); Z = b.z*.4; } const x = X - p.x, z = Z - p.z, d = hyp(x, z); p.look = 1; move(g, p, d < .2 ? 0 : x*Math.min(1, 1.2/d), d < .2 ? 0 : z*Math.min(1, 1.2/d), d > 1.8, dt);
+}
+
+/* ---- one tick ---- in: {x, z, run} stick in world axes ---- */
+export function step(g, dt, inp){
+  g.t += dt; g.pt += dt;
+  if (g.ph === 'intro' || g.ph === 'end') return;
+  if (g.ph === 'ready') { if (g.pt > 1.1) { g.ph = 'play'; take(g, g.pl[g.taker]); g.b.lastT = g.kick; emit(g, 'whistle'); } return; }
+  if (g.ph === 'goal') { ball(g, dt); const c = g.pl[g.scorer]; for (const p of g.pl) { if (p.out) continue; if (p.st && (p.st.t += dt) > p.st.d) p.st = null; p.stun = Math.max(0, p.stun - dt); if (p.st) continue; if (p === c) { const X = c.x*.6, Z = 5.4, d = hyp(X - p.x, Z - p.z); if (g.pt < 1.5 && d > .6) move(g, p, X - p.x, Z - p.z, true, dt); else { move(g, p, 0, 0, false, dt); p.a = wrap(p.a + clamp(wrap(-p.a), -7*dt, 7*dt)); p.cel = 1; } } else if (p.t === c.t && !p.gk && g.pt > .5) { const k = p.id % 4, X = c.x + (k & 1 ? 1.5 : -1.5), Z = c.z - .7, d = hyp(X - p.x, Z - p.z); move(g, p, d > .5 ? X - p.x : 0, d > .5 ? Z - p.z : 0, d > 3, dt); if (d < .7) p.cel = 1; } else move(g, p, 0, 0, false, dt); } bodies(g, dt); return; }
+  g.clock -= dt; if (g.clock <= 0 && over(g)) { g.ph = 'end'; g.pt = 0; emit(g, 'end'); return; } if (g.clock <= 0 && !g.gold) { g.gold = 1; emit(g, 'gold'); }
+  for (const p of g.pl) { if (p.out) continue; p.cel = 0; p.cd = Math.max(0, p.cd - dt); p.inv = Math.max(0, p.inv - dt); p.boost = Math.max(0, p.boost - dt); const S = p.st, b = g.b;
+    if (p.stun > 0) { p.stun = Math.max(0, p.stun - dt); if (!p.stun) p.beat = null; const f = Math.pow(.02, dt); p.vx *= f; p.vz *= f; p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); if (S && !(S.k in TRICK)) p.st = null; if (b.own !== p.id) continue; }
+    if (S) { S.t += dt;
+      if (S.k in TRICK) { if (b.own !== p.id) p.st = null; else runTrick(g, p, dt); continue; }
+      if (['shot', 'volley', 'bicycle', 'pass'].includes(S.k)) { const f = Math.pow(.08, dt); p.vx *= f; p.vz *= f; p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); p.a = wrap(p.a + clamp(wrap(S.a - p.a), -13*dt, 13*dt)); if (!S.done && S.t >= S.hit) { S.done = 1; if (b.own === p.id) S.k === 'pass' ? doPass(g, p) : doShot(g, p); } if (S.t >= S.d) p.st = null; continue; }
+      if (S.k === 'poke' || S.k === 'slide') { const sl = S.k === 'slide', sp = sl ? 7.4*Math.max(0, 1 - S.t/.62) : S.t < .2 ? 4.2 : 1; p.vx = Math.sin(S.a)*sp; p.vz = Math.cos(S.a)*sp; p.x += p.vx*dt; p.z += p.vz*dt; p.v = sp; const c = own(g); if (!S.done && S.t > .06 && S.t < (sl ? .5 : .28)) { const x = b.x - p.x, z = b.z - p.z, d = hyp(x, z), on = Math.cos(Math.atan2(x, z) - S.a) > .3; if (d < (sl ? 1.15 : 1.08) && on && b.y < .8) { if (c && c.t !== p.t) { S.done = 1; if (c.inv > 0) { p.stun = .7; p.beat = 'miss'; p.st = null; emit(g, 'beaten', { p:p.id }); continue; } const hu = g.human[p.t] ? [.26, .21, .12][g.diff] : [-.26, -.2, -.1][g.diff]; if (c.gk) {} else if (g.rnd() < .56 + .32*p.def - .26*c.dri + (sl ? .12 : 0) + hu) { steal(g, p, c); continue; } } else if (!c && b.lock !== p.id) { S.done = 1; take(g, p); p.st = null; continue; } } } if (S.t >= S.d) { p.st = null; p.cd = sl ? .3 : .16; } continue; }
+      if (S.k !== 'juggle' && !p.gk) { if (S.t >= S.d) p.st = null; continue; } if (S.k === 'juggle' && S.t > S.d + .6) p.st = null; }
+    if (p.gk) keeper(g, p, dt); else if (g.human[p.t] && p.id === g.ctl && inp) { const m = hyp(inp.x, inp.z); if (b.to === p.id && m < .25) brain(g, p, dt); else { const help = b.to === p.id ? .55 : 0, x = b.x + b.vx*.2 - p.x, z = b.z + b.vz*.2 - p.z, l = hyp(x, z) || 1; p.look = b.own !== p.id && l < 3; move(g, p, inp.x*(1 - help) + x/l*help*m, inp.z*(1 - help) + z/l*help*m, inp.run, dt); } } else brain(g, p, dt); }
+  bodies(g, dt); ball(g, dt); if (g.ph === 'play') auto(g);
+}
