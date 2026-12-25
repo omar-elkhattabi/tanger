@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=69';
+import {Post} from './post.js?v=70';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
@@ -848,7 +848,7 @@ Object.defineProperties(window.G,Object.getOwnPropertyDescriptors({summon,stow,j
 
 // ---- from one city to another without leaving the page
 const LOTC={};async function travel(cf,at){if(TRAV||(window.CITYF||'')===(cf||''))return;TRAV=1;const from=window.CITYF||'',nc=fetch(BASE+(cf||'iberia/a/')+'city.json'+V).then(r=>r.json());nc.catch(()=>0);
- try{draw();await WARP.in(R.domElement,2600);const c=await nc;if(driving){driving=false;C.on=0;unride(me)}NET.room();way=null;BIG.dest=null;BIG.pin=null;if(BIG.open){BIG.open=false;$('#big').classList.remove('on')}
+ try{draw();await WARP.in(R.domElement,2600,true);const c=await nc;if(driving){driving=false;C.on=0;unride(me)}NET.room();way=null;BIG.dest=null;BIG.pin=null;if(BIG.open){BIG.open=false;$('#big').classList.remove('on')}
   LOTC[from]={v:VEH.map(v=>({v,x:wx(v.C.x),y:(v.C.y??0)+CUR.OFF[1],z:wz(v.C.z)})),m:VEH.findIndex(v=>v.C===C),s:mySummon};for(const v of VEH)WORLD.remove(v.o.r);VEH.length=0;mySummon=null;
   {const e=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);e.needsUpdate=true;GU.uGI.value=e}for(const q of CITY.q)if(q.a)leaveQ(q);for(const k of['q','places','streets','lanes','gates','box','start','car']){const a=CITY[k],b=c[k]||[];a.length=0;a.push(...b)}for(const q of CITY.q){q.st=0;q.a=null;q.p=null}for(const k in PLN)delete PLN[k];
   if(cf)window.CITYF=cf;else delete window.CITYF;OVR.src=BASE+(cf||'iberia/a/')+'over.webp'+V;areas();document.title=cf?'New York':'Tanger';const off=/\/offline\//.test(location.pathname),w=NET.S.code?'#with='+NET.S.code:'';history.replaceState(null,'',(off?BASE+'offline/'+(cf?'ny':''):BASE+(cf?'ny/':'ville/'))+w);
