@@ -9,3 +9,5 @@ let tt;export function toast(s,ms=2600){let t=$('#toast');if(!t){t=document.crea
 export const store={get(k,d){try{return JSON.parse(localStorage.getItem('maghrib.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('maghrib.'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('maghrib.'+k)}catch{}}};
 export const roman=n=>['','I','II','III','IV','V'][n]||n;
 export const yr=y=>{const f=Math.floor(y);return f<=0?(f<-3000?`${Math.round(-f/100)*100} BC`:`${f<0?-f:1} BC`):f<1000?`AD ${f}`:`${f}`};
+// the season of the year, always read from the date itself
+export const ssn=w=>{const f=((w.year%1)+1.001)%1;return w.C.step===.25?['Winter','Spring','Summer','Autumn'][Math.floor(f*4+.02)%4]:f>=.49?'Autumn':'Spring'};
