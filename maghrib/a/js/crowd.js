@@ -46,7 +46,7 @@ export function soldierMaterial(pal,simple){
      vec3 tri(float k,vec3 p,vec3 w){vec3 c=vec3(0.);if(w.x>.08)c+=texture(uMat,vec3(p.zy,k)).rgb*w.x;if(w.y>.08)c+=texture(uMat,vec3(p.xz,k)).rgb*w.y;if(w.z>.08)c+=texture(uMat,vec3(p.xy,k)).rgb*w.z;return c/max(.2,dot(w,step(vec3(.08),w)));}
      float hs(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5);}`)
     .replace('#include <color_fragment>',`vec3 pc=vPal;int si=int(vSlot+.5);vec3 tw=pow(abs(vN0)+.001,vec3(4.));tw/=dot(tw,vec3(1.));vec3 q0=vObj+vec3(vRnd.x*.37,vRnd.x*.71,0.);gH=0.;gR=.9;vec3 m;
-     if(si==2||si==3||si==4||si==9){m=tri(0.,q0*3.1,tw);vec3 f=tri(1.,q0*vec3(1.15,.95,1.15),tw);float up=smoothstep(1.62,1.42,vObj.y);pc*=.55+.9*m.g;pc*=mix(1.,.58+.84*f.r,.35+.65*up);gH=m.r*.0011+f.r*.020*(.3+.7*up);gR=.93;pc=mix(pc,pc*vec3(.60,.50,.38)+.012,smoothstep(.55,.02,vObj.y)*.7);pc*=.90+.2*sin(q0.y*3.+vRnd.x*50.)*sin(q0.x*5.);}
+     if(si==2||si==3||si==4||si==9){m=tri(0.,q0*3.1,tw);vec3 f=tri(1.,q0*vec3(1.15,.95,1.15),tw);float up=smoothstep(1.62,1.42,vObj.y);pc*=.55+.9*m.g;pc*=mix(1.,.58+.84*f.r,.35+.65*up);gH=m.r*.00042+f.r*.016*(.3+.7*up);gR=.93;pc=mix(pc,pc*vec3(.60,.50,.38)+.012,smoothstep(.55,.02,vObj.y)*.7);pc*=.90+.2*sin(q0.y*3.+vRnd.x*50.)*sin(q0.x*5.);}
      else if(si==5||si==11){m=tri(4.,q0*2.6,tw);pc*=.55+.9*m.g;gH=m.r*.0012;gR=mix(.26,.55,m.b);}
      else if(si==14){m=tri(3.,vObj*5.2,tw);pc*=.18+1.55*m.r;gH=m.r*.0042;gR=.42;}
      else if(si==6||si==10){m=tri(2.,q0*3.4,tw);pc*=.5+m.g;gH=m.r*.0016;gR=.55;}
@@ -70,7 +70,7 @@ export function soldierMaterial(pal,simple){
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMetal>.5?.82:0.;')
     .replace('#include <emissivemap_fragment>','if(vMetal>.5){vec3 rv=reflect(-normalize(vViewPosition),normal);float ry=(vec4(rv,0.)*viewMatrix).y;totalEmissiveRadiance+=diffuseColor.rgb*mix(uSky[1],uSky[0],smoothstep(-.25,.35,ry+(gH-.002)*30.))*1.15*vAo;}totalEmissiveRadiance+=vHi*vec3(.20,.16,.07)*(.6+.4*vAo);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(.35,1.,vAo);reflectedLight.indirectSpecular*=vAo;');
-  };m.customProgramCacheKey=()=>'soldier11';return m}
+  };m.customProgramCacheKey=()=>'soldier12';return m}
 export const TIME={value:0};
 function depthMat(){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uAnim:{value:anim},uTime:TIME,uPal:{value:Array(15).fill(new THREE.Vector3())}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VH).replace('#include <begin_vertex>',VB+'vec3 transformed=wp;')};m.customProgramCacheKey=()=>'soldierD';return m}
 let DM=null;

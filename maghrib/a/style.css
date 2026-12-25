@@ -351,3 +351,6 @@ button:not(#_a):not(#_b):not(#_c):not(#_d):not(.fc):is(.main,#go),#knav #endt:no
 #hint b{color:#f6e7c2;display:inline-block;margin-bottom:6px}
 .qz fieldset:not(#_a),#qz fieldset:not(#_a){display:block;padding:14px 0 0}.qz legend,#qz legend{float:left;width:100%;padding:0 0 8px}.qz fieldset button:not(#_a),#qz fieldset button:not(#_a){width:100%;margin:0 0 6px;clear:both}
 @media(max-width:700px){#kp:has(#adv.coach) #pan:not(#_a){max-height:36dvh}}
+@media(min-width:1001px) and (min-height:481px){#acts button:not(#_a) span{font-size:11.6px!important;letter-spacing:-.01em;text-overflow:clip!important}}
+@media(min-width:701px) and (max-width:1200px){#cards:not(#_a){flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center}#cards button{flex:none}}
+@media(min-width:701px) and (max-width:1200px){#info:not(#_a){align-items:start;overflow:hidden}#info h4:not(#_a){font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}#info p:not(#_a){font-size:13.5px;line-height:1.25;margin:0}}
