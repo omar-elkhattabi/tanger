@@ -11,7 +11,7 @@ export class Mover {
     let key = 'run'; if (S) key = S.k; else if (p.cel && g.ph === 'goal') key = 'cel'; else if (p.beat && p.stun) key = 'beat';
     if (key !== this.key) { this.prev.copy(this.last || P); this.fade = 1; this.key = key; this.act = 0; } this.act += dt; this.fade = Math.max(0, this.fade - dt*(key === 'run' ? 5.5 : 11));
     // direction of travel against where the chest points: hips turn, stride can run backwards
-    let rel = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0, back = 1; if (Math.abs(rel) > 1.75) { rel = wrap(rel + Math.PI); back = -1; } this.hips += (clamp(rel, -1.15, 1.15) - this.hips)*Math.min(1, 10*dt);
+    let rel = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0, back = 1; if (Math.abs(rel) > 1.75) { rel = wrap(rel + Math.PI); back = -1; } this.hips += (clamp(rel, -1.15, 1.15) - this.hips)*Math.min(1, 8*dt);
     let i = 0; while (i < 3 && v > V[i+1]) i++; const k = clamp((v - V[i])/(V[i+1] - V[i]), 0, 1.0), ca = A.clip[LO[i]], cb = A.clip[LO[i+1]];
     const cyc = (c, w) => c.name === 'idle' ? 0 : (c.n - 1)/30, sp = c => c.sp*sc, D0 = i ? sp(ca)*cyc(ca) : sp(cb)*cyc(cb), D1 = sp(cb)*cyc(cb), stride = D0 + (D1 - D0)*k; this.ph = (this.ph + back*v*dt/Math.max(.6, stride*(i > 2 ? 1.18 : 1)) + 1) % 1; this.idle += dt*30;
     const at = c => c.name === 'idle' ? this.idle : (this.ph + c.lf/(c.n - 1))*(c.n - 1);
@@ -21,7 +21,7 @@ export class Mover {
     const hot = p.gk && g.ph === 'play' && !has && (b.shot ? b.shot.t !== p.t : b.own >= 0 && g.pl[b.own].t !== p.t && bd < 24), low = p.gk && !(has && !b.hands) ? (hot ? .13 : .02) : (!has && b.own >= 0 && g.pl[b.own].t !== p.t && bd < 4.5 ? .1 : has && v < 5 ? .055 : .03)*(v < 5.5 ? 1 : .3);
     this.low = (this.low || 0) + (low - (this.low || 0))*Math.min(1, 7*dt);
     const ax = (p.vx - this.lx)/Math.max(dt, .004), az = (p.vz - this.lz)/Math.max(dt, .004); this.lx = p.vx; this.lz = p.vz; const fa = ax*Math.sin(p.a) + az*Math.cos(p.a), sa = ax*Math.cos(p.a) - az*Math.sin(p.a);
-    this.lean += (clamp(fa*.012, -.2, .2) - this.lean)*Math.min(1, 6*dt); this.roll += (clamp(sa*.016, -.3, .3) - this.roll)*Math.min(1, 7*dt);
+    this.lean += (clamp(fa*.012, -.2, .2) - this.lean)*Math.min(1, 6*dt); this.roll += (clamp(sa*.0145, -.34, .34)*Math.min(1, v/3.2) - this.roll)*Math.min(1, 6.5*dt);
     const run = !S || S.k === 'juggle' || S.k === 'stepover';
     if (run) { P.turn(0, 0, this.hips, 0); P.turn(1, 0, -this.hips*.45, 0); P.turn(2, 0, -this.hips*.3, 0); P.turn(3, 0, -this.hips*.25, 0); P.turn(0, this.lean + (this.low > .08 ? .16 : .03), 0, -this.roll); P.turn(1, this.low*1.2, 0, this.roll*.3); }
     if (this.low > .05 && v < 2.5) for (const [s, a] of [[1, 7], [-1, 11]]) { const w = (1 - v/2.5)*Math.min(1, this.low*8); P.turn(a, -.25*w, 0, s*.38*w); P.turn(a + 1, -.65*w, 0, 0); }

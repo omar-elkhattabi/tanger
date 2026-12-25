@@ -1,5 +1,6 @@
 // The game itself: no graphics here, so it can be played and measured on its own.
 export const HL = 14, HW = 8, GW = 1.6, GH = 2.05, R = .11, G = 9.81;
+import { flags, traits } from './traits.js';
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a)*k;
 const wrap = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a; };
 export const TRICK = { panna:.66, elastico:.46, roulette:.74, drag:.42, stepover:.5, flick:.34, sombrero:.8 };
@@ -7,7 +8,7 @@ const PTS = { panna:60, elastico:30, roulette:40, drag:15, stepover:15, flick:15
 const dir = t => t ? -1 : 1;
 export function create(o){
   const g = { open:!!o.open, dead:null, mode:o.mode || 'match', diff:o.diff ?? 1, human:o.human ?? [true, false], teams:o.teams, rnd:o.rnd || Math.random, sc:[0, 0], bank:[0, 0], style:[0, 0], t:0, clock:o.secs || 180, ph:'intro', pt:0, ev:[], pl:[], ctl:-1, kick:0, slow:1, stats:[0, 1].map(() => ({ shots:0, saves:0, tricks:0, pannas:0, passes:0, tackles:0 })), hist:['', ''] };
-  for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) { const s = o.teams[t][i], r = s.r.map(v => clamp((v - 40)/58, 0, 1)); g.pl.push({ id:t*4 + i, t, i, gk:i === 0, s, pace:r[0], pas:r[1], sho:r[2], dri:r[3], def:r[4], x:0, z:0, vx:0, vz:0, a:0, st:null, stun:0, inv:0, cd:0, boost:0, tx:0, tz:0, think:g.rnd()*.4, out:false, want:0, last:'' }); }
+  for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) { const s = o.teams[t][i], r = s.r.map(v => clamp((v - 40)/58, 0, 1)); g.pl.push({ id:t*4 + i, t, i, gk:i === 0, s, pace:r[0], pas:r[1], sho:r[2], dri:r[3], def:r[4], f:flags(s), agi:.84 + .21*r[3] + .09*r[0] - Math.max(0, s.h - 184)*.006 + (traits(s).includes('dribbler') ? .10 : 0), x:0, z:0, vx:0, vz:0, a:0, st:null, stun:0, inv:0, cd:0, boost:0, tx:0, tz:0, think:g.rnd()*.4, out:false, want:0, last:'' }); }
   g.b = { x:0, y:R, z:0, vx:0, vy:0, vz:0, cz:0, own:-1, lock:-1, lockT:0, to:-1, shot:null, lastT:0, lastP:-1, ph:0, air:0, wall:0 };
   place(g, g.rnd() < .5 ? 0 : 1); g.ph = 'intro'; return g;
 }
@@ -48,7 +49,7 @@ export function pass(g, p, dx, dz, chip){
 }
 function doPass(g, p){ g.lastPass = { id:p.id, t:g.t };
   const q = g.pl[p.st.to], b = g.b; let D = hyp(q.x - b.x, q.z - b.z), chip = p.st.chip; const v = chip ? 8 + D*.35 : clamp(7.5 + D*.75, 8.5, 15.5)*(.94 + .1*p.pas), T = D/v*(chip ? 1 : 1.1), lead = q.gk ? 0 : .8;
-  let X = clamp(q.x + q.vx*T*lead, -HL + .6, HL - .6), Z = clamp(q.z + q.vz*T*lead, -HW + .5, HW - .5); const e = (1 - p.pas)*.05*(g.human[p.t] ? .5 : 1); let a = Math.atan2(X - b.x, Z - b.z) + (g.rnd() - .5)*e; D = hyp(X - b.x, Z - b.z);
+  let X = clamp(q.x + q.vx*T*lead, -HL + .6, HL - .6), Z = clamp(q.z + q.vz*T*lead, -HW + .5, HW - .5); const e = (1 - p.pas)*.05*(g.human[p.t] ? .5 : 1)*(p.f.maker ? .45 : 1); let a = Math.atan2(X - b.x, Z - b.z) + (g.rnd() - .5)*e; D = hyp(X - b.x, Z - b.z);
   free(g, p, Math.sin(a)*v, chip ? Math.min(6, G*(D/v)*.5) : .25, Math.cos(a)*v); b.to = q.id; g.stats[p.t].passes++; emit(g, 'kick', { p:p.id, v, pass:1 }); if (g.human[p.t]) g.ctl = q.gk ? g.ctl : q.id;
 }
 export function again(g, p){ const S = p && p.st; if (!S || S.done || !['shot', 'volley'].includes(S.k) || S.pen) return false; S.fin = Math.min(2, (S.fin || 0) + 1); const h = Math.max(S.hit, S.t + .13); S.d += h - S.hit; S.hit = h; return true; } // second tap: placed, third: chipped
@@ -61,7 +62,7 @@ export function shoot(g, p, pow, aim){
 function doShot(g, p){
   const b = g.b, s = dir(p.t), S = p.st, D = hyp(s*HL - b.x, b.z), hot = g.style[p.t] >= 1, k = g.pl[(1 - p.t)*4]; if (hot) g.style[p.t] = 0;
   let aim = S.aim; if (aim == null) aim = k.z > .1 ? -.8 : k.z < -.1 ? .8 : (g.rnd() < .5 ? -.8 : .8);
-  const v = (15.5 + 9.5*S.pow)*(.9 + .16*p.sho)*(hot ? 1.22 : 1)*(S.k === 'shot' ? 1 : 1.06), er = (g.human[1 - p.t] ? [1.7, 1.5, 1.12][g.diff] : 1)*(.10 + .42*(1 - p.sho))*(D/9)*(press(g, p) < 1.3 ? 1.35 : 1)*(hot ? .35 : 1)*(S.k === 'bicycle' ? 1.35 : 1), n = () => g.rnd() + g.rnd() + g.rnd() - 1.5;
+  const v = (15.5 + 9.5*S.pow)*(.9 + .16*p.sho)*(hot ? 1.22 : 1)*(S.k === 'shot' ? 1 : 1.06), er = (g.human[1 - p.t] ? [1.7, 1.5, 1.12][g.diff] : 1)*(.10 + .42*(1 - p.sho))*(p.f.finisher && D < 8 ? .7 : 1)*(p.f.long && D >= 8 ? .65 : 1)*(D/9)*(press(g, p) < 1.3 ? 1.35 : 1)*(hot ? .35 : 1)*(S.k === 'bicycle' ? 1.35 : 1), n = () => g.rnd() + g.rnd() + g.rnd() - 1.5;
   const F = S.fin || 0, v1 = F === 1 ? v*.84 : F === 2 ? 7.5 + D*.45 : v, Z = clamp(aim, -1, 1)*GW*.84 + n()*er*(F ? .6 : 1), Y = F === 2 ? 1.45 + n()*er*.3 : clamp(.28 + S.pow*1.3 + n()*er*.6, .13, 3), X = s*HL, T = Math.max(.12, hyp(X - b.x, Z - b.z)/v1), cz = F === 1 ? (Z > b.z ? -1 : 1)*(8 + 6*p.sho) : F === 2 ? 0 : (g.rnd() < .5 ? -1 : 1)*(2 + 6*p.sho)*(hot ? 1.5 : 1)*(D > 5 ? 1 : 0);
   free(g, p, (X - b.x)/T, (Y - b.y)/T + .5*G*T, (Z - b.z)/T - .5*cz*T); b.cz = cz; b.shot = { t:p.t, p:p.id, at:g.t, hot, k:S.k }; g.stats[p.t].shots++; if (S.k !== 'shot') points(g, p, 'volley'); emit(g, 'kick', { p:p.id, v, shot:1, hot, k:S.k });
 }
@@ -78,7 +79,7 @@ export function trick(g, p, dx, dz){
 function near1(g, p){ let b = null, d = 9; for (const q of g.pl) if (q.t !== p.t && !q.out && !q.gk) { const D = hyp(q.x - p.x, q.z - p.z); if (D < d) { d = D; b = q; } } return b && [b, d]; }
 function start(g, p, k, a, q, side){
   const b = g.b, S = p.st = { k, t:0, d:TRICK[k], a0:p.a, a, x:p.x, z:p.z, bx:b.x, bz:b.z, q:q ? q.id : -1, side:side || (g.rnd() < .5 ? -1 : 1), foot:1, ok:true }; p.cd = .22; g.stats[p.t].tricks++;
-  if (q) { const same = g.hist[p.t] === k ? .22 : 0, base = { panna:.60, elastico:.72, roulette:.8, sombrero:.78 }[k] ?? 1, late = q.st && (q.st.k === 'poke' || q.st.k === 'slide') ? .35 : 0, hard = g.human[p.t] ? [.22, .15, .05][g.diff] : [-.25, -.2, -.1][g.diff]; S.ok = g.rnd() < base + .28*p.dri - .3*q.def - same + late + hard; }
+  if (q) { const same = g.hist[p.t] === k ? .22 : 0, base = { panna:.60, elastico:.72, roulette:.8, sombrero:.78 }[k] ?? 1, late = q.st && (q.st.k === 'poke' || q.st.k === 'slide') ? .35 : 0, hard = g.human[p.t] ? [.22, .15, .05][g.diff] : [-.25, -.2, -.1][g.diff]; S.ok = g.rnd() < base + .28*p.dri - .3*q.def + (p.f.dribbler ? .12 : 0) - (q.f.wall ? .08 : 0) - same + late + hard; }
   if (k === 'panna') { const D = hyp(q.x - p.x, q.z - p.z); S.go = D + 1.35; S.a = Math.atan2(q.x - p.x, q.z - p.z); const w = Math.abs(p.z) > HW - 1.6 ? -Math.sign(p.z)*Math.sign(Math.sin(S.a) || 1) : S.side; S.side = w || 1; }
   if (k === 'sombrero') { S.go = q ? hyp(q.x - p.x, q.z - p.z) + 1.6 : 2.6; S.y0 = b.y; if (q) S.a = Math.atan2(q.x - p.x, q.z - p.z); }
   p.inv = S.ok ? S.d*.92 : .1; emit(g, 'trick', { p:p.id, k, ok:S.ok });
@@ -107,10 +108,14 @@ export function tackle(g, p, slide, soft){ if (p.st || p.stun || p.cd > 0 || p.g
 export function swap(g, t){ const q = best(g, t, g.ctl)[0]; if (q) g.ctl = q.id; g.swL = g.t + 1; g.swT = g.t; }
 
 /* ---- bodies ---- */
+/* a runner bends his run: he leans into the turn and gives up pace for it, instead of sliding round */
+function steer(p, tx, tz, dt, has){ const v = hyp(p.vx, p.vz), w = hyp(tx, tz), ag = p.agi; if (w < .05) { const k = Math.max(0, v - 22*dt)/(v || 1); p.vx *= k; p.vz *= k; return; }
+  const hd = Math.atan2(tx, tz); if (v < 1.3) { const ac = 24*dt, ex = tx - p.vx, ez = tz - p.vz, e = hyp(ex, ez); if (e > ac) { p.vx += ex/e*ac; p.vz += ez/e*ac; } else { p.vx = tx; p.vz = tz; } return; }
+  const h0 = Math.atan2(p.vx, p.vz), d = wrap(hd - h0), A = Math.abs(d), turn = Math.min(13, 26*ag*(has ? .94 : 1)/Math.max(1.6, v)), w1 = p.w = (p.w || 0) + (clamp(d*11, -turn, turn) - (p.w || 0))*Math.min(1, 22*dt), h = h0 + (Math.abs(w1*dt) > A ? d : w1*dt), want = w*(A > 2.35 ? .12 : 1 - .62*Math.pow(Math.min(1, A/2.2), 1.3)), v1 = want > v ? Math.min(want, v + 18*(p.f.quick ? 1.14 : 1)*(1 - .35*Math.min(1, v/8))*dt) : Math.max(want, v - 22*(A > 2.35 ? 1.25 : 1)*dt); p.vx = Math.sin(h)*v1; p.vz = Math.cos(h)*v1; }
 function move(g, p, dx, dz, spr, dt){
   const has = g.b.own === p.id, m = Math.min(1, hyp(dx, dz)); let top = spr ? 5.7 + 1.5*p.pace : 3.7 + .4*p.pace; if (has) top *= .9 + .05*p.dri; if (p.boost > 0) top *= 1.16; if (g.b.own >= 0 && g.pl[g.b.own].t !== p.t && !g.human[p.t]) top *= [.80, .84, .91][g.diff];
-  const tx = m > .08 ? dx/hyp(dx, dz)*top*m : 0, tz = m > .08 ? dz/hyp(dx, dz)*top*m : 0, ac = (has ? 17 : 19)*dt, ex = tx - p.vx, ez = tz - p.vz, e = hyp(ex, ez); if (e > ac) { p.vx += ex/e*ac; p.vz += ez/e*ac; } else { p.vx = tx; p.vz = tz; }
-  p.x += p.vx*dt; p.z += p.vz*dt; const v = hyp(p.vx, p.vz); let want = p.a; if (v > .5) want = Math.atan2(p.vx, p.vz); if (!has && v < 4.4) { const bd = Math.atan2(g.b.x - p.x, g.b.z - p.z); want = v < .5 ? bd : p.look ? bd : want; } p.a = wrap(p.a + clamp(wrap(want - p.a), -(has ? 11 : 9)*dt, (has ? 11 : 9)*dt)); p.v = v;
+  const tx = m > .08 ? dx/hyp(dx, dz)*top*m : 0, tz = m > .08 ? dz/hyp(dx, dz)*top*m : 0, _ = steer(p, tx, tz, dt, has);
+  p.x += p.vx*dt; p.z += p.vz*dt; const v = hyp(p.vx, p.vz); let want = p.a; if (v > .5) want = Math.atan2(p.vx, p.vz); if (!has && v < 4.4) { const bd = Math.atan2(g.b.x - p.x, g.b.z - p.z); want = v < .5 ? bd : p.look ? bd : want; } p.a = wrap(p.a + clamp(wrap(want - p.a), -(9 + 5*Math.min(1, v/3))*dt, (9 + 5*Math.min(1, v/3))*dt)); p.v = v;
 }
 function bodies(g, dt){
   for (const p of g.pl) { if (p.out) continue; const L = p.gk ? HL + .1 : HL - .32; p.x = clamp(p.x, -L, L); p.z = clamp(p.z, -HW + .3, HW - .3); const D = g.dead; if (D && p.t !== D.t && !p.gk) { const x = p.x - D.x, z = p.z - D.z, d = hyp(x, z) || 1; if (d < 2.6) { p.x += x/d*Math.min(5*dt, 2.6 - d); p.z += z/d*Math.min(5*dt, 2.6 - d); } } }
@@ -214,7 +219,7 @@ export function step(g, dt, inp){ g.inp = inp;
     if (S) { S.t += dt;
       if (S.k in TRICK) { if (b.own !== p.id) p.st = null; else runTrick(g, p, dt); continue; }
       if (['shot', 'volley', 'bicycle', 'pass'].includes(S.k)) { const f = Math.pow(.08, dt); p.vx *= f; p.vz *= f; p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); p.a = wrap(p.a + clamp(wrap(S.a - p.a), -13*dt, 13*dt)); if (!S.done && S.t >= S.hit) { S.done = 1; if (b.own === p.id) S.k === 'pass' ? doPass(g, p) : doShot(g, p); } if (S.t >= S.d) p.st = null; continue; }
-      if (S.k === 'poke' || S.k === 'slide') { const sl = S.k === 'slide', sp = sl ? 7.4*Math.max(0, 1 - S.t/.62) : S.t < .2 ? 4.2 : 1; p.vx = Math.sin(S.a)*sp; p.vz = Math.cos(S.a)*sp; p.x += p.vx*dt; p.z += p.vz*dt; p.v = sp; const c = own(g); if (!S.done && S.t > .06 && S.t < (sl ? .5 : .28)) { const x = b.x - p.x, z = b.z - p.z, d = hyp(x, z), on = Math.cos(Math.atan2(x, z) - S.a) > .3; if (d < (sl ? 1.15 : 1.08) && on && b.y < .8) { if (c && c.t !== p.t) { S.done = 1; if (c.inv > 0) { p.stun = .7; p.beat = 'miss'; p.st = null; emit(g, 'beaten', { p:p.id }); continue; } const hu = g.human[p.t] ? [.26, .21, .12][g.diff] : [-.26, -.2, -.1][g.diff]; if (c.gk && b.hands) {} else if (g.rnd() < .56 + .32*p.def - .26*c.dri + (sl ? .12 : 0) + hu) { steal(g, p, c); continue; } } else if (!c && b.lock !== p.id) { S.done = 1; take(g, p); p.st = null; continue; } } } if (S.t >= S.d) { p.st = null; p.cd = sl ? .3 : .16; } continue; }
+      if (S.k === 'poke' || S.k === 'slide') { const sl = S.k === 'slide', sp = sl ? 7.4*Math.max(0, 1 - S.t/.62) : S.t < .2 ? 4.2 : 1; p.vx = Math.sin(S.a)*sp; p.vz = Math.cos(S.a)*sp; p.x += p.vx*dt; p.z += p.vz*dt; p.v = sp; const c = own(g); if (!S.done && S.t > .06 && S.t < (sl ? .5 : .28)) { const x = b.x - p.x, z = b.z - p.z, d = hyp(x, z), on = Math.cos(Math.atan2(x, z) - S.a) > .3; if (d < (sl ? 1.15 : 1.08) && on && b.y < .8) { if (c && c.t !== p.t) { S.done = 1; if (c.inv > 0) { p.stun = .7; p.beat = 'miss'; p.st = null; emit(g, 'beaten', { p:p.id }); continue; } const hu = g.human[p.t] ? [.26, .21, .12][g.diff] : [-.26, -.2, -.1][g.diff]; if (c.gk && b.hands) {} else if (g.rnd() < .56 + .32*p.def - .26*c.dri + (p.f.wall ? .10 : 0) + (p.f.strong ? .05 : 0) - (c.f.dribbler ? .08 : 0) - (c.f.strong ? .07 : 0) + (sl ? .12 : 0) + hu) { steal(g, p, c); continue; } } else if (!c && b.lock !== p.id) { S.done = 1; take(g, p); p.st = null; continue; } } } if (S.t >= S.d) { p.st = null; p.cd = sl ? .3 : .16; } continue; }
       if (S.k !== 'juggle' && !p.gk) { if (S.t >= S.d) p.st = null; continue; } if (S.k === 'juggle' && S.t > S.d + .6) p.st = null; }
     if (p.gk) keeper(g, p, dt); else if (g.human[p.t] && p.id === g.ctl && inp) { const m = hyp(inp.x, inp.z); if (b.to === p.id && (m < .25 || hyp(b.x - p.x, b.z - p.z) > 1.6)) brain(g, p, dt); else { const foe = b.own >= 0 && g.pl[b.own].t !== p.t, loose = b.own < 0 && b.to < 0; if (p.auto > 0 && !(b.own >= 0 && !foe)) { p.auto -= dt; const o = foe ? g.pl[b.own] : b, X = b.x + (o.vx || 0)*.22 - p.x, Z = b.z + (o.vz || 0)*.22 - p.z, D = hyp(X, Z) || 1; p.look = D < 3; if (foe && hyp(b.x - p.x, b.z - p.z) < 1.3 && !(p.cd > 0)) { p.auto = 0; tackle(g, p, false, true); continue; } move(g, p, X/D, Z/D, true, dt); continue; } p.auto = 0; const help = b.to === p.id ? .55 : loose && hyp(b.x - p.x, b.z - p.z) < 3.6 ? .5 : 0, x = b.x + b.vx*.2 - p.x, z = b.z + b.vz*.2 - p.z, l = hyp(x, z) || 1; p.look = b.own !== p.id && l < 3; move(g, p, inp.x*(1 - help) + x/l*help*m, inp.z*(1 - help) + z/l*help*m, inp.run, dt); } } else brain(g, p, dt); }
   bodies(g, dt); ball(g, dt); if (g.ph === 'play') auto(g);
