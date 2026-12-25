@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>New York</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#b4bfcc}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+a{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));height:44px;padding:0 20px;border-radius:22px;background:rgba(20,28,36,.72);color:#fff;font:600 16px/44px -apple-system,"SF Pro Text",Inter,Roboto,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:560px){a{top:calc(104px + env(safe-area-inset-top));left:12px;transform:none}}</style></head>
+<body><!-- "Ride a bike through New York" by Anmol Tukrel, shown from its own address. It opens where Gertrude Stein sits in Bryant Park. -->
+<iframe id="ny" title="New York" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; web-share" src="https://bikenyc.netlify.app/?shot=ll:40.75338,-73.98303,295&ride=1"></iframe>
+<a id="back" href="../ville/#at=221.2,16.4,0.75">Tanger</a>
+<script>const w=/[#&]with=([a-z0-9]{6,12})/.exec(location.hash);if(w)back.href+='&with='+w[1];ny.addEventListener('load',()=>ny.focus())</script></body></html>

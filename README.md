@@ -10,3 +10,6 @@ Building fronts, storeys, shop signs, lamps, kerbs and the school wall were read
 Cars (Sketchfab, CC BY 4.0, simplified and recoloured; via github.com/cadusr/obd-car-models): Renault Logan 2004 by Denis Petrushin; 2011 Dacia Duster by razor24; 2025 Renault Captur, 2008 Peugeot 307 and 2015 Citroën C3 by tonielpro520; Fiat Doblo MK1 by Merc_TV; Renault Master and Renault Fluence by Nieve5677.
 
 Ground heights: Esri World Elevation (Terrain 3D) as measuring reference; far horizon: Copernicus DEM GLO-30. Outer buildings: OpenStreetMap and 3D-GloBFP.
+
+## New York
+`ny/` shows "Ride a bike through New York" by Anmol Tukrel, from its own address, https://bikenyc.netlify.app/. None of its files are kept here.
