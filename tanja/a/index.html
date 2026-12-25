@@ -664,16 +664,16 @@ body.match .app{max-width:none}
 .intro .ttl{top:auto;bottom:max(5vh,env(safe-area-inset-bottom,0px))} .intro .ttl .enter{margin-top:14px;padding:12px 32px}
 .intro .ttl h1{font-size:clamp(44px,15vmin,130px);text-shadow:0 0 34px rgba(120,170,255,.7),0 4px 0 rgba(0,0,0,.45)}
 .intro .ring,.intro .sparks{top:35%}
-.intro.play .bl{opacity:1;animation:blin .42s calc(var(--v) + .12s + var(--i)*75ms) cubic-bezier(.16,1,.3,1) backwards}
+.intro.play .bl{opacity:1;animation:blin .42s calc(var(--v) + .04s + var(--i)*26ms) cubic-bezier(.16,1,.3,1) backwards}
 @keyframes blin{from{transform:translateY(calc(var(--f)*105%))}}
-.intro.play .bl img{animation:blcr .5s calc(var(--v) + .3s + var(--i)*75ms) cubic-bezier(.2,1.7,.4,1) backwards}
+.intro.play .bl img{animation:blcr .5s calc(var(--v) + .12s + var(--i)*26ms) cubic-bezier(.2,1.7,.4,1) backwards}
 @keyframes blcr{from{opacity:0;transform:translate(-50%,-50%) skewX(9deg) scale(1.9)}}
-.intro.play .bl::before{content:"";position:absolute;inset:0;z-index:2;background:#fff;opacity:0;animation:blfl .34s calc(var(--v) + .3s + var(--i)*75ms) ease-out}
+.intro.play .bl::before{content:"";position:absolute;inset:0;z-index:2;background:#fff;opacity:0;animation:blfl .34s calc(var(--v) + .12s + var(--i)*26ms) ease-out}
 @keyframes blfl{0%{opacity:.75}100%{opacity:0}}
-.intro.play{animation:shk .35s calc(var(--v) + 1.12s)} .intro.play .flash{animation:fl2 .45s calc(var(--v) + 1.12s) ease-out forwards} .intro.play .ring{animation:rg .9s calc(var(--v) + 1.12s) cubic-bezier(.1,.8,.3,1) forwards} .intro.play .sparks i{animation:sp .8s calc(var(--v) + 1.12s) cubic-bezier(.1,.7,.3,1) forwards}
+.intro.play{animation:shk .35s calc(var(--v) + .42s)} .intro.play .flash{animation:fl2 .45s calc(var(--v) + .42s) ease-out forwards} .intro.play .ring{animation:rg .9s calc(var(--v) + .42s) cubic-bezier(.1,.8,.3,1) forwards} .intro.play .sparks i{animation:sp .8s calc(var(--v) + .42s) cubic-bezier(.1,.7,.3,1) forwards}
 @keyframes fl2{0%{opacity:.6}100%{opacity:0}}
-.intro.play .shade{opacity:1;animation:shd .6s calc(var(--v) + 1.05s) ease backwards} @keyframes shd{from{opacity:0}}
-.intro.play .ttl h1{animation:tt .7s calc(var(--v) + 1.2s) cubic-bezier(.2,.9,.25,1) both} .intro.play .ttl h1::after{animation:tl .7s calc(var(--v) + 1.5s) cubic-bezier(.7,0,.2,1) both} .intro.play .ttl p{animation:tp .6s calc(var(--v) + 1.7s) ease both} .intro.play .enter{animation:en .5s calc(var(--v) + 1.9s) ease both,pl 1.6s calc(var(--v) + 2.5s) ease-in-out infinite}
+.intro.play .shade{opacity:1;animation:shd .6s calc(var(--v) + .10s) ease backwards} @keyframes shd{from{opacity:0}}
+.intro.play .ttl h1{animation:tt .7s calc(var(--v) + .10s) cubic-bezier(.2,.9,.25,1) both} .intro.play .ttl h1::after{animation:tl .7s calc(var(--v) + .25s) cubic-bezier(.7,0,.2,1) both} .intro.play .ttl p{animation:tp .6s calc(var(--v) + 1.7s) ease both} .intro.play .enter{animation:en .5s calc(var(--v) + .20s) ease both,pl 1.6s calc(var(--v) + .75s) ease-in-out infinite}
 .intro.out,.intro.play.out{transition:opacity .3s .45s ease,visibility .1s .75s;background:transparent;pointer-events:none}
 .intro.play.out .bl{animation:blout .5s calc(var(--i)*28ms) cubic-bezier(.7,0,.84,0) forwards} @keyframes blout{to{transform:translateY(calc(var(--f)*-110%))}}
 .intro.play.out .shade,.intro.play.out .ttl{opacity:0;transition:opacity .2s} 
@@ -696,7 +696,7 @@ body.match .app{max-width:none}
 @keyframes shin{from{transform:translate(-50%,14vh) rotate(-3deg) scale(.9)}}
 @media (orientation:portrait){.celebrate.kcard .kc-sh{height:auto;width:128vw;top:12vh}.celebrate.kcard .kc-cr{height:auto!important;width:150vw!important}}
 /* ---------- opening film: the match ball on the centre line ---------- */
-.intro{--v:0s} .intro.vid{--v:2.75s} .intro.vid.still{--v:.1s}
+.intro{--v:0s} .intro.vid{--v:1.55s} .intro.vid.still{--v:.1s}
 .intro .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s} .intro.vid .film{opacity:1}
 .intro .vig{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 95% at 50% 42%,transparent 52%,rgba(2,4,14,.62))} .intro.vid .vig{opacity:1}
 .intro.vid .blades{-webkit-mask-image:linear-gradient(180deg,#000 44%,transparent 57%);mask-image:linear-gradient(180deg,#000 44%,transparent 57%)}
@@ -709,7 +709,7 @@ body.match .app{max-width:none}
 </style>
 
 <div class="intro" id="intro" role="button" tabindex="0" aria-label="Enter Tanja FC">
-  <video class="film" muted playsinline preload="auto" aria-hidden="true"></video><script>{const f=document.querySelector("#intro .film"),k=innerHeight>innerWidth?"tall":"wide";f.poster=`img/open-${k}.jpg`;f.src=`img/open-${k}.mp4`}</script><div class="vig"></div>
+  <video class="film" muted playsinline preload="auto" aria-hidden="true"></video><script>{const f=document.querySelector("#intro .film"),k=innerHeight>innerWidth?"tall":"wide";f.poster=`img/open2-${k}.jpg`;f.src=`img/open2-${k}.mp4`;document.getElementById("intro").addEventListener("click",()=>{window.__skip9=1},{once:true})}</script><div class="vig"></div>
   <div class="blades"><div class="bl" style="--i:0;--f:1;--a:#2f6bf0;--b:#0c2468"><img src="img/irt-crest-cut.png" alt="Ittihad Tanja"></div><div class="bl" style="--i:1;--f:-1;--a:#d3180f;--b:#5a0805"><img src="img/mun-crest.png" alt="Man United"></div><div class="bl" style="--i:2;--f:1;--a:#2b3f8f;--b:#0e1740"><img src="img/rma-crest.png" alt="Real Madrid"></div><div class="bl" style="--i:3;--f:-1;--a:#ffffff;--b:#c3c9d2"><img src="img/liv-crest.png" alt="Liverpool"></div><div class="bl" style="--i:4;--f:1;--a:#a50044;--b:#2a0a4e"><img src="img/barca-crest-cut.png" alt="Barça"></div><div class="bl" style="--i:5;--f:-1;--a:#3a3b42;--b:#0b0b0d"><img src="img/mil-crest.png" alt="AC Milan"></div><div class="bl" style="--i:6;--f:1;--a:#0a8a56;--b:#003a22"><img src="img/mar-crest.png" alt="Muntakhab Maghreb"></div><div class="bl" style="--i:7;--f:-1;--a:#ea0a24;--b:#6b0010"><img src="img/arsenal-crest.png" alt="Arsenal"></div></div><div class="shade"></div>
   <div class="ring"></div><div class="sparks"><i style="--a:0deg"></i><i style="--a:30deg"></i><i style="--a:60deg"></i><i style="--a:90deg"></i><i style="--a:120deg"></i><i style="--a:150deg"></i><i style="--a:180deg"></i><i style="--a:210deg"></i><i style="--a:240deg"></i><i style="--a:270deg"></i><i style="--a:300deg"></i><i style="--a:330deg"></i></div>
   <div class="flash"></div>
@@ -7463,10 +7463,10 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
 <script>
 (() => { const el = document.getElementById("intro"); let done = false;
   const go = () => { if (done) return; done = true; try { const de = document.documentElement, f = de.requestFullscreen || de.webkitRequestFullscreen; if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) { const p = f.call(de, { navigationUI: "hide" }); p?.then?.(() => { try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {} }).catch?.(() => {}); } } catch {} window.__entered = true; dispatchEvent(new Event("tanja:enter")); el.classList.add("out"); setTimeout(() => el.remove(), 800); };
-  el.querySelector(".enter").addEventListener("click", e => { e.stopPropagation(); go(); }); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") go(); });
+  el.addEventListener("click", go); el.style.cursor = "pointer"; if (window.__skip9) setTimeout(go, 0); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") go(); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && !done) { e.preventDefault(); go(); } }); el.querySelector(".enter")?.focus({ preventScroll: true });
   const imgs = [...el.querySelectorAll(".bl img")], ready = () => Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-  const film = el.querySelector(".film"), roll = () => new Promise(r => { if (!film) return r(); let ok = false; const end = v => { if (ok) return; ok = true; if (v) el.classList.add("vid"); else { const i = new Image(); i.className = "film"; i.alt = ""; i.src = film.poster; film.replaceWith(i); el.classList.add("vid", "still"); } r(); }; film.addEventListener("playing", () => end(1), { once: true }); film.addEventListener("error", () => end(0), { once: true }); setTimeout(() => end(0), 4000); if (matchMedia("(prefers-reduced-motion:reduce)").matches) return end(0); try { const p = film.play(); p?.catch?.(() => end(0)); } catch { end(0); } });
+  const film = el.querySelector(".film"), roll = () => new Promise(r => { if (!film) return r(); let ok = false; const end = v => { if (ok) return; ok = true; if (v) el.classList.add("vid"); else { const i = new Image(); i.className = "film"; i.alt = ""; i.src = film.poster; film.replaceWith(i); el.classList.add("vid", "still"); } r(); }; film.addEventListener("playing", () => end(1), { once: true }); film.addEventListener("error", () => end(0), { once: true }); setTimeout(() => end(0), 1600); if (matchMedia("(prefers-reduced-motion:reduce)").matches) return end(0); try { const p = film.play(); p?.catch?.(() => end(0)); } catch { end(0); } });
   const play = () => ready().then(roll).then(() => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("play"))));
   if (document.readyState === "complete") play(); else addEventListener("load", play, { once: true }); })();
 </script>
@@ -8412,15 +8412,20 @@ function makePlayer(pl){
   // relaxed, slightly closed hands (finger bones are not keyed by the clips)
   const Z = new T3.Vector3(0, 0, 1), fing = [];
   for (const side of ["Left", "Right"]) { const s = side === "Left" ? -1 : 1;
-    for (const f of ["Index", "Middle", "Ring", "Pinky"]) [0.36, 0.50, 0.32].forEach((a, j) => { const bn = byName[side + "Hand" + f + (j + 1)]; if (bn) { const an = a*(f === "Index" ? .62 : f === "Middle" ? .85 : f === "Pinky" ? 1.2 : 1.05), ax = s < 0 ? KNL : KNR; const pre = j ? null : fingerPre(s, bn.name, byName); bn.quaternion.setFromAxisAngle(ax, an); if (pre) bn.quaternion.premultiply(pre); fing.push([bn, an, ax, pre]); } });
-    const th = byName[side + "HandThumb2"], t1 = byName[side + "HandThumb1"]; if (th && t1) { const a = th.position.clone().normalize(), m = byName[side + "HandIndex2"].position.clone().normalize(); t1.quaternion.setFromUnitVectors(a, a.clone().lerp(m, .62).normalize()); th.quaternion.identity(); } }
+    const V = n => byName[side + "Hand" + n].position.clone(), kx = V("Index1").sub(V("Pinky1")).normalize().negate(), hx = kx.clone().multiplyScalar(s < 0 ? 1 : -1), HP = { Index: [[-.26, -.20, .96], [.02, .34, 1.50], [.02, .20, .80]], Middle: [[-.28, -.16, 1.04], [.03, .46, 1.58], [.02, .27, .86]], Ring: [[-.28, -.09, 1.10], [.04, .56, 1.62], [.03, .31, .88]], Pinky: [[-.26, -.02, 1.14], [.06, .60, 1.55], [.04, .32, .86]] };
+    for (const f in HP) HP[f].forEach((a, j) => { const bn = byName[side + "Hand" + f + (j + 1)], nx = byName[side + "Hand" + f + (j + 2)]; if (!bn) return; const sg = (nx || bn).position.clone().normalize(), ax = hx.clone().addScaledVector(sg, -hx.dot(sg)).normalize(); fing.push([bn, a, ax, j ? null : fingerPre(s, bn.name, byName), s]); });
+    { const seg = [V("Thumb2").normalize(), V("Thumb3").normalize()], fw = V("Index2").normalize(), mid = V("Middle1").normalize(), nn = new T3.Vector3().crossVectors(kx, mid).normalize(), pr = V("Thumb1"); let pal = nn; const lean9 = (a, t, w) => a.clone().lerp(t, w).normalize();
+      if (V("Middle2").normalize().dot(pal) < 0) pal = pal.clone().negate();   // the way the fingers close
+      const across = kx.clone().multiplyScalar(.75).addScaledVector(pal, .55).addScaledVector(mid, .35).normalize();
+      const T = [[seg[0], lean9(seg[0], mid, .10), lean9(lean9(seg[0], mid, .40), pal, .20), lean9(lean9(seg[0], mid, .45), pal, .55)], [seg[1], lean9(seg[1], mid, .05), lean9(lean9(seg[1], mid, .42), pal, .12), across]];
+      const q = T.map(t => t.slice(1).map(d => new T3.Quaternion().setFromUnitVectors(t[0], d))), t1 = byName[side + "HandThumb1"], t2 = byName[side + "HandThumb2"], t3 = byName[side + "HandThumb3"], tip = new T3.Vector3().crossVectors(seg[1], pal.clone().addScaledVector(kx, .6)).normalize(); fing.push([t1, null, null, null, s, q[0]]); fing.push([t2, null, null, null, s, q[1].map((b, i) => q[0][i].clone().invert().multiply(b))]); if (t3) fing.push([t3, [.0, .16, .75], tip, null, s]); } }
   // per-player clip copies: hip height follows the player's leg length
   const k = BP[1]/G.refHip, hip0v = new T3.Vector3(BP[0], BP[1], BP[2]);
 
   const hu = humanBody(pl, Q, bones, BP, model);
   const B = n => byName[n];
   const b = { hips:B("Hips"), spine:B("Spine"), spine1:B("Spine1"), head:B("Head"), lUp:B("LeftUpLeg"), rUp:B("RightUpLeg"), lLeg:B("LeftLeg"), rLeg:B("RightLeg"), lArm:B("LeftArm"), rArm:B("RightArm"), lFore:B("LeftForeArm"), rFore:B("RightForeArm"), lHandB:B("LeftHand"), rHandB:B("RightHand"), lMid:B("LeftHandMiddle1"), rMid:B("RightHandMiddle1"), neck:B("Neck"), lFoot:B("LeftFoot"), rFoot:B("RightFoot") };
-  return { root, pivot, model, b, mv: MV.names.map(n => byName[n]), hip0: hip0v, legK: BP[1]/.902, yaw: 0, team: pl.t, gk: pl.gk, body: hu.body, headGeo: hu.headGeo, hairG: hu.hairG, texs: hu.texs, shells: [], fing, fk: 1 };
+  return { root, pivot, model, b, mv: MV.names.map(n => byName[n]), hip0: hip0v, legK: BP[1]/.902, yaw: 0, team: pl.t, gk: pl.gk, body: hu.body, headGeo: hu.headGeo, hairG: hu.hairG, texs: hu.texs, shells: [], fing, fk: -1, hv: ((pl.id*7) % 5 - 2)*.06, hx: ["Left", "Right"].map((sd, i) => { const k9 = byName[sd + "HandIndex1"].position.clone().sub(byName[sd + "HandPinky1"].position).normalize().multiplyScalar(i ? 1 : -1); return new T3.Quaternion().setFromAxisAngle(k9, -.14); }) };
 }
 
 function makeTag(){
@@ -9086,7 +9091,7 @@ function raiseArms(P, wl, wr, wob){ wob = wob || 0;
   poseArm(P, true, [.36 + wob, 1, -.12], [.16 + wob*.5, 1, .02], [.1, 1, .12], wl);
   poseArm(P, false, [-.36 + wob, 1, -.12], [-.16 + wob*.5, 1, .02], [-.1, 1, .12], wr); }
 function holdBall(P, w){ poseArm(P, true, [.35, -.7, .5], [-.45, .3, .85], [-.7, .25, .65], w); poseArm(P, false, [-.35, -.7, .5], [.45, .3, .85], [.7, .25, .65], w); }
-function setFingers(P, k){ if (!P.fing || Math.abs(P.fk - k) < .01) return; P.fk = k; for (const [bn, an, ax, pre] of P.fing) { bn.quaternion.setFromAxisAngle(ax, an*k); if (pre) bn.quaternion.premultiply(pre); } }
+function setFingers(P, k){ if (!P.fing || Math.abs(P.fk - k) < .01) return; P.fk = k; for (const [bn, a, ax, pre, sd, Q] of P.fing) { const h = Math.max(0, Math.min(2.6, k + (k > .3 && k < 1.8 ? sd*(P.hv || 0) : 0))), lo = h <= 1, u = lo ? h : Math.min(1, (h - 1)*.62); if (Q) { bn.quaternion.copy(Q[lo ? 0 : 1]).slerp(Q[lo ? 1 : 2], u); continue; } bn.quaternion.setFromAxisAngle(ax, lo ? a[0] + (a[1] - a[0])*u : a[1] + (a[2] - a[1])*u); if (pre) bn.quaternion.premultiply(pre); } }
 /* ===================== motion: captured movement (CMU motion-capture database), played by the players' own speed =====================
    Loops are normalised to one gait cycle (phase 0 = left foot down), so walk, jog, run and sprint always blend in step.
    Phase advances with distance covered, planted feet are locked to the grass with IK, and strikes, jumps and falls are captured too. */
@@ -9203,7 +9208,7 @@ function animatePlayer(P, p, w, now, dt, idle){
   if (falling) { fallW = sm01(age, .06, .38)*(1 - sm01(age, FALL - .22, FALL)); const c = MV.C.getup, u = sm01(age, .5, .62)*0 + Math.max(0, (age - .52)/(FALL - .52)); for (let i = 0; i < A.q.length; i++) A.q[i] *= 1 - fallW; A.y *= 1 - fallW; A.w = 1 - fallW; MV.add(A, "getup", u*(c.n - 1), fallW, false); MV.norm(A); }
   // write the captured pose to the skeleton
   for (let k = 0; k < MV.K; k++) { const bn = P.mv[k]; if (bn) bn.quaternion.set(A.q[k*4], A.q[k*4+1], A.q[k*4+2], A.q[k*4+3]); }
-  b.hips.position.set(P.hip0.x, A.y*P.legK, P.hip0.z); if (b.lHandB) { P.handAx = P.handAx || [1, -1].map(q => new T3.Vector3(q*.130, -.123, .182).normalize()); b.lHandB.quaternion.setFromAxisAngle(P.handAx[0], HANDTW); b.rHandB.quaternion.setFromAxisAngle(P.handAx[1], -HANDTW); }
+  b.hips.position.set(P.hip0.x, A.y*P.legK, P.hip0.z); if (b.lHandB) { P.handAx = P.handAx || [1, -1].map(q => new T3.Vector3(q*.130, -.123, .182).normalize()); b.lHandB.quaternion.setFromAxisAngle(P.handAx[0], HANDTW); b.rHandB.quaternion.setFromAxisAngle(P.handAx[1], -HANDTW); if (P.hx) { b.lHandB.quaternion.multiply(P.hx[0]); b.rHandB.quaternion.multiply(P.hx[1]); } }
   pv.position.set(0, 1, 0); pv.rotation.set(0, 0, 0); P.fkWant = 1;
   const grounded = !falling && !(a === 10 && age < 1.3) && !((a === 11 || a === 12) && age < 1.75), free = 1 - Math.max(kickW, fallW, S.jw);
   // ---- weight: lean into acceleration and turns, sit down into cuts and stops
@@ -9327,7 +9332,7 @@ if ((a === 9 || a === 15) && age < .5) P.fkWant = .8; else if (a === 10 && slide
   S.op = [b.hips.position.y, pv.position.x, pv.position.y, pv.position.z, pv.rotation.x, pv.rotation.y, pv.rotation.z];
   // ---- feet: planted boots stay planted, the striking / dribbling foot reaches the ball
   if (grounded) feet(P, p, S, w, dt, { sp, mv: Math.max(mv, S.shuf), shuf: S.shuf > .3, kickW, kickT, own: dribbling, idle, jump: S.jw, tackle: (a === 9 || a === 15) && age < .5 }); else for (const l of S.legs) { l.on = false; l.ex = l.ez = 0; }
-  if (!p.gk && P.fkWant === 1) P.fkWant = 1 + .55*sm01(sp, 2, 5);
+  if (!p.gk && P.fkWant === 1) P.fkWant = 1 + .30*sm01(sp, 2, 5);
   setFingers(P, Math.round(P.fkWant*12)/12);
   if (P.rt) P.rt();
 }
