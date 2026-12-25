@@ -8,7 +8,9 @@ export const PLACES = [
   { id:'hansaplatz', name:'City square', h:3.1, spin:-.05, a:'#1c4650', b:'#a8432a', line:'#efe9da', key:['#fff0d8', 2.5, [-6, 13, 7]], fill:1.15, exp:.86, dim:.72, lamps:1, night:1 },
   { id:'under_bridge', name:'Under the bridge', h:2.6, spin:2.74, a:'#8f4a2a', b:'#c99a44', line:'#f6efdd', key:['#ffd9a0', 2.9, [9, 9, -5]], fill:1.15, exp:.86, dim:.80, lamps:0, night:0 },
   { id:'shanghai_bund', name:'Riverside', h:3, spin:.85, a:'#2b2f6b', b:'#a83a63', line:'#f1eef6', key:['#e6ecff', 2.5, [5, 13, 7]], fill:1.1, exp:.86, dim:.85, lamps:1, night:1 },
-  { id:'urban_courtyard_02', name:'The estate', h:2, spin:.12, a:'#74372f', b:'#35694a', line:'#f2efe6', key:['#fff6e6', 2.2, [6, 12, 6]], fill:.6, exp:.82, dim:.98, lamps:0, night:0 }
+  { id:'urban_courtyard_02', name:'The estate', h:2, spin:.12, a:'#74372f', b:'#35694a', line:'#f2efe6', key:['#fff6e6', 2.2, [6, 12, 6]], fill:.6, exp:.82, dim:.98, lamps:0, night:0 },
+  { id:'midtown', name:'Midtown', h:3.2, rad:150, disc:30, spin:4.6, a:'#26364a', b:'#8c2b33', line:'#f3efe6', key:['#fff4e2', 2.6, [7, 13, 8]], fill:.85, exp:.86, dim:.92, lamps:0, night:0 },
+  { id:'socco', name:'Grand Socco', h:3.4, rad:150, disc:32, spin:0, a:'#1f4a6b', b:'#a5442f', line:'#f7f2e4', key:['#fff0d2', 3.0, [-7, 13, 7]], fill:.72, exp:.84, dim:.95, lamps:0, night:0 }
 ];
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const HI = new Set(['']);
@@ -52,20 +54,20 @@ export class World {
     const [fc, f] = cnv(128, 128), gr = f.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,246,226,.95)'); gr.addColorStop(.12, 'rgba(255,240,212,.42)'); gr.addColorStop(.4, 'rgba(255,232,196,.09)'); gr.addColorStop(1, 'rgba(255,232,196,0)'); f.fillStyle = gr; f.fillRect(0, 0, 128, 128); const flare = new T.SpriteMaterial({ map:tex(fc, 1), blending:T.AdditiveBlending, depthWrite:false, transparent:true, toneMapped:false });
     for (const x of [-11.2, 0, 11.2]) { const z = -HW - .55, top = 6.6; const pole = new T.Mesh(new T.CylinderGeometry(.06, .09, top, 10), steel); pole.position.set(x, top/2, z); this.lamps.add(pole); const bar = new T.Mesh(new T.BoxGeometry(2.2, .08, .08), steel); bar.position.set(x, top, z); this.lamps.add(bar);
       for (const o of [-.75, 0, .75]) { const h = new T.Group(); h.position.set(x + o, top + .32, z + .1); h.scale.setScalar(2.4); h.lookAt(x*.6 + o, 0, 3); h.add(new T.Mesh(lg, lm), new T.Mesh(gg, gm)); const pane = new T.Mesh(new T.PlaneGeometry(.2, .12), gm); pane.position.z = .075; h.add(pane); this.lamps.add(h); } const sp = new T.Sprite(flare); sp.position.set(x, top + .3, z + .6); sp.scale.setScalar(5.2); this.lamps.add(sp); }
-    this.crowd(tex(I[6], 1));
+    this.crowdMap = tex(I[6], 1); this.crowd(this.crowdMap);
   }
-  crowd(map){
-    const N = 124, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1.2, 2.4).translate(0, 1.1, 0); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+  crowd(map, at0){
+    const N = at0 ? at0.length : 124, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1.2, 2.4).translate(0, 1.1, 0); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
     const P = new Float32Array(N*3), D = new Float32Array(N*4); let sd = 5; const R = () => (sd = sd*16807 % 2147483647)/2147483647;
-    for (let i = 0; i < N; i++) { let x, y = 0, z; if (i < 96) { const row = i % 3; x = -14.6 + ((i/3 | 0) + row*.33)/32*29.4 + R()*.4; z = -HW - 1.0 - row*.75 - R()*.2; y = row*.34; } else { const j = i - 96, s = j & 1 ? 1 : -1, r = (j >> 1) % 2; z = -7.3 + (j >> 2)*.86 + R()*.4; z = z > -2.1 ? z + 4.4 : z; x = s*(HL + 1.0 + r*.8 + R()*.3); y = r*.34; }
+    for (let i = 0; i < N; i++) { let x, y = 0, z; if (at0) [x, y, z] = at0[i]; else if (i < 96) { const row = i % 3; x = -14.6 + ((i/3 | 0) + row*.33)/32*29.4 + R()*.4; z = -HW - 1.0 - row*.75 - R()*.2; y = row*.34; } else { const j = i - 96, s = j & 1 ? 1 : -1, r = (j >> 1) % 2; z = -7.3 + (j >> 2)*.86 + R()*.4; z = z > -2.1 ? z + 4.4 : z; x = s*(HL + 1.0 + r*.8 + R()*.3); y = r*.34; }
       P.set([x, y, z], i*3); D.set([(i*5 + (i/14 | 0)*3) % 14, R(), .94 + R()*.1, R()], i*4); }
     g.setAttribute('at', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('who', new T.InstancedBufferAttribute(D, 4)); g.instanceCount = N;
-    this.cm = new T.ShaderMaterial({ uniforms:{ map:{ value:map }, tm:this.time, joy:this.joy, tint:{ value:new T.Color(1, 1, 1) } }, side:T.DoubleSide,
+    if (!at0) this.cm = new T.ShaderMaterial({ uniforms:{ map:{ value:map }, tm:this.time, joy:this.joy, tint:{ value:new T.Color(1, 1, 1) } }, side:T.DoubleSide,
       vertexShader:`attribute vec3 at;attribute vec4 who;uniform float tm,joy;varying vec2 vu;varying float vs;
       void main(){ vec3 to=cameraPosition-at; float a=atan(to.x,to.z); float hop=joy>who.w*.9?1.:0.; float k=tm*(hop>.5?5.:2.6)+who.y*20.; float fr=hop>.5?4.+mod(floor(k),4.):(sin(tm*.35+who.y*30.)>.1?1.+mod(floor(k*2.),3.):0.);
         vec3 p=position; p*=who.z; p.y+=hop*abs(sin(tm*7.+who.y*9.))*.16; vec3 w=at+vec3(cos(a)*p.x,p.y,-sin(a)*p.x); vu=vec2((mod(who.x,2.)*8.+fr+uv.x)/16.,(floor(who.x/2.)+1.-uv.y)/7.); vs=.82+.25*who.y; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader:`uniform sampler2D map;uniform vec3 tint;varying vec2 vu;varying float vs;void main(){ vec4 c=texture2D(map,vu); if(c.a<.5)discard; gl_FragColor=vec4(c.rgb*tint*vs,1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`.replace('; #include', ';\n#include') });
-    const m = new T.Mesh(g, this.cm); m.frustumCulled = false; this.g.add(m);
+    const m = new T.Mesh(g, this.cm); m.frustumCulled = false; if (at0) return m; this.g.add(m);
   }
   floor(p){
     const S = 70, W = Math.round((HL*2 + 2.6)*S), H = Math.round((HW*2 + 1.1)*S), [c, g] = cnv(W, H), [o, q] = cnv(W, H), px = v => v*S;
@@ -87,7 +89,7 @@ export class World {
     const et = new T.DataTexture(F, 256, 128, T.RGBAFormat, T.FloatType); et.mapping = T.EquirectangularReflectionMapping; et.flipY = false; for (let y = 0; y < 64; y++) for (let x = 0; x < 1024; x++) { const i = y*1024 + x, j = (127 - y)*1024 + x, t = F[i]; F[i] = F[j]; F[j] = t; } et.needsUpdate = true;
     const pm = new T.PMREMGenerator(this.r), rt = pm.fromEquirectangular(et); pm.dispose(); et.dispose(); this.env?.dispose(); this.env = rt; this.s.environment = rt.texture; this.s.environmentIntensity = p.fill; this.floorMat.roughness = p.night ? .5 : .8; this.floorMat.envMapIntensity = p.night ? 1.5 : 1; this.s.environmentRotation.y = p.spin;
     if (this.sky) { this.s.remove(this.sky); this.sky.material.map.dispose(); this.sky.geometry.dispose(); this.sky.material.dispose(); }
-    const st = new T.Texture(sky); st.colorSpace = T.SRGBColorSpace; st.anisotropy = 4; st.needsUpdate = true; this.sky = new GroundedSkybox(st, p.h*2.2, 60, 64); this.sky.position.y = p.h*2.2 - .02; this.sky.rotation.y = p.spin; this.sky.material.toneMapped = false; this.sky.material.color.setScalar(p.dim); this.sky.renderOrder = -5; this.s.add(this.sky); this.g.visible = true; this.s.background = null;
+    const st = new T.Texture(sky); st.colorSpace = T.SRGBColorSpace; st.anisotropy = 4; st.needsUpdate = true; if (p.rad) { this.sky = new T.Mesh(new T.SphereGeometry(p.rad, 96, 64).scale(1, 1, -1), new T.MeshBasicMaterial({ map:st, depthWrite:false })); this.sky.position.y = p.h; const pv = tex(await img(`a/pave-${p.id}.webp`), 1, 8); pv.wrapS = pv.wrapT = T.RepeatWrapping; pv.repeat.set(22, 22); const d = new T.Mesh(new T.CircleGeometry(p.disc, 64).rotateX(-Math.PI/2), new T.MeshBasicMaterial({ map:pv, toneMapped:false })); d.material.color.setScalar(p.dim); d.position.y = -p.h - .01; this.sky.add(d); } else { this.sky = new GroundedSkybox(st, p.h*2.2, 60, 64); this.sky.position.y = p.h*2.2 - .02; } this.sky.rotation.y = p.spin; this.sky.material.toneMapped = false; this.sky.material.color.setScalar(p.dim); this.sky.renderOrder = -5; this.s.add(this.sky); this.g.visible = true; this.s.background = null;
     this.sun.color.set(p.key[0]); this.sun.intensity = p.key[1]; this.sun.position.set(...p.key[2]); this.r.toneMappingExposure = p.exp; this.lamps.visible = !!p.lamps; this.cm.uniforms.tint.value.set(p.night ? '#c4b7a4' : '#ffffff').multiplyScalar(p.night ? .9 : 1.05); this.wallMat.color.set(p.night ? '#d8d4cc' : '#ffffff');
   }
   away(){ this.g.visible = false; if (this.sky) this.sky.visible = false; }
