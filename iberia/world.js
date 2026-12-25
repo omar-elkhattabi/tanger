@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=65';
+import {Post} from './post.js?v=66';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
@@ -597,7 +597,7 @@ const walled=(x0,z0,x1,z1)=>{const l=grid.get(Math.floor(x1/12)*4096+Math.floor(
 const trunk=(x,z)=>{const l=grid.get(Math.floor(x/12)*4096+Math.floor(z/12));if(l)for(const o of l)if(o.c&&o.c[3]&&(o.c[0]-x)**2+(o.c[1]-z)**2<.95)return true;return false};
 // everything not already on the baked light gets it now
 GRP.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(!m.userData.h&&!m.isMeshBasicMaterial&&!m.isShaderMaterial)hook(m,{key:'std'})});
-for(const f of D.ny?.bz||[]){const [v,i]=await Promise.all([raw(f+'.v',F),raw(f+'.i',U)]),ib=new T.InterleavedBuffer(v,9),g=new T.BufferGeometry();g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('normal',new T.InterleavedBufferAttribute(ib,3,3));g.setAttribute('color',new T.InterleavedBufferAttribute(ib,3,6));g.setIndex(new T.BufferAttribute(i,1));const m=new T.MeshStandardMaterial(/lion/.test(f)?{color:0xc9bbb0,roughness:.85,vertexColors:true}:{vertexColors:true,color:0x4a3826,metalness:.55,roughness:.46});hook(m,{key:'std'});add(g,m,true)}
+for(const f of D.ny?.bz||[]){const [v,i]=await Promise.all([raw(f+'.v',F),raw(f+'.i',U)]),ib=new T.InterleavedBuffer(v,9),g=new T.BufferGeometry();g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('normal',new T.InterleavedBufferAttribute(ib,3,3));g.setAttribute('color',new T.InterleavedBufferAttribute(ib,3,6));g.setIndex(new T.BufferAttribute(i,1));const m=new T.MeshStandardMaterial(/lion/.test(f)?{color:0xd8cec4,roughness:.85,vertexColors:true}:{vertexColors:true,color:0x4a3826,metalness:.55,roughness:.46});hook(m,{key:'std'});add(g,m,true)}
 WORLD.add(GRP);
 GRP.userData.far=FAR_;const OWNT=[surf,gi,orn_,ornn_,wear_,fac_,facn_,mask_],life=v=>{for(const c of cars)c.r.visible=v;for(const p of peds)p.p.g.visible=v&&p.on};
 const self={mkhook,OWNT,life,M,OFF,GRP,CUT,U0,D,CF,IB,HX,HZ,at,hy,gy,onRoad,push,deck,walled,trunk,routes,cars,peds,PK,RAMPS,setCar,traffic,crowd,signs,fillBays,fillTrees,fillSets,ROOMS,CHK,chD,chB,chLoad,chDrop,RIN,ROUT,settle,furn,FURN,carObj,fleetCar,person,roadDist,hook,TR,pos,cam,dirty:()=>{st0=null},busy:()=>chBusy};return self}
