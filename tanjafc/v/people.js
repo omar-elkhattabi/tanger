@@ -52,7 +52,7 @@ function hoopGeo(){
 function hoopNorm(){ if (A.hnorm) return A.hnorm; const c = document.createElement('canvas'), X = c.width = c.height = 1024, g = c.getContext('2d'); g.drawImage(A.img.norm, 0, 0, X, X); g.fillStyle = 'rgb(128,128,255)'; for (const s of [0, 1]) { g.save(); if (s) { g.translate(X, 0); g.scale(-1, 1); } g.beginPath(); ARM.forEach(([x, y], i) => i ? g.lineTo(x*X, y*X) : g.moveTo(x*X, y*X)); g.fill(); g.fillRect(0, .305*X, .27*X, .19*X); g.restore(); } return A.hnorm = tex(c, 0); }
 
 /* ---------- kits ---------- */
-export const SKIN = { a:'#d9a88c', b:'#cf9c7c', c:'#bd8b68', d:'#a97853', e:'#81543a', f:'#553728', g:'#3f281d' };
+export const SKIN = { a:'#d9a88c', b:'#cf9c7c', c:'#bd8b68', d:'#a97853', e:'#81543a', f:'#62402e', g:'#503426' };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function kitCanvas(p, kit, crest, gk, X, hoop, team){
   const c = document.createElement('canvas'); c.width = c.height = X; const g = c.getContext('2d'), k = gk ? gkKit(gk) : kit;
@@ -106,6 +106,7 @@ export function headOf(p){
   if ('cd'.includes(p.skin)) return p.vol > 17 ? of([5, 16, 6]) : of([7, 9, 15, 2, 16]);
   return p.vol > 17 ? of([4, 6, 16]) : of([0, 2, 15, 8, 3]);
 }
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const headTone = (k, p) => { const f = rgb(SKIN[p.skin]).map((v, i) => (v/TONE.neck[k][i])); const m = f.reduce((a, b) => a + b)/3, c = Math.min(1.5, Math.max(.35, m)); return new T.Color().setRGB(...f.map(v => Math.pow(Math.min(1.6, Math.max(.3, v*.75 + c*.25)), 1.9))); };
 
 /* ---------- pose maths on flat arrays ---------- */
@@ -145,6 +146,24 @@ export class Pose {
     const inv = [-this.G[b*4], -this.G[b*4+1], -this.G[b*4+2], this.G[b*4+3]]; qm(tr, 0, inv, 0, endG, 0); for (let m = 0; m < 4; m++) this.q[c*4+m] = tr[m]; this.fk(c); }
 }
 
+/* ---------- one scan, many men: jaw, length, nose, width, brow, and a beard that grows where beards grow ---------- */
+const SHAPE = `uniform vec4 fa;uniform vec4 fb;varying vec3 vF;
+vec3 shapeFace(vec3 p){float d=p.y-1.665,f=smoothstep(-.02,.07,p.z),n=exp(-(p.x*p.x/.00026+(d+.004)*(d+.004)/.0006));
+float jaw=smoothstep(.0,-.065,d)*smoothstep(-.135,-.085,d)*f,top=smoothstep(-.10,-.02,d);
+p.x*=1.+fa.x*.15*jaw+fa.w*.065*top+n*fb.x*.32;p.y+=(-fa.y*.013*smoothstep(-.012,-.075,d)*smoothstep(-.145,-.09,d)+fb.y*.012*smoothstep(.06,.15,d))*f;
+p.z+=fa.z*.011*n*f+fb.z*.0055*exp(-(d-.052)*(d-.052)/.00022)*f*smoothstep(.075,.03,abs(p.x))+fb.w*.007*exp(-(p.x*p.x/.0006+(d+.082)*(d+.082)/.0003))*f;return p;}`;
+const BEARD = `uniform vec4 bd;varying vec3 vF;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+const GROW = `#include <map_fragment>
+if(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,
+m=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));
+float mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);
+vec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));
+float st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.34,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);
+diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}`;
+const HAIRC = { k:[.016, .012, .010], d:[.035, .022, .014], b:[.075, .042, .022], r:[.16, .060, .022], l:[.26, .17, .075], y:[.36, .25, .11], g:[.30, .29, .28] };
+export function faceOf(p){ if (p.fc) return p.fc; let h = [...p.n + (p.me ? '' : p.num)].reduce((a, c) => a*33 + c.charCodeAt(0) >>> 0, 5381); const R = () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 0x9e3779b9 >>> 0; h ^= h >>> 13; return (h >>> 0)/4294967296; }, G = () => (R() + R() + R() - 1.5)*1.25; return p.me ? [0, 0, 0, 0, 0, 0, 0, 0] : [G(), G(), G(), G(), G(), G(), G(), G()]; }
+
 /* ---------- a person in the scene ---------- */
 export class Human {
   constructor(){
@@ -152,15 +171,18 @@ export class Human {
     this.bones = bones; this.g = new T.Group(); this.g.add(bones[0]); this.skel = new T.Skeleton(bones, J.map(p => new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2])));
     this.body = this.mesh(geo('body'), this.mb = new T.MeshStandardMaterial({ normalMap:A.norm, roughnessMap:A.rough, roughness:1, envMapIntensity:1 }));
     this.cut = { value:0 }; this.mb.onBeforeCompile = s => { s.uniforms.cut = this.cut; s.vertexShader = 'varying vec3 vBd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBd=position;'); s.fragmentShader = 'uniform float cut;varying vec3 vBd;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if(cut>0.&&(abs(vBd.x)<cut&&vBd.y>.98||cut>5.&&abs(vBd.x)>.29)) discard;\n#include <map_fragment>'); }; this.head = this.mesh(geo('h0'), this.mh = new T.MeshStandardMaterial({ roughness:.58 })); this.hair = this.mesh(geo('h1o'), this.mo = new T.MeshStandardMaterial({ roughness:.75, alphaTest:.45, side:T.DoubleSide })); this.hair.visible = false; this.pose = new Pose();
+    this.fa = { value:new T.Vector4() }; this.fb = { value:new T.Vector4() }; this.bd = { value:new T.Vector4() };
+    this.mh.onBeforeCompile = s => { Object.assign(s.uniforms, { fa:this.fa, fb:this.fb, bd:this.bd }); s.vertexShader = SHAPE + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);'); s.fragmentShader = BEARD + '\n' + s.fragmentShader.replace('#include <map_fragment>', GROW); };
+    this.mo.onBeforeCompile = s => { Object.assign(s.uniforms, { fa:this.fa, fb:this.fb }); s.vertexShader = SHAPE + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);'); };
   }
   mesh(g, m){ const s = new T.SkinnedMesh(g, m); s.bind(this.skel, new T.Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.g.add(s); return s; }
   async dress(p, team, side, crest, gk, lite, hoop){
-    const key = p.n + team.code + side + (gk ? 'g' + gk : '') + (lite ? 'l' : '') + (hoop ? 'b' : '') + (p.me ? [p.num, p.skin, p.hd, p.h].join() : ''); if (this.key === key) return; this.key = key; this.p = p;
+    const key = p.n + team.code + side + (gk ? 'g' + gk : '') + (lite ? 'l' : '') + (hoop ? 'b' : '') + (p.me ? [p.num, p.skin, p.hd, p.h, p.beard, p.fc].join() : ''); if (this.key === key) return; this.key = key; this.p = p;
     this.mb.map?.dispose(); this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024, hoop, team), 1, 8); this.mb.needsUpdate = true;
     const k = headOf(p), o = `h${k}o` in PP.parts, [m, n, op] = await Promise.all([img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null]); if (this.key !== key) return;
     const share = (i, s) => { if (!lite) return i._t || (i._t = tex(i, s)); if (i._l) return i._l; const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0, 512, 512); return i._l = tex(c, s); }; this.lite = lite; this.low = !!lite; this.k = k; this.body.geometry = hoop ? hoopGeo() : geo(lite ? 'bodyl' : 'body'); this.hoop = hoop; const nm = hoop ? hoopNorm() : A.norm; if (this.mb.normalMap !== nm) { this.mb.normalMap = nm; this.mb.needsUpdate = true; } this.head.geometry = geo('h' + k + (lite ? 'l' : '')); this.mh.map = share(m, 1); this.mh.normalMap = share(n, 0); this.mh.color.copy(headTone(k, p)); this.mh.needsUpdate = true;
     this.hasHair = !!o; this.hair.visible = !!o; if (o) { this.hair.geometry = geo(`h${k}o`); this.mo.map = share(op, 1); this.mo.needsUpdate = true; this.mo.color.copy(this.mh.color); }
-    this.g.scale.setScalar(p.h/181*(1.0));
+    const F = faceOf(p); this.fa.value.set(F[0], F[1], F[2], F[3]); this.fb.value.set(F[4], F[5], F[6], F[7]); this.bd.value.set(...(HAIRC[p.hair] || HAIRC.k), clamp01((p.beard || 0)/70)); this.g.scale.setScalar(p.h/181*(1.0));
   }
   shade(k){ if (this.sk === k && this.sh === this.key) return; if (this.sh !== this.key) { this.sh = this.key; this.tone = this.mh.color.clone(); } this.sk = k; this.mb.color.setScalar(k); this.mh.color.copy(this.tone).multiplyScalar(k); this.mo.color.copy(this.mh.color); }
   full(on){ if (this.hoop) return; const l = this.lite && !on; if (this.k == null || this.low === l) return; this.low = l; this.body.geometry = geo(l ? 'bodyl' : 'body'); this.head.geometry = geo('h' + this.k + (l ? 'l' : '')); }
