@@ -40,14 +40,14 @@ function shoot(w, p, human){
   else { p.sh.back = p.stepb && w.time - p.stepb < .6; if (!human) { const e = [.125, .092, .058][w.lv]*(w.humans && p.t !== w.me ? 1.22 : 1); p.sh.want = REL.j + gs()*e*(1.35 - .6*(d > 6.6 ? p.sk.three : p.sk.mid)); } }
   if (human) w.meter = { id: p.id, t0: w.time, rel: REL[k], k, win: win(w, p, d), at: null };
 }
-const win = (w, p, d) => { const s = d > 6.6 ? p.sk.three : p.sk.mid; return (.030 + .040*s)*[1.35, 1, .8][w.lv]*(1 - .55*contest(w, p, p.x, p.z)); };
+const win = (w, p, d) => { const s = d > 6.6 ? p.sk.three : p.sk.mid; return (.030 + .040*s)*[1.35, 1, .8][w.lv]*(1 - .55*contest(w, p, p.x, p.z))*(p.stepb && w.time - p.stepb < 1.2 ? .72 : 1); };
 function launch(w, p, err){ // err = seconds away from the perfect release
   const s = p.sh, b = w.ball, d = hyp(p.x, p.z), c = s.c = contest(w, p, p.x, p.z), lv = p.t === w.me && w.humans; s.done = true; s.at = w.time;
   p.st.fga++; const three = is3(p.x, p.z); if (three) p.st.tpa++;
   // a hand in the way
   for (const q of foes(w, p)) { const a = w.time - q.actT, qd = hyp(q.x - p.x, q.z - p.z); if (q.act !== 5 || a > JT || qd > 1.15) continue; const rh = s.k === "j" ? p.h*1.2 + .42 : s.k === "l" ? 2.75 : 3.15, up = rch(w, q); if (up > rh - .12 && R() < (.10 + .55*q.sk.blk)*(1 - sm(qd, .6, 1.05))*(s.k === "d" ? .5 : 1)) {
     Object.assign(b, { own: -1, st: "loose", x: p.x*.8 + q.x*.2, y: rh, z: p.z*.8 + q.z*.2, vx: (p.x - q.x)*1.6 + gs()*1.6, vy: 1.2 + R(), vz: Math.abs(p.z - q.z)*1.6 + 1.5 + R()*2, last: q.id, shot: null }); q.st.blk++; ev(w, "block", { id: q.id, on: p.id }); return; } }
-  const mv = s.k === "j" ? sm(s.sp, 2.5, 5.5)*(s.back ? .2 : .45)*(1.2 - p.sk.mid*.6) : 0; let sg = sigma(w, p, d, c, s.k === "j" ? "j" : "l")*(1 + mv), green = false;
+  const mv = s.k === "j" ? sm(s.sp, 2.5, 5.5)*(s.back ? .38 : .45)*(1.2 - p.sk.mid*.6) : 0; let sg = sigma(w, p, d, c, s.k === "j" ? "j" : "l")*(1 + mv), green = false;
   if (s.k === "j") { const wn = win(w, p, d), e = Math.abs(err); if (e < wn) { green = true; if (three) p.st.g3++; else p.st.g2++; sg *= .30 + .26*c; } else sg *= 1 + Math.min(1.7, (e - wn)/.12); } else if (s.k === "d") sg = 0;
   p.last = { green, err, c, d };
   // contact on the shot
@@ -89,8 +89,8 @@ function passTo(w, p, sx, sz){ const m = mates(w, p); if (hyp(sx, sz) < .25) ret
 function dribble(w, p, sx, sz){ const b = w.ball; if (b.own !== p.id || p.sh || p.cool > w.time || w.ph !== "live" || p.stag > 0) return; const d = hyp(p.x, p.z) || 1, hx = -p.x/d, hz = -p.z/d, rx = -hz, rz = hx; let m = hyp(sx, sz) > .3, f = m ? sx*hx + sz*hz : 0, s = m ? sx*rx + sz*rz : (b.hand > 0 ? 1 : -1)*-1; // s > 0: to his right when facing the hoop
   let k = "cross"; if (m && f < -.62) k = "back"; else if (m && f > .72) k = "spin"; else if (R() < .35) k = "behind"; const sd = k === "back" || k === "spin" ? (b.hand > 0 ? -1 : 1) : Math.sign(s) || 1;
   p.mv = { k, t0: w.time, sd, T: k === "spin" ? .52 : k === "back" ? .42 : .36, h0: b.hand }; act(w, p, 6); p.cool = w.time + .46; p.mvN = w.time - (p.mvT || -9) < 1.4 ? p.mvN + 1 : 0; p.mvT = w.time; const v = 3.7 + 1.5*p.sk.hnd;
-  if (k === "back") { p.vx = -hx*v*1.05; p.vz = -hz*v*1.05; p.stepb = w.time; } else if (k === "spin") { p.vx = hx*v*.75 + rx*sd*-1*v*.55; p.vz = hz*v*.75 + rz*sd*-1*v*.55; } else { p.vx = rx*sd*v + hx*1.3; p.vz = rz*sd*v + hz*1.3; }
-  const [q, qd] = near(w, p.x, p.z, foes(w, p)); if (q && qd < 2.1 && q.act !== 5) { const c = .30 + .85*(p.sk.hnd - q.sk.def) - .13*p.mvN + (q.gambled && w.time - q.gambled < .8 ? .35 : 0) + (p.t === w.me && w.humans ? [.14, .04, -.05][w.lv] : [-.12, 0, .08][w.lv]), u = R(); if (u < c) { q.stag = .42 + .25*R(); q.svx = k === "back" ? hx*1.6 : -rx*sd*1.9; q.svz = k === "back" ? hz*1.6 : -rz*sd*1.9; if (u < c*.06) { act(w, q, 7); q.stag = 1.05; p.st.ak++; ev(w, "ankle", { id: p.id, on: q.id }); } } }
+  if (k === "back") { const n9 = (p.sbN = w.time - (p.sbT || -99) < 25 ? (p.sbN || 0) + 1 : 0); p.sbT = w.time; p.vx = -hx*v*.92; p.vz = -hz*v*.92; p.stepb = w.time; { const m9 = w.pl.find(q => q.t !== p.t && q.man === p.id); if (m9) { m9.sb9 = w.time; m9.sbk = Math.min(1, .35 + .3*n9); } } } else if (k === "spin") { p.vx = hx*v*.75 + rx*sd*-1*v*.55; p.vz = hz*v*.75 + rz*sd*-1*v*.55; } else { p.vx = rx*sd*v + hx*1.3; p.vz = rz*sd*v + hz*1.3; }
+  const [q, qd] = near(w, p.x, p.z, foes(w, p)); if (q && qd < 2.1 && q.act !== 5) { const c = .30 + .85*(p.sk.hnd - q.sk.def) - .13*p.mvN + (q.gambled && w.time - q.gambled < .8 ? .35 : 0) - (k === 'back' ? .12*(p.sbN || 0) : 0) + (p.t === w.me && w.humans ? [.14, .04, -.05][w.lv] : [-.12, 0, .08][w.lv]), u = R(); if (u < c) { q.stag = .42 + .25*R(); q.svx = k === "back" ? hx*1.6 : -rx*sd*1.9; q.svz = k === "back" ? hz*1.6 : -rz*sd*1.9; if (u < c*.06) { act(w, q, 7); q.stag = 1.05; p.st.ak++; ev(w, "ankle", { id: p.id, on: q.id }); } } }
   ev(w, "move", { id: p.id, m: k }); }
 function steal(w, p){ if (busy(w, p) || p.cool > w.time || w.ph !== "live") return; act(w, p, 8); p.cool = w.time + .75; p.gambled = w.time; const b = w.ball, o = b.own >= 0 ? w.pl[b.own] : null; if (!o || o.t === p.t || o.sh) return; const d = hyp(b.x - p.x, b.z - p.z); if (d > 1.35 + (p.reach || 0)) return; if (w.clear && w.time - w.made < 3.2) return;
   const c = (.12 + .34*(p.sk.stl - o.sk.hnd*.62) + (o.mv ? .11 : 0) + (b.y < .6 ? .06 : 0))*(1.2 - .4*sm(d, .5, 1.35)); const u = R(); if (u < c) { const a = Math.atan2(p.x - o.x, p.z - o.z) + gs()*.5; Object.assign(b, { own: -1, st: "loose", y: .6, vx: Math.sin(a)*2.6, vz: Math.cos(a)*2.6, vy: 1.2, last: p.id, shot: null }); p.st.stl++; ev(w, "steal", { id: p.id, on: o.id }); o.stag = .3; o.svx = o.svz = 0; } else if (u > .93) { ev(w, "foul", { id: p.id, on: o.id }); start(w, o.t); } else p.stag = Math.max(p.stag, .22), p.svx = p.vx*.4, p.svz = p.vz*.4; }
@@ -104,7 +104,8 @@ function guard(w, p, m, asst){ const b = w.ball, on = b.own === m.id, d = hyp(m.
   let tx = lx + ux*gap + m.vx*.16, tz = lz + uz*gap + m.vz*.16; if (!on && bh) { tx += (bh.x - tx)*.10; tz += (bh.z - tz)*.08; }
   // help: the man with the ball is loose in the lane
   if (!on && bh && bh.t !== p.t) { const mine = w.pl.find(q => q.t === p.t && q.man === bh.id), bd = hyp(bh.x, bh.z); if (mine && bd < 5.2) { const beat = mine.stag > 0 || hyp(mine.x, mine.z) > bd + .25; if (beat && near(w, bh.x*.5, bh.z*.5, w.pl.filter(q => q.t === p.t && q !== mine))[0] === p) { tx = bh.x*.52; tz = bh.z*.52 + .1; p.help = w.time; } } }
-  const far = hyp(tx - p.x, tz - p.z); goTo(p, tx, tz, far > 1.6 ? 7 : 5.4, .10); if (on) for (const q of w.pl) if (q.t !== p.t && q.scr && q.scr.a && hyp(q.x - p.x, q.z - p.z) < .95) { p.wx *= .38; p.wz *= .38; } p.face = bh || m; p.hands = on || hyp(b.x - p.x, b.z - p.z) < 3; }
+  if (on && p.sb9 && w.time - p.sb9 < .9 && w.time - p.sb9 > .22 - .15*p.sbk) { tx = m.x + ux*.72; tz = m.z + uz*.72; }
+  const far = hyp(tx - p.x, tz - p.z); goTo(p, tx, tz, far > 1.6 || p.sb9 && w.time - p.sb9 < .9 ? 7 : 5.4, .10); if (on) for (const q of w.pl) if (q.t !== p.t && q.scr && q.scr.a && hyp(q.x - p.x, q.z - p.z) < .95) { p.wx *= .38; p.wz *= .38; } p.face = bh || m; p.hands = on || hyp(b.x - p.x, b.z - p.z) < 3; }
 function think(w, p, dt){ const b = w.ball, O = p.t === w.off; p.th -= dt; p.face = null; p.hands = false; p.spr = false;
   if (w.ph === "check") { goTo(p, p.hx, p.hz, 4.6, .15); p.face = b.own === p.id ? { x: 0, z: 0 } : w.pl[b.own] || { x: 0, z: 0 }; return; }
   if (w.ph === "over") { p.wx = p.wz = 0; return; }

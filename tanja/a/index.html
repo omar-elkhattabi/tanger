@@ -6363,8 +6363,8 @@ const SIM = (() => {
     const toG = [gx - p.x, -p.z], Lg = hyp(...toG), ux = toG[0]/Lg, uz = toG[1]/Lg;
     // stick across the goal mouth picks the spot continuously; no stick = far post
     const sm = hyp(dx, dz), lat = sm > .2 ? (dx*-uz + dz*ux)/sm : 0;   // + = shooter's right
-    let aimZ = sm > .2 && Math.abs(lat) > .12 ? clamp(lat*1.25, -1, 1)*3.05*dirOf(t) : (p.z > 0 ? -2.7 : 2.7);
-    aimZ = clamp(aimZ, -3.25, 3.25);
+    let aimZ = sm > .2 && Math.abs(lat) > .12 ? clamp(lat*1.25, -1, 1)*3.05*(GW/3.66)*dirOf(t) : (p.z > 0 ? -2.7 : 2.7)*(GW/3.66);
+    aimZ = clamp(aimZ, -.888*GW, .888*GW);
     const pw = clamp(power ?? .55, .1, 1), dist = hyp(gx - b.x, aimZ - b.z);
     const finesse = st === 1 ? dist < 36 : st !== 2 && pw < .5 && dist < 26;                                // placed, curled, low-ish
     const sp = (finesse ? 18.6 + 6.5*pw + 2.6*clamp((13 - dist)/6, 0, 1) : 17.5 + 13.5*pw)*(.82 + .18*p.sk[2]) + Math.min(4, dist*.06);
@@ -6753,7 +6753,7 @@ const SIM = (() => {
     p.hold += dt;
     const distG = hyp(gx - p.x, p.z), press = pressureOn(g, p);
     if (p.gk) { if (p.hold > (g.human?.[t] ? 3.2 : 1.2)) { let q = null, qs = -1e9; for (let i = t*11 + 1; i < t*11 + 11; i++) { const c = g.pl[i]; if (c.off) continue; const D = hyp(c.x - p.x, c.z - p.z); if (D < 8 || D > 40) continue; const sc = Math.min(5, laneOpen(g, t, p.x, p.z, c.x, c.z)) + Math.min(9, pressureOn(g, c))*.7 - D*.06; if (sc > qs) { qs = sc; q = c; } }
-        if (q && qs > 4.2) { if (!p.kq) queueKick(g, p, "pass", () => doPass(g, p, q.x - p.x, q.z - p.z, "pass", .5), q.x - p.x, q.z - p.z); } else if (!p.kq) { const a9 = (g.rnd() - .5)*.8; queueKick(g, p, "lob", () => doPass(g, p, d, a9, "lob", .8), d, a9); } } p.tx = p.x; p.tz = p.z; p.spd = 0; return; }
+        if (q && qs > (g.street ? 5.4 : 4.2)) { if (!p.kq) queueKick(g, p, "pass", () => doPass(g, p, q.x - p.x, q.z - p.z, "pass", .5), q.x - p.x, q.z - p.z); } else if (!p.kq) { const a9 = (g.rnd() - .5)*.8; queueKick(g, p, "lob", () => doPass(g, p, d, a9, "lob", .8), d, a9); } } p.tx = p.x; p.tz = p.z; p.spd = 0; return; }
     p.think = (p.think || 0) - dt;
     // seconds until somebody can put a foot in
     let tt = 9; for (const q of g.pl) if (q.t !== t && !q.gk && !q.off && !(q.stun > 0)) { const ex = p.x - q.x, ez2 = p.z - q.z, D = hyp(ex, ez2), cl = ((q.vx - p.vx)*ex + (q.vz - p.vz)*ez2)/(D || 1); if (D < 11) tt = Math.min(tt, Math.max(0, D - 1.3)/Math.max(1.2, cl)); }
@@ -6768,7 +6768,7 @@ const SIM = (() => {
       // shoot
       if (distG < 30) { const open = Math.abs(Math.atan2(GW - p.z, Math.abs(gx - p.x)) - Math.atan2(-GW - p.z, Math.abs(gx - p.x))); let block = 9; for (const q of g.pl) if (q.t !== t && !q.gk) { const k = clamp(((q.x - p.x)*(gx - p.x) - (q.z - p.z)*p.z)/(distG*distG), 0, 1); if (k > .03 && k < .9) block = Math.min(block, hyp(p.x + (gx - p.x)*k - q.x, p.z - p.z*k - q.z)); }
         const xg = clamp(open*.62*Math.exp(-distG/24)*1.25, 0, .7)*(.7 + .45*p.sk[2])*(block < .7 ? .4 : block < 1.3 ? .8 : 1)*(press < 1 ? .75 : 1)*(g.street || distG < 19.5 ? 1 : Math.max(.42, 1 - (distG - 19.5)*(.075 - .03*p.sk[2])*(press > 4 && block > 2 ? .6 : 1))) + (distG < (g.street ? 6 : 12) ? .08 : 0) + noise() - (g.street ? .028*Math.max(0, distG - 7.5) + (block < 1 ? .10 : 0) + (distG > 10.5 && block < 2.2 ? .3 : 0) + (g.wonT !== undefined && g.time - g.wonT < 1.1 && distG > 7 ? .12 : 0) : 0);
-        const kn = D3([1.15, 1.85, 2.05], diff); if (xg*kn > bestV) { bestV = xg*kn; const pw = distG < 13 ? .45 + g.rnd()*.25 : .6 + g.rnd()*.32, st = distG < 24 && distG > 11 && g.rnd() < .3 ? 1 : 0; doIt = () => queueKick(g, p, "shot", () => doShot(g, p, 0, 0, st ? .46 : pw, st), gx - p.x, -p.z); } }
+        const kn = D3([1.15, 1.85, 2.05], diff)*(g.street ? 1.7 : 1); if (xg*kn > bestV) { bestV = xg*kn; const pw = distG < 13 ? .45 + g.rnd()*.25 : .6 + g.rnd()*.32, st = distG < 24 && distG > 11 && g.rnd() < .3 ? 1 : 0; doIt = () => queueKick(g, p, "shot", () => doShot(g, p, 0, 0, st ? .46 : pw, st), gx - p.x, -p.z); } }
       // pass: chance it arrives x what it is worth there
       for (let i = t*11 + 1; i < t*11 + 11; i++) { const q = g.pl[i]; if (q === p || q.off || q.stun > 0) continue; const D = hyp(q.x - p.x, q.z - p.z); if (D < (g.street ? 3.4 : 4.5) || D > 42) continue;
         const lx = q.x + q.vx*D/14, lz = q.z + q.vz*D/14, lane = laneOpen(g, t, p.x, p.z, lx, lz), sp2 = Math.min(7, pressureOn(g, q)), turn = 1 - .12*(1 - ((q.x - p.x)*p.fx + (q.z - p.z)*p.fz)/D);
@@ -6851,21 +6851,21 @@ const SIM = (() => {
     const og = ownGoalX(t);
     if (roles.press[t] === p) { const gx2 = og - own.x, gz2 = -own.z, l = hyp(gx2, gz2) || 1, dd = hyp(p.x-own.x, p.z-own.z), os = hyp(own.vx, own.vz);
       // goal-side contain point, a touch ahead of the dribbler's run; jockey at his pace once close
-      const lead = Math.min(1.2, os*.12), soft = roles.soft[t], cd = 1.5 - p.sk[4]*.3 + 1.5*ez(g, t) + (soft ? .1 : 0);
+      const lead = Math.min(1.2, os*.12), soft = roles.soft[t], cd = g.street && !g.human?.[t] && l < 13 ? 1.05 : 1.5 - p.sk[4]*.3 + 1.5*ez(g, t) + (soft ? .1 : 0);
       p.tx = own.x + own.vx*lead*.15 + gx2/l*cd; p.tz = own.z + own.vz*lead*.15 + gz2/l*cd;
       p.spd = dd > 4.5 ? SPR : dd > 2.4 ? Math.max(RUN, Math.min(SPR, os + 1.2)) : Math.min(SPR, os + 1.5);
       const eE = ez(g, t), still = (own.still || 0) > .45 + .9*eE || (dd < 2.8 && os > 3.5 && eE < .3) ? 1 : 0;
       if (still) { p.tx = b.x + gx2/l*.35; p.tz = b.z + gz2/l*.35; p.spd = dd > 3 ? SPR : RUN; }   // he's stopped: go and take it off him
       p.tackleT = (p.tackleT || 0) - (g.dtNow || 1/60);
       if (b.own === own.id && p.kcd <= 0 && p.stun <= 0 && !p.tk && dd < (still ? 2.2 : 1.75) && p.tackleT <= 0) {
-        p.tackleT = ((still ? .3 : .55) + g.rnd()*.5 - p.sk[4]*.2)*(1.3 - .3*(g.diff ?? 1))*(1 + 1.3*eE)*(soft ? 1.1 : 1);
+        p.tackleT = ((still ? .3 : .55) + g.rnd()*.5 - p.sk[4]*.2)*(1.3 - .3*(g.diff ?? 1))*(1 + 1.3*eE)*(soft ? 1.1 : 1)*(g.street && !g.human?.[t] && l < 13 ? D3([1, .55, .40], g.diff ?? 1) : 1);
         const front = ((p.x - own.x)*own.fx + (p.z - own.z)*own.fz)/(dd || 1);
-        if (own.evade <= 0 && front > (still ? -.75 : -.25) && g.rnd() < (still ? .85 : .45 + p.sk[4]*.35)*(1 - .5*eE)*(soft ? .92 : 1)) { if (!soft && g.rnd() < .07 && front < .4) slideTackle(g, p); else standTackle(g, p, g.rnd() < .45); }
+        if (own.evade <= 0 && front > (still || g.street && !g.human?.[t] && l < 13 && (g.diff ?? 1) > .2 ? -.75 : -.25) && g.rnd() < (still ? .85 : .45 + p.sk[4]*.35 + (g.street && !g.human?.[t] && l < 13 ? D3([0, .15, .25], g.diff ?? 1) : 0))*(1 - .5*eE)*(soft ? .92 : 1)) { if (!soft && g.rnd() < .07 && front < .4) slideTackle(g, p); else standTackle(g, p, g.rnd() < .45); }
       }
       return; }
     if (roles.cover[t] === p) { const gx2 = og - own.x, gz2 = -own.z, l = hyp(gx2, gz2) || 1;
       if ((own.still || 0) > 1) { const sd = ((p.x - own.x)*-gz2 + (p.z - own.z)*gx2) > 0 ? 1 : -1; p.tx = own.x + gx2/l*1.4 - gz2/l*1.8*sd; p.tz = own.z + gz2/l*1.4 + gx2/l*1.8*sd; p.spd = RUN; return; }   // double up
-      p.tx = own.x + gx2/l*5.5; p.tz = own.z + gz2/l*5.5; const dd = hyp(p.x - own.x, p.z - own.z), eE = ez(g, t); p.spd = hyp(p.tx - p.x, p.tz - p.z) > 6 ? SPR : RUN; p.look = dd < 9;
+      const cd9 = g.street ? Math.max(1.5, Math.min(2.7, l - 2.2)) : 5.5; p.tx = own.x + gx2/l*cd9; p.tz = own.z + gz2/l*cd9; const dd = hyp(p.x - own.x, p.z - own.z), eE = ez(g, t); p.spd = hyp(p.tx - p.x, p.tz - p.z) > 6 ? SPR : RUN; p.look = dd < 9;
       p.tackleT = (p.tackleT || 0) - (g.dtNow || 1/60);   // the dribbler comes to him: he steps in
       if (b.own === own.id && dd < 1.7 && p.kcd <= 0 && p.stun <= 0 && !p.tk && p.tackleT <= 0 && own.evade <= 0 && ((p.x - own.x)*own.fx + (p.z - own.z)*own.fz)/(dd || 1) > .1) { p.tackleT = .6 + g.rnd()*.5; if (g.rnd() < (.5 + p.sk[4]*.35)*(1 - .5*eE)) standTackle(g, p, true); }
       return; }
@@ -6921,8 +6921,8 @@ const SIM = (() => {
     const own = owner(g);
     if (own && own.t !== t && own.kq && own.kq.code === 2 && hyp(own.x - ogx, own.z) < 30) { p.tx = p.x; p.tz = p.z; p.spd = 0; return; }   // set: feet planted as he winds up
     if (b.own < 0 && b.meet && b.meet.air && b.lastT !== t && !b.shot && Math.abs(b.meet.x - ogx) < 17) { p.tx = ogx + d*.9; p.tz = clamp(b.meet.z*.42, -GW + .6, GW - .6); p.spd = RUN; return; }
-    if (own && own.t !== t && Math.abs(own.x - ogx) < (g.street ? 7.5 : 16) && Math.abs(own.z) < (g.street ? 7 : 18)) { // rush the 1 v 1, closing the angle
-      const k = g.street ? .30 : .45; p.tx = ogx + (own.x + own.vx*.25 - ogx)*k; p.tz = (own.z + own.vz*.25)*k; p.spd = hyp(p.tx - p.x, p.tz - p.z) > 2 ? SPR*.95 : RUN; return;
+    if (own && own.t !== t && Math.abs(own.x - ogx) < (g.street ? g.human?.[t] ? 7.5 : D3([7.5, 10, 11.5], g.diff ?? 1) : 16) && Math.abs(own.z) < (g.street ? 7 : 18)) { // rush the 1 v 1, closing the angle
+      const k = g.street ? g.human?.[t] ? .30 : D3([.30, .40, .44], g.diff ?? 1) : .45; p.tx = ogx + (own.x + own.vx*.25 - ogx)*k; p.tz = (own.z + own.vz*.25)*k; p.spd = hyp(p.tx - p.x, p.tz - p.z) > 2 ? SPR*.95 : RUN; return;
     }
     if (b.own < 0 && (g.street ? hands(g, t, b.x, b.z) && !(b.to >= 0 && g.pl[b.to].t === t) : Math.abs(b.x - ogx) < 15 && Math.abs(b.z) < 18) && hyp(b.vx, b.vz) < 9) { p.tx = b.x; p.tz = b.z; p.spd = SPR; return; }
     // stand on the bisector of the angle to the posts, deeper as the ball gets closer; move with purpose, not a jog
@@ -7113,7 +7113,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
       { const me = g.human[t] ? g.pl[g.ctrl[t]] : null; if (!own) { if (b.to >= 0 && g.pl[b.to].t === t) roles.chase[t] = []; else if (me) { let f = null, ft = 1e9; for (const [q] of list) if (q !== me) { const e = meetBall(g, q)[2]; if (e < ft) { ft = e; f = q; } } roles.chase[t] = !claimed(t) && f && ft < meetBall(g, me)[2] - .9 ? [f] : []; } else { let f = null, ft = 1e9; for (const [q] of list) { const e = meetBall(g, q)[2]; if (e < ft) { ft = e; f = q; } } roles.chase[t] = f ? [f] : []; if (f && g.street && b.to >= 0 && g.pl[b.to].t !== t && !b.shot) { let f2 = null, e2 = meetBall(g, g.pl[b.to])[2] + .25; for (const [q] of list) if (q !== f) { const e = meetBall(g, q)[2]; if (e < e2) { e2 = e; f2 = q; } } if (f2) roles.chase[t].push(f2); } } } }
       if (vo && vo.t !== t) { const own = vo;
         const gs9 = q => (own.x - q.x)*dirOf(t) + (Math.abs(q.z - own.z) < 2.5 ? .6 : 0) > -.4 ? 0 : 3.4, free = list.map(e => [e[0], hyp(e[0].x - own.x, e[0].z - own.z) + (g.street ? 0 : gs9(e[0])) - (g.pr9?.[t] === e[0].id ? .7 : 0)]).sort((a, c) => a[1] - c[1]).map(e => e[0]).filter(p => !(g.human[t] && p.id === g.ctrl[t])); (g.pr9 = g.pr9 || [-1, -1])[t] = free[0] ? free[0].id : -1;
-        if (!g.human[t]) { roles.press[t] = free[0]; roles.cover[t] = g.street ? null : free[1]; }
+        if (!g.human[t]) { roles.press[t] = free[0]; roles.cover[t] = g.street && hyp(own.x - ownGoalX(t), own.z) > D3([9, 13, 16], g.diff ?? 1) ? null : free[1]; }
         else if (inputs[t].press) { roles.press[t] = free[0]; roles.cover[t] = g.street ? null : free[1]; }
         else { const f = free[0], me = g.pl[g.ctrl[t]], md = hyp(me.x - own.x, me.z - own.z), on = md < 13 && (me.x - own.x)*dirOf(t) < 1.5 && !(me.stun > .2) && f && md < hyp(f.x - own.x, f.z - own.z) + 5;   // you've got him: the next man covers behind you instead of joining in
           if (on || claimed(t)) { roles.cover[t] = f; } else if (f && !own.gk && (hyp(f.x - own.x, f.z - own.z) < 17 || own.x*dirOf(t) < 4)) { roles.press[t] = f; roles.cover[t] = free[1]; roles.soft[t] = true; } else roles.cover[t] = f; }
@@ -7191,7 +7191,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
         else { p.tx = p.x; p.tz = p.z; p.spd = 0; }
         continue;
       }
-      if (b.own === p.id) aiOwner(g, p, dt); else aiOff(g, p, roles, dt);
+      if (b.own === p.id) aiOwner(g, p, dt); else { aiOff(g, p, roles, dt); if (g.street && !g.human?.[p.t] && !p.gk && !r && b.own >= 0) { const o9 = g.pl[b.own], d9 = dirOf(p.t), df9 = g.diff ?? 1; if (o9.t === p.t) { if (p.i === 3 && df9 > .1) p.tx = Math.min(p.tx*d9, Math.max(-15, Math.min(o9.x*d9 - 5, 1)))*d9; } else if ((p.x - o9.x)*d9 > .4 && !p.tk) { p.spd = SPR*D3([1, 1.10, 1.17], df9); if (roles.press[p.t] !== p) { const k9 = p.i === 9 ? .45 : .7; p.tx = ownGoalX(p.t) + (o9.x - ownGoalX(p.t))*k9; p.tz = o9.z*k9 + (p.i === 8 ? 1.6 : p.i === 10 ? -1.6 : 0); } else { p.tx = o9.x + o9.vx*.5 - d9*1.8; p.tz = o9.z + o9.vz*.5; } p.look = false; } } }
       if (claimed(p.t) && b.own !== p.id && !p.gk && !r && !(p.recv > 0 && b.to === p.id)) { const me9 = g.pl[g.ctrl[p.t]], F9 = roles.fill && roles.fill[p.t];
         if (F9 && F9.q === p) { p.tx = F9.x; p.tz = F9.z; p.run = null; const dd = hyp(p.tx - p.x, p.tz - p.z); p.spd = dd > 8 ? SPR : dd > 2 ? RUN : JOG; p.look = dd < 6; }
         // never in his way: anyone near the ball or his path peels off to the open side, goal side of it
@@ -7305,6 +7305,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
     }
     if (!g.street && b.own >= 0 && !g.restart) { const o = g.pl[b.own], v = hyp(o.vx, o.vz), C = g.cut9 && g.cut9.id === o.id ? g.cut9 : (g.cut9 = { id: o.id, x: o.vx, z: o.vz, T: g.time + .3 }), k = 1 - Math.exp(-dt/.22); C.x += (o.vx - C.x)*k; C.z += (o.vz - C.z)*k;
       if (g.human?.[o.t] && g.ctrl[o.t] === o.id && !o.skm && !o.gk && v > 2.6 && g.time > C.T) { const l = hyp(C.x, C.z); if (l > 2 && (o.vx*C.x + o.vz*C.z)/(l*v) < .80) { C.T = g.time + .8; for (const q of g.pl) { if (q.t === o.t || q.gk || q.off || q.stun > 0 || q.slide) continue; const dx = o.x - q.x, dz = o.z - q.z, d = hyp(dx, dz); if (d > 3.3 || d < .7 || (q.vx*dx + q.vz*dz)/d < 1.6) continue; if (g.rnd() < clamp(.30 + .75*(o.sk[3] - .5) - .45*(q.sk[4] - .6) - ((g.diff ?? 1) - .34)*.12, .12, .72)) { q.stun = .24 + .12*g.rnd(); q.kcd = Math.max(q.kcd, .3); q.tk = null; act(g, q, 7); } } } } }
+    if (b.own >= 0 && g.ballInHands === b.own && g.ph === "play") { const k = g.pl[b.own], R9 = g.street ? 4.6 : 4; for (const q of g.pl) { if (q.t === k.t || q.off || q.gk) continue; const dx = q.x - k.x, dz = q.z - k.z, d = hyp(dx, dz); if (d >= R9) continue; const o = dirOf(k.t), ux = d > .1 ? dx/d*.6 + o*.8 : o, uz = d > .1 ? dz/d*.6 : 0, l = hyp(ux, uz) || 1, v = Math.min(5.2, (R9 - d)*4); q.vx = ux/l*v; q.vz = uz/l*v; q.tk = q.slide = null; q.kcd = Math.max(q.kcd, .25); } g.gkOut = { t: k.t, T: g.time + .45, x: k.x, z: k.z }; }
     // separation
     for (let i = 0; i < 22; i++) for (let j = i + 1; j < 22; j++) {
       const a = g.pl[i], c = g.pl[j]; let dx = c.x - a.x, dz = c.z - a.z; const d = hyp(dx, dz);
@@ -7385,7 +7386,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
       // keeper saves
       if (live && !r) for (const t of [0, 1]) {
         const k = g.pl[t*11], ogx = ownGoalX(t), kd = k.dive, hz = k.z + (kd ? kd.s*Math.min(1, kd.t/kd.T)*.85 : 0), hy = kd ? clamp(kd.y, .4, 2.3) : 1.0;
-        const dk = hyp(b.x - k.x, b.z - hz), reach = (b.shot ? .9 + k.sk[4]*.4 : 1.1)*(g.street ? .74 : 1);
+        const dk = hyp(b.x - k.x, b.z - hz), reach = (b.shot ? .9 + k.sk[4]*.4 : 1.1)*(g.street ? g.human?.[t] ? .74 : D3([.74, .95, 1.04], g.diff ?? 1) : 1);
         if (b.freeP === k.id || k.stun > 0) continue;
         if (dk < reach && Math.abs(b.y - hy) < (kd ? 1.0 : 1.7) && b.y < 2.6 && b.lastP !== k.id && (g.street ? Math.abs(b.x - ogx) < 14 : Math.abs(b.x - ogx) < 36)) {
           const sp = hyp(b.vx, b.vy, b.vz), hd9 = hands(g, t, b.x, b.z); if (!hd9 && (b.y > 1.1 || dk > .95)) continue; if (g.street && !hd9 && !(g.gkR?.[t] > g.time) && b.to >= 0 && b.to !== k.id && !b.shot) continue;
@@ -7393,14 +7394,14 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
             const key = b.shot + ":" + t;
             if (g.saveRoll[key] === undefined) {
               const lateral = Math.abs(b.z - k.z), high = b.y > 1.8 ? .12 : 0;
-              const pr = clamp(.925 - .1*ez(g, t) + (g.human?.[t] ? 0 : D3([-.03, .07, .15], g.diff ?? 1)) - (g.street ? (sp - 15)*.032 : (sp - 15)*.019 - clamp((g.time - (b.relT ?? g.time) - .52)*.55, -.24, .34) + (b.curlT > 0 ? .12 : 0)) - lateral*.2 - high + (k.sk[4] - .6)*.4 + (Math.sign(b.z) === Math.sign(g.shZ || 0) && Math.abs(g.shZ || 0) > 7 ? .1 : 0), .12, .94);
+              const pr = clamp(.925 - .1*ez(g, t) + (g.human?.[t] ? (g.street && !g.human?.[1 - t] ? D3([.12, -.20, -.26], g.diff ?? 1) : 0) : D3([-.03, .07, .15], g.diff ?? 1) + (g.street ? D3([0, .07, .09], g.diff ?? 1) : 0)) - (g.street ? (sp - 15)*.032 : (sp - 15)*.019 - clamp((g.time - (b.relT ?? g.time) - .52)*.55, -.24, .34) + (b.curlT > 0 ? .12 : 0)) - lateral*.2 - high + (k.sk[4] - .6)*.4 + (Math.sign(b.z) === Math.sign(g.shZ || 0) && Math.abs(g.shZ || 0) > 7 ? .1 : 0), .12, .94);
               g.saveRoll[key] = b.pk === b.shot ? g.rnd() < (Math.sign(k.pg || 1) !== Math.sign(b.vz) && Math.abs(b.z) > .7 ? .02 : .62 - Math.max(0, Math.abs(b.z) - 1.6)*.16 - Math.max(0, b.y - 1.2)*.2 - (sp - 21)*.02 + (k.sk[4] - .6)*.4) : g.rnd() < (b.fk === b.shot ? Math.min(.95, pr + (g.human?.[1 - t] ? .15 : .30) - (Math.abs(b.z) > 2.3 ? .08 : 0)) : pr);
               if (!kd) act(g, k, 14);
             }
             if (!g.saveRoll[key]) { if (k.mis === undefined || g.time - k.mis > 1) { k.mis = g.time; const sd = Math.sign(b.z - k.z) || 1, bz9 = Math.abs(b.z - k.z); if (bz9 < .55) { b.vz += sd*2.2; b.vy += .8; } } continue; }
             g.stats.saves[t]++;
-            if (hd9 && sp < 21 && g.rnd() < .65) { gkCatch(g, k); emit(g, { e:"save", p:k.id, caught:true }); }
-            else { const out = dirOf(t); b.vx = out*Math.abs(b.vx)*.35 + (g.rnd()-.5)*4; b.vz = (b.z > k.z ? 1 : -1)*(4 + g.rnd()*5); b.vy = 2 + g.rnd()*3; if (!g.street && g.rnd() < .62) { const wd = Math.abs(b.z) > 1.5 || b.y < 1.1, sd = Math.sign(b.z) || 1, dx9 = Math.max(.6, Math.abs(goalX(1 - t) - b.x)); b.vx = -out*(wd ? 4.5 : 6.5); const T9 = dx9/Math.abs(b.vx); if (wd) { b.vz = sd*Math.min(17, Math.max(6, (5.2 - Math.abs(b.z))/T9)); b.vy = 1.4; } else { b.vz = sd*3; b.vy = Math.min(10, (3.3 - b.y + 4.9*T9*T9)/T9); } } b.lastT = t; b.lastP = k.id; b.freeP = k.id; b.freeT = .4; b.shot = 0; emit(g, { e:"save", p:k.id, caught:false }); }
+            if (hd9 && sp < (g.street && !g.human?.[t] ? 27 : 21) && g.rnd() < (g.street && !g.human?.[t] ? D3([.65, .82, .88], g.diff ?? 1) : .65)) { gkCatch(g, k); emit(g, { e:"save", p:k.id, caught:true }); }
+            else { const out = dirOf(t); b.vx = out*Math.abs(b.vx)*.35 + (g.rnd()-.5)*4; b.vz = (b.z > k.z ? 1 : -1)*(4 + g.rnd()*5); b.vy = 2 + g.rnd()*3; if (g.street) { b.vx = out*(7 + g.rnd()*4); b.vz = Math.sign(b.vz)*(5 + g.rnd()*4); b.vy = 2.5 + g.rnd()*1.5; } if (!g.street && g.rnd() < .62) { const wd = Math.abs(b.z) > 1.5 || b.y < 1.1, sd = Math.sign(b.z) || 1, dx9 = Math.max(.6, Math.abs(goalX(1 - t) - b.x)); b.vx = -out*(wd ? 4.5 : 6.5); const T9 = dx9/Math.abs(b.vx); if (wd) { b.vz = sd*Math.min(17, Math.max(6, (5.2 - Math.abs(b.z))/T9)); b.vy = 1.4; } else { b.vz = sd*3; b.vy = Math.min(10, (3.3 - b.y + 4.9*T9*T9)/T9); } } b.lastT = t; b.lastP = k.id; b.freeP = k.id; b.freeT = .4; b.shot = 0; emit(g, { e:"save", p:k.id, caught:false }); }
           } else if (sp < 26) { if ((!hd9 || b.lastT === t && b.lastP >= 0 && !g.pl[b.lastP].gk) && b.y < 1.1) { if (g.ballInHands === k.id) g.ballInHands = -1; takeBall(g, k); k.hold = 0; } else if (hd9) gkCatch(g, k); }   // a team-mate's pass is played with the feet
         }
       }
@@ -7408,7 +7409,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
       if (live && !r && b.own < 0 && (b.y < 1.0 || (b.thr && b.y < 1.75) || (b.to >= 0 && b.y < 1.75 && b.vy < 0) || ((b.hd || 0) >= 1 && b.y < 1.5 && b.vy < 0))) {
         let best = null, bd = 1e9;
         for (const p of g.pl) {
-          if (p.id === b.freeP || p.stun > 0 || p.slide || p.gk || p.off || (b.y >= 1 && !b.thr && b.to !== p.id && !(b.hd >= 1))) continue;
+          if (p.id === b.freeP || p.stun > 0 || p.slide || p.gk || p.off || g.gkOut && g.time < g.gkOut.T && p.t !== g.gkOut.t && hyp(b.x - g.gkOut.x, b.z - g.gkOut.z) < 5 || (b.y >= 1 && !b.thr && b.to !== p.id && !(b.hd >= 1))) continue;
           const d = hyp(b.x - p.x, b.z - p.z), reach = (g.time < (b.knT || 0) && b.lastP === b.kn ? (p.id === b.kn ? (g.time < b.knT - .12 ? 0 : 1) : p.t === b.lastT ? .2 : (p.id === b.knR ? 1.35 : p.vx*b.vx + p.vz*b.vz < 0 ? .6 : .36)) : 1)*(p.t === b.lastT ? (b.to >= 0 && b.to !== p.id && g.pl[b.to].t === p.t ? .3 : .95) : g.human?.[b.lastT] && b.to >= 0 ? (g.time - (b.relT ?? -9) < (b.thru ? .16 : .24) ? 0 : (hyp(b.x - g.pl[b.to].x, b.z - g.pl[b.to].z) < 4 ? .6 : 1)*D3(b.thru ? [.36, .54, .64] : [.12, .2, .3], g.diff ?? 1))     : g.human?.[p.t] ? (g.ctrl[p.t] === p.id ? 1.05 : D3([.8, .55, .44], g.diff ?? 1)) : .82)*(1 - .35*ez(g, p.t)) + (b.to === p.id ? (g.human?.[p.t] ? .85 : .4) : 0);   // your pass is protected as it reaches your man
           if (d < reach && d < bd) { bd = d; best = p; }
         }
