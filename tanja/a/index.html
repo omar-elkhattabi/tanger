@@ -6323,8 +6323,8 @@ const SIM = (() => {
         for (let k = 0; k < 2; k++) { const dist = hyp(lx - p.x, lz - p.z), v = clamp((9.2 + dist*.54)*(.84 + .36*clamp(power ?? .5, 0, 1)), 7.5, 26), tt = mode === "lob" ? lobT(dist, clamp(power ?? .6, 0, 1)) : dist/(v*.8);
           const kl = Math.min(tt, .75 + tt*.2)*(g.human?.[p.t] ? .95 : .85); lx = q.x + q.vx*kl; lz = q.z + q.vz*kl; }
         tx = lx; tz = lz;
-        const qs = hyp(q.vx, q.vz); if (mode === "pass" && !loft && !toRunner && !q.gk && g.human?.[p.t] && qs > 2.2) { const pw = clamp(power ?? .5, 0, 1); const fx9 = q.vx/qs, fz9 = q.vz/qs, s9 = qs > 4.4 ? Math.max(qs, 6.75) : qs*1.06; let bl = -9; for (const F of [1, .72, .48, .28]) { let X = tx, Z = tz, T = .8, v = 12; for (let k = 0; k < 7; k++) { const D = hyp(X - b.x, Z - b.z); v = Math.min(25, Math.max(rollV0(D, 1.45), g.ctrl9 !== 1 ? clamp(passV(D, 5.3 + 12.5*pw), g.street ? 7 : 9, 29) : clamp(passV(D, 8.6 + 4.8*pw), 9.5, 28))); T = Math.min(2, rollT(v, D)); X = clamp(q.x + fx9*s9*F*T, -HL + 2, HL - 2); Z = clamp(q.z + fz9*s9*F*T, -HW + 1.5, HW - 1.5); }
-          const l1 = Math.min(.16, laneTime(g, p.t, b.x, b.z, X, Z, v)) + F*.03; if (l1 > bl + .02) { bl = l1; tx = X; tz = Z; g.m9 = { x: X, z: Z, t: g.time + T, v }; } if (l1 > .15) break; } }
+        const qs = hyp(q.vx, q.vz); if (mode === "pass" && !loft && !toRunner && !q.gk && g.human?.[p.t] && qs > 2.2) { const pw = clamp(power ?? .5, 0, 1); const fx9 = q.vx/qs, fz9 = q.vz/qs, s9 = qs > 4.4 ? Math.max(qs, 7.1) : qs*1.06; let bl = -9; for (const F of [1, .72, .48, .28]) { let X = tx, Z = tz, T = .8, v = 12; for (let k = 0; k < 7; k++) { const D = hyp(X - b.x, Z - b.z); v = Math.min(25, Math.max(rollV0(D, 1.45), g.ctrl9 !== 1 ? clamp(passV(D, 5.3 + 12.5*pw), g.street ? 7 : 9, 29) : clamp(passV(D, 8.6 + 4.8*pw), 9.5, 28))); T = Math.min(2, rollT(v, D)); X = clamp(q.x + fx9*s9*F*(T + .12), -HL + 2, HL - 2); Z = clamp(q.z + fz9*s9*F*(T + .12), -HW + 1.5, HW - 1.5); }
+          const l1 = Math.min(.16, laneTime(g, p.t, b.x, b.z, X, Z, v)) + F*.03; if (l1 > bl + .02) { bl = l1; tx = X; tz = Z; g.m9 = { x: X, z: Z, t: g.time + T + .12, v }; } if (l1 > .15) break; } }
       }
       const rt = S ? S.T + 2.2 : g.human?.[p.t] ? 3.5 : 2.2; q.recv = rt; q.run = null; if (S && !loft) b.meet = { x: tx, z: tz, t: g.time + S.T }; b.to = q.id; b.toT = rt;
       if (g.human?.[p.t] && !q.gk) g.ctrl[p.t] = q.id;
@@ -6800,7 +6800,7 @@ const SIM = (() => {
       const bs = hyp(b.vx, b.vz);
       if (b.meet && b.own < 0) { const M = b.meet, ex = M.x - p.x, ez = M.z - p.z, l = hyp(ex, ez), left = M.t - g.time;
         if (M.air && left > -.3 && b.y > 1.05) { p.tx = l > .3 ? M.x : p.x; p.tz = l > .3 ? M.z : p.z; p.spd = l > .3 ? clamp(l/Math.max(.1, left)*1.15, 1.5, SPR*1.06) : 0; p.look = l < 3.5; return; }
-        if (l > .9 && left > -.35 && !(hyp(b.x - p.x, b.z - p.z) < 1.6 && b.y < 1)) { const k = Math.min(3, 1 + l*.3); p.tx = M.x + ex/l*k; p.tz = M.z + ez/l*k; const need = left > .15 ? l/left : 99; p.spd = clamp(need*1.12, M.v ? 2.2 : RUN, SPR*1.06); p.look = false; return; }
+        if (l > .9 && left > -.35 && !(hyp(b.x - p.x, b.z - p.z) < 1.6 && b.y < 1)) { const k = M.v ? 4 : Math.min(3, 1 + l*.3); p.tx = M.x + ex/l*k; p.tz = M.z + ez/l*k; const need = left > .15 ? l/left : 99; p.spd = clamp(need*1.12, M.v ? 2.2 : RUN, SPR*1.06); p.look = false; return; }
         const v9 = hyp(p.vx, p.vz); if (!M.air && l <= .9 && left > .04 && v9 > 2.5 && hyp(b.x - p.x, b.z - p.z) > 1.7 && b.vx*p.vx + b.vz*p.vz > 0) { p.tx = p.x + p.vx/v9*4; p.tz = p.z + p.vz/v9*4; p.spd = clamp(v9*(1 - Math.min(.28, left*.5)), 3.4, SPR); p.look = false; return; } }
       const up = b.own < 0 && (b.y > .9 || b.vy > 2.5) && !b.thr;
       if (up) { const T = (b.vy + Math.sqrt(Math.max(0, b.vy*b.vy + 2*G*Math.max(0, b.y - .7))))/G, f = 1 - AIRK*bs*T*.5; p.tx = b.x + b.vx*T*f; p.tz = b.z + b.vz*T*f; }   // get under the drop
