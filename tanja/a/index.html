@@ -594,7 +594,7 @@ body.match .app{max-width:none}
 .mgtabs button[aria-pressed=true],.forms button[aria-pressed=true]{background:#fff;color:#0b1430}.mgx{background:none;color:#b9c4e0}
 .mgt{margin-right:auto}.mgbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .mgbody.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}.clubb{border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}.clubb b{font:900 17px/1 var(--display)}.clubb small{color:#b9c4e0;font-size:12px}
-.mgbody.home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.mgbody h3{font:900 44px/1 var(--display);margin:0}.mgvs{display:flex;align-items:center;gap:34px}.mgvs>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px}.mgvs b{font:900 21px/1 var(--display)}.mgvs small{color:#b9c4e0}.mgvs em{font:900 26px/1 var(--display);color:#ffd45a}
+.mgbody.home{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center}.mgbody h3{font:900 44px/1 var(--display);margin:0}.mgvs{display:flex;align-items:center;gap:34px}.mgvs>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px}.mgvs b{font:900 21px/1 var(--display)}.mgvs small{color:#b9c4e0}.mgvs em{font:900 26px/1 var(--display);color:#ffd45a}
 .mgnote{margin:0;color:#dfe7ff;font-size:13px;text-align:center}.mgres{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:#b9c4e0;font-variant-numeric:tabular-nums}.mgres .me{color:#ffd45a}
 .mgbody.squad{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;overflow:hidden}.mgpitch{position:relative;border-radius:14px;min-height:0;background:repeating-linear-gradient(0deg,#1f6a34 0 12.5%,#1b5f2e 12.5% 25%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .chip{position:absolute;transform:translate(-50%,-50%);width:68px;border:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0}.chip b{background:var(--k);border:2px solid #fff;border-radius:9px;font:900 16px/1 var(--display);padding:4px 8px;text-shadow:0 1px 2px #000}.chip.on b{border-color:#ffd45a;box-shadow:0 0 0 3px #ffd45a}.chip span{font:700 11px/1.1 var(--body);text-shadow:0 1px 3px #000;white-space:nowrap}.fit:not(.duo){width:40px;height:3px;border-radius:2px;background:linear-gradient(90deg,#6ff08a var(--f),rgba(0,0,0,.45) 0)}
@@ -612,6 +612,7 @@ body.match .app{max-width:none}
 @media (orientation:portrait){.stage.pensmode .pentip{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px));max-width:78vw}.stage.pensmode .penbar{top:calc(94px + env(safe-area-inset-top,0px))}}
 .fpm{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;width:0;height:0}.fpm.on{display:block}.fpm b{position:absolute;bottom:13px;left:0;transform:translateX(-50%);font:800 12px/1 var(--display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}.fpm svg{position:absolute;left:-6px;bottom:0;width:12px;height:12px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .fpm.me9 b{font-size:15px;color:var(--accent);background:rgba(8,12,24,.55);border-radius:6px;padding:4px 7px 3px;bottom:15px}.fpm.me9 svg{width:18px;height:18px;left:-9px;bottom:-4px;fill:var(--accent)}.fpm.l9 svg{transform:rotate(90deg)}.fpm.r9 svg{transform:rotate(-90deg)}
+.stage.court9 .fb{opacity:.72}.stage.court9 .fb.down{opacity:1}.stage.court9 .stick{opacity:.62}.stage.court9 .fb .ctx{text-shadow:0 1px 3px #000,0 0 6px #000}
 .stage.fp .zoombtn,.stage.fp .cambtn,.stage.fp .l1{display:none}
 @media (orientation:landscape){.stage.fp .mini{bottom:auto;top:calc(56px + env(safe-area-inset-top,0px));left:calc(max(12px,env(safe-area-inset-left,0px)));right:auto;transform:none}}
 .pov{display:flex;flex-direction:column;gap:6px;align-items:center;max-width:100%}.pov>div{display:flex;gap:6px;align-items:center;max-width:100%}.pov .men{overflow-x:auto;scrollbar-width:none}.pov .men::-webkit-scrollbar{display:none}
@@ -648,7 +649,7 @@ body.match .app{max-width:none}
 .lt .bx{background:#f4f6fb;color:#0a1230;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(18px,5vmin,30px);min-width:clamp(150px,34vmin,240px);clip-path:inset(0 100% 0 0);transition:clip-path .5s .08s cubic-bezier(.16,1,.3,1)} .lt.on .bx{clip-path:inset(0)} .lt .bx:last-child{border-radius:0 10px 10px 0}
 .lt b{font:900 clamp(24px,7.4vmin,42px)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap} .lt small{font:700 clamp(11px,2.9vmin,14px)/1.2 var(--body);opacity:.68;margin-bottom:4px;white-space:nowrap}
 .lt .no{background:var(--a);color:#fff;display:grid;place-items:center;font:900 clamp(26px,8vmin,46px)/1 var(--display);padding:0 clamp(12px,3.4vmin,20px);border-radius:0 10px 10px 0}
-.lt.mt{left:50%;transform:translate(-50%,18px)} .lt.mt.on{transform:translate(-50%,0)} .lt.mt .bx{align-items:center;text-align:center;border-radius:0} .lt.mt .cr:last-child{border-radius:0 10px 10px 0}
+.lt.vs9{left:50%;transform:translate(-50%,18px)} .lt.vs9.on{transform:translate(-50%,0)} .lt.vs9 .bx{align-items:center;text-align:center;border-radius:0} .lt.vs9 .cr:last-child{border-radius:0 10px 10px 0}
 .wipe{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;visibility:hidden} .wipe.go{visibility:visible}
 .wipe i{position:absolute;top:-12%;bottom:-12%;left:-60%;width:70%;transform:translateX(-130%) skewX(-14deg);background:linear-gradient(90deg,var(--c),var(--d));box-shadow:0 0 60px rgba(0,0,0,.5)}
 .wipe i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.28),transparent 18%,transparent 82%,rgba(0,0,0,.3))}
@@ -6305,6 +6306,7 @@ const SIM = (() => {
     { const rid = g.g2?.[p.t] ?? -1, rn = rid >= 0 && rid !== p.id ? g.pl[rid] : null;
       if (rn && rn.g2 && !rn.off && g.human?.[p.t] && mode !== "back" && hyp(rn.x - p.x, rn.z - p.z) < 55) { q = rn; toRunner = true; g.g2[p.t] = -1; rn.g2 = null; if ((mode === "lob" && hyp(rn.x - p.x, rn.z - p.z) < 22) || (mode === "pass" && hyp(rn.vx, rn.vz) > 3.5)) mode = "through"; }   // played into his stride
       else if (mode !== "through") q = pickReceiver(g, p, dx, dz, mode, power); }
+    let wl9 = 0; if (g.street && g.walls !== false && mode === "pass" && q && !toRunner && g.human?.[p.t] && hyp(dx, dz) > .3) { const a9 = Math.atan2(dz, dx), e9 = Math.atan2(q.z - p.z, q.x - p.x) - a9, off9 = Math.abs(Math.atan2(Math.sin(e9), Math.cos(e9))), dw = Math.min(Math.abs(dz) > .2 ? (Math.sign(dz)*HW - p.z)/dz : 99, Math.abs(dx) > .2 ? (Math.sign(dx)*HL - p.x)/dx : 99); if (off9 > .87 && dw < 9) { q = null; wl9 = 1; } }
     let tx, tz, ux, uz; b.meet = null;
     const S = mode === "through" ? solveThrough(g, p, dx, dz, power, toRunner ? q : null) : null; if (S) q = S.q; else if (mode === "through" && !q) { mode = "pass"; q = pickReceiver(g, p, dx, dz, mode, power); }
     if (q) {
@@ -6328,7 +6330,7 @@ const SIM = (() => {
     }
     const autoLob = S ? S.lob && !loft : !loft && q && g.human?.[p.t] && mode !== "lob" && hyp(tx - p.x, tz - p.z) > 7 && (laneOpen(g, p.t, p.x, p.z, tx, tz) < .3 || hyp(tx - p.x, tz - p.z) > 33);   // lane blocked: dink it over
     if (loft) { const f = .68 + .64*clamp(power ?? .5, 0, 1); tx = p.x + (tx - p.x)*f; tz = p.z + (tz - p.z)*f; }
-    tx = clamp(tx, -HL+1, HL-1); tz = clamp(tz, -HW+1, HW-1);
+    if (!wl9) { tx = clamp(tx, -HL+1, HL-1); tz = clamp(tz, -HW+1, HW-1); }
     if (S && g.human?.[p.t] && !loft) { const pr9 = pressureOn(g, p), sg = ((g.street ? .07 : .034) + (1 - p.sk[1])*.2 + (pr9 < 2 ? .06 : 0)) + (p.stam < .3 ? .03 : 0), n9 = () => (g.rnd() + g.rnd() + g.rnd() - 1.5)*1.15, a9 = Math.atan2(tz - b.z, tx - b.x) + n9()*sg, d9 = hyp(tx - b.x, tz - b.z), pc = 1 + n9()*((g.street ? .2 : .12) + (1 - p.sk[1])*.22 + (pr9 < 2 ? .06 : 0)); tx = b.x + Math.cos(a9)*d9; tz = b.z + Math.sin(a9)*d9; if (S.lob) S.h = Math.max(2, S.h*pc); else S.v *= pc; b.meet = null; }
     b.thru = mode === "through" && !!S;
     const D = hyp(tx - b.x, tz - b.z), acc = p.sk[1];
@@ -6658,7 +6660,7 @@ const SIM = (() => {
         const gkT = reachT(g.pl[(1 - t)*11], x, z, .25), late = tr - tb, sc = -Math.max(0, late)*9 - Math.max(0, -late - .7)*.6 + Math.min(1, od - Math.max(tb, tr))*2.4 + Math.min(.6, gkT - tb)*2.6 - Math.abs(z)*.12 - Math.abs(du - 8)*.09 + q.sk[2]*1.6 + (roleOf(g, q) === "D" ? -1.5 : 0) + (i && Math.abs(i.mz || 0) > .3 ? (z - 0)*Math.sign(i.mz)*.06 : 0) + (g.human?.[t] ? 0 : g.rnd()*1.2);
         if (sc > bs) { bs = sc; best = { q, x, z, tb, tr }; } } }
     if (!best) { doPass(g, p, gx - d*9 - p.x, -p.z, "lob", .6); return; }
-    const sx9 = g.crn9 ? (g.human?.[t] ? 1.8 : 3.4) : 0, { q } = best, x = best.x + (g.rnd() - .5)*sx9, z = best.z + (g.rnd() - .5)*sx9, D = hyp(x - b.x, z - b.z), T = clamp(Math.max(best.tb, Math.min(best.tr, best.tb + .3)), .8, 2.3), vh = airVh(D, T), er = (1 - p.sk[1])*.05*(g.rnd() - .5)*2, an = Math.atan2(z - b.z, x - b.x) + er;
+    const sx9 = g.crn9 ? 3.2 : 0, { q } = best, x = best.x + (g.rnd() - .5)*sx9, z = best.z + (g.rnd() - .5)*sx9, D = hyp(x - b.x, z - b.z), T = clamp(Math.max(best.tb, Math.min(best.tr, best.tb + .3)), .8, 2.3), vh = airVh(D, T), er = (1 - p.sk[1])*.05*(g.rnd() - .5)*2, an = Math.atan2(z - b.z, x - b.x) + er;
     release(g, p, Math.cos(an)*vh, (1.98 - b.y + .5*G*T*T)/T, Math.sin(an)*vh, "lob"); g.stats.passes[t]++;
     b.to = q.id; b.toT = T + 1; q.recv = T + .8; q.run = null; q.g2 = null; b.meet = { x, z, t: g.time + T, air: true }; if (g.human?.[t]) g.ctrl[t] = q.id;
     // the nearest marker goes up with him
@@ -6905,6 +6907,7 @@ const SIM = (() => {
         if (Math.abs(lx - ogx) < 7.5 && Math.abs(lz) < 10) { p.tx = lx; p.tz = lz; p.spd = SPR; return; } } } }
     const own = owner(g);
     if (own && own.t !== t && own.kq && own.kq.code === 2 && hyp(own.x - ogx, own.z) < 30) { p.tx = p.x; p.tz = p.z; p.spd = 0; return; }   // set: feet planted as he winds up
+    if (b.own < 0 && b.meet && b.meet.air && b.lastT !== t && !b.shot && Math.abs(b.meet.x - ogx) < 17) { p.tx = ogx + d*.9; p.tz = clamp(b.meet.z*.42, -GW + .6, GW - .6); p.spd = RUN; return; }
     if (own && own.t !== t && Math.abs(own.x - ogx) < (g.street ? 7.5 : 16) && Math.abs(own.z) < (g.street ? 7 : 18)) { // rush the 1 v 1, closing the angle
       const k = g.street ? .30 : .45; p.tx = ogx + (own.x + own.vx*.25 - ogx)*k; p.tz = (own.z + own.vz*.25)*k; p.spd = hyp(p.tx - p.x, p.tz - p.z) > 2 ? SPR*.95 : RUN; return;
     }
@@ -7402,7 +7405,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
           const dd = hyp(b.x - p.x, b.z - p.z), mine = b.to === p.id; if (dd > (mine ? 1.15 : M && g.airD !== p.id ? .62 : .95)) continue;
           if (M && g.time < M.t - .22 && !(p.t !== b.lastT && dd < .45 && b.y < 2.1)) continue;                       // let it come to the spot
           const inBox = Math.abs(goalX(p.t) - p.x) < 17 && Math.abs(p.z) < 15; if (mine && p.t === b.lastT && !inBox) continue; if ((b.hd || 0) >= 1 && !inBox && !(Math.abs(ownGoalX(p.t) - p.x) < 17)) continue; if (b.to >= 0 && !mine && !inBox) { const q = g.pl[b.to]; if (q.t === p.t) continue; if (q.t === b.lastT && hyp(q.x - b.x, q.z - b.z) < 1.6 && (g.human?.[q.t] || dd > .5)) continue; }   // the pass is his: chest it
-          const sc = -dd*.9 + (mine ? .45 : 0) + p.sk[4]*.5 + p.wt*.25 + (p.t === b.lastT ? p.sk[2]*.35 : 0) + (g.human?.[p.t] && g.ctrl[p.t] === p.id && g.buf[p.t] ? .3 : 0) + g.rnd()*.75; if (sc > ws) { ws = sc; win = p; } }
+          const sc = -dd*.9 + (mine ? .45 : 0) + p.sk[4]*.5 + p.wt*.25 + (p.t === b.lastT ? p.sk[2]*.35 : g.crn9 || b.meet?.air ? .22 : 0) + (g.human?.[p.t] && g.ctrl[p.t] === p.id && g.buf[p.t] ? .3 : 0) + g.rnd()*.75; if (sc > ws) { ws = sc; win = p; } }
         if (win) { const p = win, inBox = Math.abs(goalX(p.t) - p.x) < 17 && Math.abs(p.z) < 15, bf = g.human?.[p.t] && g.ctrl[p.t] === p.id ? g.buf[p.t] : null; let goal = inBox && p.t === b.lastT; if (bf && (bf.k === "o" || bf.k === "x")) goal = bf.k === "o"; g.buf[p.t] = null; doHeader(g, p, goal); }
       }
       // volley: a shot asked for before it lands is struck out of the air
@@ -8228,7 +8231,7 @@ function skinMat2(q, f, isHead){ const r = headRng("s" + q.n), dark = "efg".incl
   m.userData.U = U;
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.vertexShader = (isHead ? "attribute vec3 aRest;\n" : "") + sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest; uniform float uTk, uFp; uniform vec3 uFpO;").replace("#include <project_vertex>", "#include <project_vertex>\nif (abs(vRest.x) > .30) { mvPosition.xyz += uFpO; gl_Position = projectionMatrix*mvPosition; }").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = " + (isHead ? "aRest" : "position") + ";" + (isHead ? "" : " if (uTk > .5 && position.y > .9) { float t8 = (abs(position.x) - .196)*.659 + (1.363 - position.y)*.752; transformed -= normal*.020*(1.0 - smoothstep(.135, .178, t8)); }"));
-    sh.fragmentShader = sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (uFp > .5 && !(vRest.y < .93 && abs(vRest.x) < .30) && (abs(vRest.x) < .30 || (abs(vRest.x) - .196)*.659 + (1.363 - vRest.y)*.752 < .22)) discard;").replace("#include <common>", `#include <common>
+    sh.fragmentShader = sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (uFp > .5 && !(vRest.y < .93 && abs(vRest.x) < .30) && (abs(vRest.x) < (uFp > 1.5 ? .20 : .30) || (abs(vRest.x) - .196)*.659 + (1.363 - vRest.y)*.752 < (uFp > 1.5 ? .02 : .22))) discard;").replace("#include <common>", `#include <common>
 uniform float uFp;
       varying vec3 vRest; uniform float uRim, uFlesh; uniform vec3 uTint, uGl; uniform sampler2D uNz, uPo; float hairy = 0.0; ${isHead ? "uniform sampler2D uMask; uniform vec3 uHair; uniform vec4 uSt;" : ""}`)
       .replace("#include <color_fragment>", isHead ? `#include <color_fragment>
@@ -8357,7 +8360,7 @@ function clothMat(kit, team, pl, name){ const C = kit.c.map(lin), num = String(p
           float an = atan(rp.z - .02, rp.y - 1.25 + ax*.9), rg = abs(texture2D(uNz, vec2(sl*.62 + an*.09 + uSeed, an*.16 - sl*.2)).r*2.0 - 1.0); hgt += mix(hf*.012, (1.0 - rg)*.0038*(1.0 - fw3*.3), slv2); c *= 1.0 + mix(clamp(ca, -.3, .3)*.75, (.5 - rg)*.16, slv2); }
         if (shin) { c = uSkn*(.94 + .1*wrk); hgt = 0.0; ruf = .58; near = 0.0; } { float m9 = arm9*aaL(.011, t9); c = mix(c, uSkn*vec3(.75, .655, .60)*(.94 + .1*wrk), m9); hgt *= 1.0 - m9; ruf = mix(ruf, .58, m9); near *= 1.0 - m9; }
         if (vPart < 2.5) { c *= .93 + .12*wrk; c *= 1.0 - .055*near*(.5 + .5*kt); hgt += kt*.00004*near; }
-        if (uFp > .5 && ((vPart < .5 && (abs(vRest.x) - .196)*.659 + (1.363 - vRest.y)*.752 < .25) || (vPart < .5 && abs(vRest.x) < .30) || (vPart > .5 && vPart < 1.5 && vRest.y > .93))) discard; if (!gl_FrontFacing) c *= arm9*step(.011, t9) > .5 ? 1.0 : .28;
+        if (uFp > .5 && ((vPart < .5 && (abs(vRest.x) - .196)*.659 + (1.363 - vRest.y)*.752 < (uFp > 1.5 ? .02 : .25)) || (vPart < .5 && abs(vRest.x) < (uFp > 1.5 ? .20 : .30)) || (vPart > .5 && vPart < 1.5 && vRest.y > .93))) discard; if (!gl_FrontFacing) c *= arm9*step(.011, t9) > .5 ? 1.0 : .28;
         diffuseColor.rgb = c*mix(.90, .66, smoothstep(.40, .9, dot(c, vec3(.33))))*mix(1.0, .93, smoothstep(.6, .95, dot(c, vec3(.33)))); }`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = ruf;")
       .replace("#include <normal_fragment_maps>", `vec3 nBase = normal;\n#include <normal_fragment_maps>
@@ -9427,7 +9430,7 @@ function fxFrame(w, now, dt, idle, rp){
 const GAME_SPEED = 1;   // overall pace of play
 const clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
 /* ---- street court ---- */
-const PLACES = { plaza: { n: "Plaza" }, socco: { n: "Grand Socco", rows: 1344, sky: 1.12, eye: 2.2, rot: Math.PI*.04, ground: "paving-socco.jpg", tile: 2.8, tint: "#9d968b", flo: "#dedede", g: 1.25 }, midtown: { n: "Midtown", rows: 1290, sky: 1.18, eye: 1.8, rot: Math.PI*.15, ground: "paving.jpg", tile: 4, tint: "#6f7072", flo: "#b4b4b4", g: 1.15 } };
+const PLACES = { plaza: { n: "Plaza" }, socco: { n: "Grand Socco", rows: 1344, sky: 1.12, eye: 2.2, rot: Math.PI*.04, ground: "paving-socco.jpg", tile: 2.8, tint: "#77705f", flo: "#dedede", g: 1.25 }, midtown: { n: "Midtown", rows: 1290, sky: 1.18, eye: 1.8, rot: Math.PI*.15, ground: "paving.jpg", tile: 4, tint: "#6f7072", flo: "#b4b4b4", g: 1.15 } };
 function buildCourt(){
   const C = new T3.Group(), S = { g: C, nets: [] }; R.root.parent.add(C); const lm = new T3.LoadingManager(() => { S.ready = true; }), L = new T3.TextureLoader(lm), tx = (f, rx, ry) => { const t = L.load("img/" + f); t.encoding = T3.sRGBEncoding; t.anisotropy = R.aniso; if (rx) { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
   const M = o => new T3.MeshStandardMaterial(o), add = (geo, mat, x, y, z, ry) => { const m = new T3.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; C.add(m); return m; };
@@ -9585,7 +9588,8 @@ function render3d(now, dt){
     const st = w.street, fx2 = st ? clamp3(bx, -12, 12) : Math.max(-41, Math.min(41, bx)), fz2 = st ? clamp3(bz, -8, 8)*.6 : Math.max(-31, Math.min(31, bz));
     C.lead = (C.lead || 0) + (clamp3(f*(w.ball.vx || 0)*.32, -5, 5) - (C.lead || 0))*Math.min(1, dt*1.8);
     const LK9 = !!(MT() && META.lock), mc = w.ctrl && w.pl[w.ctrl[myTeam()]]; { const ex = mc ? clamp3((f*mc.x - bx)*(portrait ? .5 : .46), LK9 ? -15 : -8, LK9 ? 15 : 8) : 0, ez2 = mc ? clamp3((f*mc.z - bz)*.48, LK9 ? -11 : -6, LK9 ? 11 : 6) : 0, k9 = Math.min(1, dt*2.6); C.mx = (C.mx || 0) + (ex - (C.mx || 0))*k9; C.mz = (C.mz || 0) + (ez2 - (C.mz || 0))*k9; const sx = mc ? Math.abs(f*mc.x - bx)*(portrait ? 1.9 : .62) : 0, sz = mc ? Math.abs(f*mc.z - bz)*1.05 : 0; C.wide = (C.wide || 0) + (clamp3((Math.max(sx, sz) - 8.5)/17, 0, LK9 ? 1.05 : portrait ? .75 : .6) - (C.wide || 0))*Math.min(1, dt*2.2); }
-    const k9c = !st && w.restart && w.restart.type === "corner" && w.restart.t >= .7 ? 1 : 0, bx9 = k9c ? f*w.restart.x*(portrait ? .93 : .93) : 0, bz9 = k9c ? f*w.restart.z*(portrait ? .42 : f*w.restart.z < 0 ? .46 : .49) : 0; if (C.k9 !== k9c) { C.k9 = k9c; stage.classList.toggle('sp9', !!k9c); } if (k9c) C.wide = portrait ? .8 : 1.4; lx = k9c ? bx9 : Math.max(-45, Math.min(45, fx2 + C.lead + C.mx)); ly = .6; lz = (k9c ? bz9 : fz2*.93 + C.mz) + (portrait ? 4.2 : 2.7)/Math.sqrt(C.zoom || 1); tx = lx; ty = portrait ? 27 : 17.5; tz = lz + (portrait ? 38 : 33);
+    if (st && portrait) { const o9 = w.ball.own >= 0 ? w.pl[w.ball.own].t : w.ball.lastT, gx = f*SIM.HL*(o9 === 1 ? -1 : 1), dg = Math.abs(gx - bx), on = (w.ball.own >= 0 || w.ball.shot) && w.ph === "play" ? sm01(14 - dg, 0, 3.5) : 0; C.g9 = (C.g9 || 0) + (on - (C.g9 || 0))*Math.min(1, dt*2.6); C.wide = Math.max(C.wide, .17*C.g9); const hw = 4.6*(1 + C.wide), want = gx > 0 ? Math.min(gx - hw*.80, bx + hw*.80) : Math.max(gx + hw*.80, bx - hw*.80); C.s9 = clamp3(want - (fx2 + C.lead + C.mx), -8, 8)*C.g9; } else C.s9 = 0;
+    const k9c = !st && w.restart && w.restart.type === "corner" && w.restart.t >= .7 ? 1 : 0, bx9 = k9c ? f*w.restart.x*(portrait ? .93 : .93) : 0, bz9 = k9c ? f*w.restart.z*(portrait ? .42 : f*w.restart.z < 0 ? .46 : .49) : 0; if (C.k9 !== k9c) { C.k9 = k9c; stage.classList.toggle('sp9', !!k9c); } if (k9c) C.wide = portrait ? .8 : 1.4; lx = k9c ? bx9 : Math.max(-45, Math.min(45, fx2 + C.lead + C.mx + C.s9)); ly = .6; lz = (k9c ? bz9 : fz2*.93 + C.mz) + (portrait ? 4.2 : 2.7)/Math.sqrt(C.zoom || 1); tx = lx; ty = portrait ? 27 : 17.5; tz = lz + (portrait ? 38 : 33);
   }
   { const on = !rp && !idle && bh9(w), now9 = w.time || 0; if (on) { const r = w.restart; C.bh = { x: r.x, z: r.z, gx: SIM.HL*(r.team ? -1 : 1), ns: Math.sign(r.z) || 1, pk: r.type === "penalty", t: now9, run: !!r.run }; } const B9 = C.bh, keep = B9 && (on || now9 - B9.t < 1.35 && now9 >= B9.t && (w.ball.shot || w.ph === "goal") && w.ph !== "ft" && w.ph !== "countdown"); if (!C.am) { C.am = new T3.Mesh(new T3.RingGeometry(.20, .27, 40), new T3.MeshBasicMaterial({ color: "#ffd23d", transparent: true, opacity: .95, depthTest: false, side: T3.DoubleSide, toneMapped: false })); C.am.renderOrder = 60; R.scene.add(C.am); } C.am.visible = false;
     if (keep) { const D = Math.hypot(B9.gx - B9.x, B9.z), ux = (B9.gx - B9.x)/D, uz = -B9.z/D, bk = B9.pk ? 7.4 : 9.6, sd = B9.pk ? .9 : 1.3, px = B9.x - ux*bk - uz*sd, pz = B9.z - uz*bk + ux*sd; tx = f*px; tz = f*pz; ty = B9.pk ? 2.3 : 3.3; lx = f*B9.gx; lz = f*(pz + (0 - pz)*.93); ly = B9.pk ? 1.1 : .2; if (!C.bhOn) C.cut = 1; C.bhOn = 1;
@@ -9610,7 +9614,7 @@ function render3d(now, dt){
   if (R.streetOn) R.court.near.visible = fpv || !playing && w.ph !== "goal" && !rp;
   renderFrame(dt);
   if ((recTick & 3) === 0 && w.mode !== "pens") drawMini(w);
-  stage.classList.toggle("pensmode", w.mode === "pens" && !idle);
+  stage.classList.toggle("pensmode", w.mode === "pens" && !idle); stage.classList.toggle("court9", !!w.street && !idle);
   if (w.mode === "pens" && !idle) penHud(w, now);
 }
 
@@ -9876,7 +9880,7 @@ function showVS(){
   const bars = ["t", "b"].map(k => { const d = document.createElement("div"); d.className = "cinebar " + k; return d; }), el = (c, t) => { const d = document.createElement("div"); d.className = c; if (t !== undefined) d.textContent = t; return d; };
   const crest = t => { const [a, b] = clubPair(SEL[t]), d = el("cr"); d.style.cssText = "--a:" + a + ";--b:" + b; const im = crestEl(SEL[t], 10); im.style.cssText = ""; d.appendChild(im); return d; };
   const txt = (sm, big) => { const d = el("bx"); d.append(Object.assign(document.createElement("small"), { textContent: sm }), Object.assign(document.createElement("b"), { textContent: big })); return d; };
-  const m = el("lt mt"); m.append(crest(0), txt(view?.street ? "Street" : "Stade de Tanger", TM(0).code + "  –  " + TM(1).code), crest(1));
+  const m = el("lt vs9"); m.append(crest(0), txt("", TM(0).code + "  –  " + TM(1).code), crest(1));
   const st = pens ? [] : [0, 1].map(t => { const p = starOf(t), d = el("lt"), [a] = clubPair(SEL[t]); d.style.setProperty("--a", a); d.append(crest(t), txt(TM(t).name, p.name), el("no", p.num ?? "")); d.p = p; return d; });
   vs.append(...bars, m, ...st); cine = { lt: [m, ...st], star: st.map(d => d.p.id), shot: -1, w: -1, pens };
 }
@@ -10024,16 +10028,16 @@ let w9g = null;
 function mgFinish(my, their){  // record my result, play the rest of the round, pay, train, recover
   const f = myGame(), home = f[0] === MG.club, s = home ? [my, their] : [their, my], out = [];
   for (const g of MG.fx[MG.week]) { const r = g === f ? s : simScore(g[0], g[1]); book(g[0], g[1], r); out.push([g[0], g[1], r[0], r[1]]); } MG.res[MG.week] = out;
-  const inc = (home ? 3 : 1.2) + (my > their ? 4 : my === their ? 1.6 : .4) + my*.3; MG.cash = Math.round((MG.cash + inc)*10)/10;
+  const inc = (home ? 3 : 1.2) + (my > their ? 4 : my === their ? 1.6 : .4) + my*.3, wage = Math.round(mySq().reduce((a, q) => a + Math.max(0, ovr(q) - 60), 0)*.095)/10; MG.cash = Math.max(0, Math.round((MG.cash + inc - wage)*10)/10);
   const xi = new Set(MG.xi), T = { att: [2, 3], mid: [1, 3], def: [4], pace: [0] }[MG.focus], grew = [];
-  for (const q of mySq()) { q.fit = Math.min(100, q.fit + 26); if (xi.has(q.id)) q.fit = Math.max(62, q.fit - 31 + (q.pos === "GK" ? 24 : 0)); const o0 = ovr(q); if (Math.random() < (xi.has(q.id) ? .5 : .3)) { const i = q.pos === "GK" ? 4 : T[Math.random()*T.length | 0]; if (q.r[i] < 97) q.r[i] += 1; } if (ovr(q) > o0) grew.push(q.n + " " + ovr(q)); }
+  for (const q of mySq()) { q.fit = Math.min(100, q.fit + 26); if (xi.has(q.id)) q.fit = Math.max(66, q.fit - 28 + (q.pos === "GK" ? 24 : 0)); const o0 = ovr(q); if (Math.random() < (q.pos === "GK" ? .16 : xi.has(q.id) ? .5 : .3)) { const i = q.pos === "GK" ? 4 : T[Math.random()*T.length | 0]; if (q.r[i] < 97 && Math.random() < (ovr(q) > 87 ? .25 : 1)) q.r[i] += 1; } if (ovr(q) > o0) grew.push(q.n + " " + ovr(q)); }
   { const low = mySq().filter(q => xi.has(q.id) && q.fit < 72).length; MG.tired = low; } if (w9g && w9g.gl9) { MG.gls = MG.gls || {}; const T9 = myTeam(); for (const q of w9g.gl9) if (q.t === T9 && q.id >= 0) MG.gls[q.n] = (MG.gls[q.n] || 0) + 1; }
-  mgNote = (my > their ? "Won " : my === their ? "Drew " : "Lost ") + my + "–" + their + " · +" + eur(inc) + (grew.length ? " · Improved: " + grew.slice(0, 3).join(", ") : "");
+  mgNote = (my > their ? "Won " : my === their ? "Drew " : "Lost ") + my + "–" + their + " · +" + eur(inc) + " · wages −" + eur(wage) + (grew.length ? " · Improved: " + grew.slice(0, 3).join(", ") : "");
   MG.week++; mgTab = "home"; mgSave();
 }
-function mgPlay(){ const f = myGame(), opp = f[0] === MG.club ? f[1] : f[0], tired = q => ({ ...q, r: q.r.map((v, i) => i === 0 || i === 4 ? v*(1 - (100 - q.fit)*.0022) : v) }), me = myXI().map(tired), them = autoXI(MG.sq[opp]);
+function mgPlay(){ const f = myGame(), opp = f[0] === MG.club ? f[1] : f[0], tired = q => ({ ...q, r: q.r.map((v, i) => i === 0 || i === 4 ? v*(1 - (100 - q.fit)*.0022) : v) }), me = myXI().map(tired), them = autoXI(MG.sq[opp]).map(q => tired({ ...q, fit: 76 + Math.random()*16 }));
   mgLive = true; cupLive = false; if (myTeam() === 0) applyTeams(MG.club, opp, me, them); else applyTeams(opp, MG.club, them, me); setGameMode("match"); $("#mgmt").hidden = true; startAI(MG.form); }
-function mgSeasonEnd(){ const pos = tableRows().findIndex(r => r.k === MG.club) + 1, prize = [60, 35, 22, 15, 10, 8, 6, 5][pos - 1]; if (pos === 1) MG.won++; MG.log.push([MG.season, pos]); MG.cash = Math.round((MG.cash + prize)*10)/10; MG.season++; MG.week = 0; MG.gls = {}; for (const k in MG.sq) if (k !== MG.club) for (const q of [...MG.sq[k]].sort(() => Math.random() - .5).slice(0, 5)) { const i = q.pos === "GK" ? 4 : Math.random()*5 | 0; if (q.r[i] < 96) q.r[i] += 1 + (Math.random()*2 | 0); } youth(mySq(), MG.club); MG.ov0 = Object.fromEntries(mySq().map(q => [q.id, ovr(q)])); MG.tb = freshTable(); MG.res = []; for (const k in MG.sq) for (const q of MG.sq[k]) q.fit = 100; const ks = Object.keys(TEAMS).sort(() => Math.random() - .5); MG.fx = fixturesFor(ks); mgNote = "Season prize +" + eur(prize); mgSave(); }
+function mgSeasonEnd(){ const pos = tableRows().findIndex(r => r.k === MG.club) + 1, prize = [60, 35, 22, 15, 10, 8, 6, 5][pos - 1]; if (pos === 1) MG.won++; MG.log.push([MG.season, pos]); MG.cash = Math.round((MG.cash + prize)*10)/10; MG.season++; MG.week = 0; MG.gls = {}; for (const k in MG.sq) if (k !== MG.club) for (const q of [...MG.sq[k]].sort(() => Math.random() - .5).slice(0, 5)) { const i = q.pos === "GK" ? 4 : Math.random()*5 | 0; if (q.r[i] < 96) q.r[i] += 1 + (Math.random()*2 | 0); } youth(mySq(), MG.club); MG.ov0 = Object.fromEntries(mySq().map(q => [q.id, ovr(q)])); MG.tb = freshTable(); MG.res = []; for (const k in MG.sq) for (const q of MG.sq[k]) q.fit = 100; const ks = Object.keys(TEAMS).sort(() => Math.random() - .5); MG.fx = fixturesFor(ks); const miss = pos > 4; if (miss) MG.cash = Math.round(MG.cash*7.5)/10; mgNote = "Season prize +" + eur(prize) + (miss ? " · The board cut the budget: they wanted the top half" : ""); mgSave(); }
 const E2 = (tag, cls, txt, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (on) e.addEventListener("click", on); if (tag === "button") e.type = "button"; return e; };
 const crestEl = (k, s) => { const i = new Image(); i.src = crestImg2(k).src; i.alt = TEAMS[k].name; i.style.cssText = "width:" + s + "px;height:" + s + "px;object-fit:contain"; return i; };
 const posTag = q => E2("i", "pt " + (q.pos === "GK" ? "g" : /B$/.test(q.pos) ? "d" : /M$/.test(q.pos) ? "m" : "f"), q.pos);
@@ -10047,9 +10051,9 @@ function mgDraw(){ if (MG && !MG.ov0) MG.ov0 = Object.fromEntries(MG.sq[MG.club]
   if (mgTab === "home") { const f = myGame();
     if (mgNote) body.appendChild(E2("p", "mgnote", mgNote));
     if (!f) { const rows = tableRows(), pos = rows.findIndex(r => r.k === MG.club) + 1, prize = [60, 35, 22, 15, 10, 8, 6, 5][pos - 1], ts = Object.entries(MG.gls || {}).sort((a, b) => b[1] - a[1])[0], st = MG.ov0 || {}, up = mySq().map(q => [q, ovr(q) - (st[q.id] ?? ovr(q))]).sort((a, b) => b[1] - a[1])[0];
-      body.append(E2("h3", "mgend", pos === 1 ? "Champions" : "Finished " + pos + (["st","nd","rd"][pos - 1] || "th"))); const tb = E2("div", "mgtab9"); rows.forEach((r, i) => { const e = E2("div", r.k === MG.club ? "me" : ""); e.append(E2("b", "", i + 1), crestEl(r.k, 22), E2("span", "", TEAMS[r.k].name), E2("b", "", r.pts)); tb.append(e); }); body.append(tb);
-      for (const t of ["Prize money " + eur(prize), ts ? "Top scorer: " + ts[0] + ", " + ts[1] : "", up && up[1] > 0 ? "Most improved: " + up[0].n + ", +" + up[1] : "", pos > 1 ? "Next season, the board wants " + (pos > 5 ? "the top half" : pos > 2 ? "second or better" : "the title") : "Now defend it"]) if (t) body.append(E2("p", "mgnote", t));
-      body.append(E2("button", "btn primary", "Next season", () => { mgSeasonEnd(); mgDraw(); })); return; }
+      body.append(E2("h3", "mgend", pos === 1 ? "Champions" : "Finished " + pos + (["st","nd","rd"][pos - 1] || "th")), E2("button", "btn primary", "Next season", () => { mgSeasonEnd(); mgDraw(); })); const tb = E2("div", "mgtab9"); rows.forEach((r, i) => { const e = E2("div", r.k === MG.club ? "me" : ""); e.append(E2("b", "", i + 1), crestEl(r.k, 22), E2("span", "", TEAMS[r.k].name), E2("b", "", r.pts)); tb.append(e); }); body.append(tb);
+      for (const t of ["Prize money " + eur(prize), ts ? "Top scorer: " + ts[0] + ", " + ts[1] : "", up && up[1] > 0 ? "Most improved: " + up[0].n + ", +" + up[1] : "", pos > 4 ? "The board wanted the top half: the budget is cut" : pos > 1 ? "Next season, the board wants " + (pos > 5 ? "the top half" : pos > 2 ? "second or better" : "the title") : "Now defend it"]) if (t) body.append(E2("p", "mgnote", t));
+      return; }
     const vs = E2("div", "mgvs"); f.forEach((k, i) => { const s = E2("div", ""); const xi = k === MG.club ? myXI() : autoXI(MG.sq[k]); s.append(crestEl(k, 74), E2("b", "", TEAMS[k].name), E2("small", "", teamOvr(xi) + " rated")); vs.appendChild(s); if (!i) vs.appendChild(E2("em", "", "VS")); }); body.appendChild(vs);
     const r = E2("div", "btnrow"); r.append(E2("button", "btn primary", "Play", () => mgPlay()), E2("button", "btn ghost", "Simulate", () => { const s = simScore(f[0], f[1]), home = f[0] === MG.club; mgFinish(home ? s[0] : s[1], home ? s[1] : s[0]); mgDraw(); })); body.appendChild(r);
     const last = MG.res[MG.week - 1]; if (last) { const l = E2("div", "mgres"); for (const [a, b, x, y] of last) l.appendChild(E2("span", a === MG.club || b === MG.club ? "me" : "", TEAMS[a].code + " " + x + "–" + y + " " + TEAMS[b].code)); body.appendChild(l); } }
@@ -10068,7 +10072,7 @@ function mgDraw(){ if (MG && !MG.ov0) MG.ov0 = Object.fromEntries(MG.sq[MG.club]
   else { const t2 = E2("div", "scroll"), tb = document.createElement("table"); tb.innerHTML = "<thead><tr><th>#<th>Club<th>P<th>W<th>D<th>L<th>GD<th>Pts</tr></thead>"; const b2 = document.createElement("tbody"); tableRows().forEach((r, i) => { const tr = document.createElement("tr"); if (r.k === MG.club) tr.className = "me"; [i + 1, TEAMS[r.k].name, r.p, r.w, r.d, r.l, (r.gd > 0 ? "+" : "") + r.gd, r.pts].forEach((v, j) => { const td = document.createElement("td"); td.textContent = v; if (j === 7) td.className = "ov"; tr.appendChild(td); }); b2.appendChild(tr); }); tb.appendChild(b2); t2.appendChild(tb); body.appendChild(t2);
     if (MG.log.length) body.appendChild(E2("p", "mgnote", MG.log.map(([s, p]) => "Season " + s + ": " + p + (["st","nd","rd"][p - 1] || "th")).join(" · ")));
     const del = E2("button", "auto", "Start over", () => { if (del.dataset.s) { MG = null; try { localStorage.removeItem("tanja.mgmt"); } catch {} mgNote = ""; mgDraw(); } else { del.dataset.s = 1; del.textContent = "Tap again to erase this season"; } }); body.appendChild(del); }
-  body.scrollTop = keep;
+  body.scrollTop = mgTab === "home" && !myGame() ? 0 : keep;
 }
 /* ---- quick match: your team and the opponent ---- */
 let pickMe = "bar", pickOpp = "irt"; try { const p = JSON.parse(localStorage.getItem("tanja.pick") || "[]"); if (TEAMS[p[0]] && TEAMS[p[1]]) [pickMe, pickOpp] = p; } catch {}
