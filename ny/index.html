@@ -8,4 +8,4 @@ a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <body><!-- "Ride a bike through New York" by Anmol Tukrel, shown from its own address. It opens where Gertrude Stein sits in Bryant Park. -->
 <iframe id="ny" title="New York" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; web-share" src="https://bikenyc.netlify.app/?shot=ll:40.75338,-73.98303,295&ride=1"></iframe>
 <a id="back" href="../ville/#at=221.2,16.4,0.75">Tanger</a>
-<script>const w=/[#&]with=([a-z0-9]{6,12})/.exec(location.hash);if(w)back.href+='&with='+w[1];ny.addEventListener('load',()=>ny.focus())</script></body></html>
+<script>const w=/[#&]with=([a-z0-9]{6,12})/.exec(location.hash);if(/[#&]own=1/.test(location.hash))back.href=back.href.replace('/ville/','/offline/');if(w)back.href+='&with='+w[1];ny.addEventListener('load',()=>ny.focus())</script></body></html>
