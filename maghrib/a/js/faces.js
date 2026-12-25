@@ -5,7 +5,7 @@ const P={
 juba:['Marble head, about the time he lived. Ny Carlsberg Glyptotek, Copenhagen','Juba_II_of_Mauretania_Ny_Carlsberg_Glyptotek_IN1591.jpg'],
 ptolemy:['Marble head, 1st century. Louvre, Paris','Ptolemy_of_Mauretania_Louvre_Ma1887.jpg'],
 caligula:['Marble bust, 1st century. Ny Carlsberg Glyptotek, Copenhagen','Caligula.Carlsberg_Glyptotek.(cropped).jpg'],
-ismail:['Engraving by Gaspar Bouttats, 17th century. He may never have seen him','Mulley_Ismael,_PA01728.jpg'],
+ismail:['Engraving by Gaspar Bouttats, 17th century. The engraver probably never saw him','Mulley_Ismael,_PA01728.jpg'],
 rashid:['French engraving, 17th century. Drawn in Paris, not from life','Cherif_Muley-Arxid.png'],
 mansur:['Engraving in André Thevet\'s book of famous men, Paris 1584','Ahmad_al-Mansur_by_André_Thevet.png'],
 sebast:['Painted by Cristóvão de Morais, about 1571 to 1574','Sebastião_de_Portugal,_c._1571-1574_-_Cristóvão_de_Morais_(Google_Art_Project).jpg'],

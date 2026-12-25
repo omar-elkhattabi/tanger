@@ -288,3 +288,7 @@ button:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
 .fc.top:not(#_a):not(#_b){float:right;width:112px;height:134px;margin:0 0 10px 14px}.fc.top.coin:not(#_a):not(#_b){height:112px}
 .pick .acts button:not(#_a),.modal.pick .acts button:not(#_a){align-items:center!important;text-align:center!important}
 body:has(.modal) #toast:not(#_a){bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important}
+#mrc:not(#_a){position:absolute;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top));margin:0;padding:6px 14px;background:rgba(27,14,9,.92);border:1px solid #94693a;font-size:16px;white-space:nowrap;color:#f3e3c0;z-index:3}.deploy #mrc{display:none}
+@media(max-width:700px){#acts{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:480px){.deploy #go,#mrc:not(#_a){left:auto;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));bottom:auto;transform:none}.deploy #go{font-size:16px;padding:9px 16px}#mrc:not(#_a){max-width:226px;text-align:left;white-space:normal;font-size:14px;line-height:1.25}#bt #acts{grid-auto-columns:56px}}
+@media(max-height:480px){.tt{width:470px;padding:18px 56px 66px}.tt h1{font-size:38px;margin:0 0 6px}.tt .ml{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.tt .ml button{min-height:46px}}

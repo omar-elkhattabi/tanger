@@ -14,7 +14,7 @@ export const tactics={
  lie(u){const s=this;s.stop(u);u.wait=true;u.raid=false;u.atk=null;if(foot(u.d)&&u.form!=='loose'&&u.cov<.3&&u.d.k!=='pike')s.setForm(u,'loose')},
  // called for units that wait or harry
  little(u){const s=this,d=u.d;if(u.rout||u.gone)return;const e=s.enemyNear(u,900);
-  if(u.wait){if(u.moving)return;if(!e)return;const T=d.k==='rifle'||d.k==='mg'?d.R*.42:d.R&&d.k!=='skirm'?d.R*.62:d.k==='skirm'?26:d.h?80:30;if(e.d<T||u.recent>1||e.d<60&&u.seen&&e.e.atk===u){u.wait=false;s.springing=1;if(d.R&&u.ammo>=1&&d.k!=='gen')u.fire=true;else s.order(u,{k:'atk',u:e.e,run:true})}return}
+  if(u.wait){if(u.moving)return;if(!e)return;const T=u.openAt?u.openAt:d.k==='rifle'||d.k==='mg'?d.R*.42:d.R&&d.k!=='skirm'?d.R*.62:d.k==='skirm'?26:d.h?80:30;if(e.d<T||u.recent>1||e.d<60&&u.seen&&e.e.atk===u){u.wait=false;s.springing=1;if(d.R&&u.ammo>=1&&d.k!=='gen')u.fire=true;else s.order(u,{k:'atk',u:e.e,run:true})}return}
   if(!u.raid||!e)return;const w=e.e,D=e.d,near=(d.k==='rifle'?70:d.k==='gun'||d.k==='miss'?40:d.h?28:20)*(w.d.h&&!d.h?1.9:1);if(u.eng>.4)return;
   if(D<near||u.eng>.05||u.fat>78&&D<near*2.4){if(u.cur&&u.cur.k==='mv'&&u.away)return;const h=s.haven(u,d.h?120:75,{from:w,away:1,cover:.8,high:.5,dead:u.ammo<1||u.fat>60,n:44});u.away=1;s.order(u,{k:'mv',x:h.x,z:h.z,run:true,yaw:Math.atan2(w.cx-h.x,w.cz-h.z)})}
   else if(u.ammo>=1&&D>d.R*.92&&!u.cur&&u.fat<55){u.away=0;const h=s.haven(u,Math.min(90,D-d.R*.7),{from:w,keep:d.R*.8,cover:.7,high:.5,n:44});s.order(u,{k:'mv',x:h.x,z:h.z,run:!!d.h,yaw:Math.atan2(w.cx-h.x,w.cz-h.z)})}
