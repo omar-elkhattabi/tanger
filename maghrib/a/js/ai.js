@@ -3,7 +3,10 @@ import {mounted,ranged,FORMS} from './sim.js';
 import {clamp} from './gfx.js';
 export class Commander{
  constructor(sim,side,o={}){this.s=sim;this.side=side;this.atk=!!o.atk;this.siege=o.siege;this.skill=o.skill??1;this.t=o.delay||0;this.started=false;this.phase='open';this.modern=o.modern}
- step(dt){this.t-=dt;if(this.t>0)return;this.t=1.4+this.s.R()*.5;const s=this.s,me=s.units.filter(u=>u.side===this.side&&!u.gone&&!u.rout&&u.ai),en=s.units.filter(u=>u.side!==this.side&&!u.gone&&!u.rout);if(!me.length||!en.length)return;
+ step(dt){this.t-=dt;if(this.t>0)return;this.t=1.4+this.s.R()*.5;const s=this.s;
+  // men holding a town do not stand by: without orders they answer whoever breaks in or stands on the square
+  if(this.siege&&!this.atk&&s.walls&&s.flagPt){const F=s.flagPt,inn=s.units.filter(e=>e.side!==this.side&&!e.gone&&!e.rout&&s.walls.inside(e.cx,e.cz));if(inn.length)for(const u of s.units){if(u.side!==this.side||u.ai||u.gone||u.rout||u.cur||u.eng>.08||u.gen||u.d.k==='art'||u.held)continue;const near=inn.map(e=>[Math.hypot(e.cx-u.cx,e.cz-u.cz),e]).sort((a,b)=>a[0]-b[0])[0],sq=inn.find(e=>Math.hypot(e.cx-F.x,e.cz-F.z)<34),sh=['miss','gun','skirm'].includes(u.d.k)&&u.ammo>3;if(sh&&near[0]>22)continue;const t=near[0]<60?near[1]:sq;if(t)s.order(u,{k:'atk',u:t,run:true})}}
+  const me=s.units.filter(u=>u.side===this.side&&!u.gone&&!u.rout&&u.ai),en=s.units.filter(u=>u.side!==this.side&&!u.gone&&!u.rout);if(!me.length||!en.length)return;
   const pow=L=>L.reduce((a,u)=>a+u.men.length*(u.d.a+u.d.d+u.d.g+(u.d.R?u.d.G*.4:0))/60,0);const mine=s.units.filter(u=>u.side===this.side&&!u.gone&&!u.rout),pm=pow(mine),pe=pow(en);
   const C={x:0,z:0},E={x:0,z:0};let n=0;for(const u of mine){C.x+=u.cx;C.z+=u.cz;n++}C.x/=n;C.z/=n;n=0;for(const u of en){E.x+=u.cx;E.z+=u.cz;n++}E.x/=n;E.z/=n;const D=Math.hypot(E.x-C.x,E.z-C.z),dir=Math.atan2(E.x-C.x,E.z-C.z);
   if(!this.atk){ // a defender stands, unless it is being shot apart or the enemy is ruined
@@ -27,10 +30,10 @@ export class Commander{
    // foot
    const cav=mounted(e.d)&&q<75&&!e.rout;if(cav&&['spear','pike'].includes(d.k)&&u.form==='line'&&!u.cur?.k){s.setForm(u,'wall')}else if(!cav&&u.form==='wall'&&this.atk)s.setForm(u,'line');
    if(this.siege&&!this.atk){if(q<34||q<70&&s.walls.inside(e.cx,e.cz))s.order(u,{k:'atk',u:e});continue}
-   if(this.siege&&this.atk){const W=s.walls,p=s.flagPt;const br=W.segs.filter(g=>g.broken);const guns=mine.some(v=>v.d.k==='art'&&v.ammo>3);if(guns&&!br.length&&s.t<150){if(!u.cur&&q>150)s.order(u,{k:'mv',x:u.cx+Math.sin(dir)*20,z:u.cz+Math.cos(dir)*20,yaw:dir});continue}
+   if(this.siege&&this.atk){const W=s.walls,p=s.flagPt;const br=W.segs.filter(g=>g.broken);const guns=mine.some(v=>v.d.k==='art'&&v.ammo>3);if(guns&&!br.length&&s.t<100){if(!u.cur&&q>150)s.order(u,{k:'mv',x:u.cx+Math.sin(dir)*20,z:u.cz+Math.cos(dir)*20,yaw:dir});continue}
      if(q<38&&W.inside(u.cx,u.cz)===W.inside(e.cx,e.cz)){s.order(u,{k:'atk',u:e,run:true});continue}if(!u.cur||s.R()<.06){if(br.length){const g=br[u.i%br.length],sg=W.inside(u.cx,u.cz)?1:-1;if(sg<0){s.order(u,{k:'mv',x:g.cx+g.nx*14,z:g.cz+g.nz*14,run:true,files:9});s.order(u,{k:'mv',x:g.cx-g.nx*24,z:g.cz-g.nz*24,run:true},1);s.order(u,{k:'mv',x:p.x,z:p.z},1);continue}}s.order(u,{k:'mv',x:p.x+(s.R()-.5)*30,z:p.z+(s.R()-.5)*20})}continue}
-   const strike=this.atk?85:48;if(q<strike){const tg=this.foe(u,en.filter(e=>e.seen!==false))||e;if(!u.cur||u.cur.k!=='atk'||s.R()<.08)s.order(u,{k:'atk',u:tg});}
-   else if(this.atk&&!u.cur){const hold=mine.some(v=>ranged(v.d)&&v.ammo>v.d.A*.55&&v.tgt&&['miss','gun'].includes(v.d.k))&&q<150&&s.t<110;if(!hold){const lead=Math.min(...mine.filter(v=>!mounted(v.d)).map(v=>Math.hypot(E.x-v.cx,E.z-v.cz)));const my=Math.hypot(E.x-u.cx,E.z-u.cz);const k=my<lead+12?46:78;s.order(u,{k:'mv',x:u.cx+Math.sin(dir)*k,z:u.cz+Math.cos(dir)*k,yaw:dir})}}}}
+   const strike=this.atk?105:48;if(q<strike){const tg=this.foe(u,en.filter(e=>e.seen!==false))||e;if(!u.cur||u.cur.k!=='atk'||s.R()<.08)s.order(u,{k:'atk',u:tg,run:this.atk&&q<42});}
+   else if(this.atk&&!u.cur){const hold=mine.some(v=>ranged(v.d)&&v.ammo>v.d.A*.55&&v.tgt&&['miss','gun'].includes(v.d.k))&&q<120&&s.t<62;if(!hold){const lead=Math.min(...mine.filter(v=>!mounted(v.d)).map(v=>Math.hypot(E.x-v.cx,E.z-v.cz)));const my=Math.hypot(E.x-u.cx,E.z-u.cz);const k=my<lead+12?46:78;s.order(u,{k:'mv',x:u.cx+Math.sin(dir)*k,z:u.cz+Math.cos(dir)*k,yaw:dir})}}}}
  // once the wall is open everyone goes in: outside, through the gap, then for the flag
  storm(u,s){const W=s.walls,br=W.segs.filter(g=>g.broken),d=u.d,p=s.flagPt,shoots=['gun','miss'].includes(d.k);if(!br.length||s.t<(shoots?120:75))return false;const e=s.enemyNear(u,400),into=W.inside(u.cx,u.cz);
   if(into){if(e&&e.d<(shoots?34:60)&&W.inside(e.e.cx,e.e.cz)){if(!u.cur||u.cur.k!=='atk'){s.order(u,{k:'atk',u:e.e,run:true});if(shoots&&u.ammo<2)u.melee=1}}else if(!u.cur&&Math.hypot(u.cx-p.x,u.cz-p.z)>14)s.order(u,{k:'mv',x:p.x+(s.R()-.5)*22,z:p.z+(s.R()-.5)*22,run:true});return true}

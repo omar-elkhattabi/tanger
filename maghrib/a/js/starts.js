@@ -32,7 +32,7 @@ lobo:{y:1909,s:['rif','spa'],f:{rif:{n:'Riffian tribes',lead:'Mohammed Amezian',
 bouothman:{y:1912,s:['hib','fra']},
 herri:{y:1914,s:['amz','fra'],f:{hib:{only:'agadir noun saguia'},fra:{add:'marrakesh essaouira taza'}}},
 abarran:{y:1921,s:['rif','spa']},annual:{y:1921,s:['rif','spa'],f:{spa:{lead:'Manuel Fernández Silvestre'}}},
-uarga:{y:1925,s:['rif','fra'],f:{jba:0,rif:{add:'drius chaouen ghomara'},spa:{lead:'Miguel Primo de Rivera'}},war:['rif spa','rif fra'],ally:['fra spa']},
+uarga:{y:1925,s:['rif','fra'],f:{jba:0,rif:{add:'chaouen ghomara'},spa:{lead:'Miguel Primo de Rivera'}},war:['rif spa','rif fra'],ally:['fra spa']},
 alhucemas:{y:1925,s:['rif','spa'],f:{jba:0,rif:{add:'chaouen ghomara'},spa:{lead:'Miguel Primo de Rivera'}},war:['rif spa','rif fra'],ally:['fra spa']},
 bougafer:{y:1933,s:['amz','fra'],f:{amz:{n:'Aït Atta',lead:'Assou Oubasslam',only:'draa'},hib:0,fra:{lead:'General Huré',add:'marrakesh essaouira agadir tinmel tadla taza sijilmasa tuat'},spa:{lead:'The High Commissioner',add:'ajdir saguia'}},war:['amz fra'],ally:['fra spa']}};
 const memo={};

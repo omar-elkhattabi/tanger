@@ -112,6 +112,7 @@ export class Field{
     vec3 det=a0.rgb*b.x+a1.rgb*b.y+a2.rgb*b.z+a3.rgb*b.w;vec3 dn=n0*b.x+n1*b.y+n2*b.z+n3*b.w;
     float lu=dot(det,vec3(.3,.59,.11));det=mix(vec3(lu),det,.6);det=mix(vec3(1.),det,1.25);det=max(det,.12);float nr=1.-smoothstep(500.,2600.,d)*.75;det=mix(vec3(1.),det,nr);
     mac=pow(mac,vec3(1.38))*.50*ex;float ml=dot(mac,vec3(.3,.59,.11));mac=mix(vec3(ml),mac,1.);vec3 c=mac*det;c*=mix(vec3(1.),mix(vec3(1.02,.98,.92),vec3(.86,.97,.72),b.y),nr*.7);c*=.86+.28*ns(p*.018)*nr+.14*(1.-nr);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.08,1.,.9),b.z*.5+b.w*.25);
+    {float g1=texture(dA,vec3(mat2(.6,.8,-.8,.6)*p/143.,0.)).a,g2=texture(dA,vec3(p/47.+.21,1.)).a,g3=texture(dA,vec3(mat2(.8,.6,-.6,.8)*p/13.,0.)).a;float fb=ns(p*.026)*.46+g1*.34+g2*.34;float pt=smoothstep(.50,.68,fb)*nr*iN,pl=smoothstep(.50,.34,fb)*nr*iN;c=mix(c,c*vec3(.68,.73,.50),pt*.72);c=mix(c,c*vec3(1.13,1.07,.97),pl*.55);c*=1.-.42*pt*smoothstep(.50,.72,g3)*(1.-smoothstep(160.,420.,d));}
     float sh=smoothstep(2.6,.2,wP.y-sea);c=mix(c,c*vec3(1.25,1.18,1.02)+.03,sh*.6);c*=mix(1.,.5,smoothstep(.7,-.1,wP.y-sea));c*=mix(1.,.62,w.a*.5*iN);
     if(e<800.){vec4 q=texture2D(sc,p/1600.+.5);c=mix(c,c*vec3(.30,.27,.25),q.r*.85);c=mix(c,vec3(.10,.02,.015),q.g*.35);}
     diffuseColor.rgb=c*mix(.55,1.,gA)*mix(1.,.72+.56*(a0.a*b.x+a1.a*b.y+a2.a*b.z+a3.a*b.w),nr*.8);`)

@@ -52,7 +52,7 @@ Object.assign(Field.prototype,{
    #include <lights_pars_begin>
    #include <shadowmap_pars_fragment>
    #include <shadowmask_pars_fragment>
-   void main(){vec4 c=texture2D(t,vU);if(c.a<.45)discard;c.rgb/=c.a;vec3 al=c.rgb*c.rgb*mix(.75,1.3,vR);vec4 nn=texture2D(nt,vU);vec3 n=nn.xyz/max(nn.a,.3)*2.-1.;vec3 w=normalize(bx*n.x+by*n.y+bz*max(n.z,.1));float sh=getShadowMask();if(max(abs(vO.x),abs(vO.z))<1000.)sh*=texture2D(rN,vO.xz/2048.+.5).a;float d=max(dot(w,sun)*.72+.28,0.);vec3 V=normalize(vO-cameraPosition);float bk=pow(max(dot(V,sun),0.),3.);vec3 col=al*(sc*(d+bk*.5)*sh/PI*1.25+mix(vec3(.50,.40,.29),vec3(.56,.72,1.),w.y*.5+.5)*am*2./PI);gl_FragColor=vec4(col,1.);
+   void main(){vec4 c=texture2D(t,vU);if(c.a<.45)discard;c.rgb/=c.a;vec3 al=c.rgb*c.rgb*mix(.75,1.3,vR);${['dry','red','sand'].includes(s.look)?'al=mix(vec3(dot(al,vec3(.33))),al,.58)*vec3(1.12,1.,.82);':''}vec4 nn=texture2D(nt,vU);vec3 n=nn.xyz/max(nn.a,.3)*2.-1.;vec3 w=normalize(bx*n.x+by*n.y+bz*max(n.z,.1));float sh=getShadowMask();if(max(abs(vO.x),abs(vO.z))<1000.)sh*=texture2D(rN,vO.xz/2048.+.5).a;float d=max(dot(w,sun)*.72+.28,0.);vec3 V=normalize(vO-cameraPosition);float bk=pow(max(dot(V,sun),0.),3.);vec3 col=al*(sc*(d+bk*.5)*sh/PI*1.25+mix(vec3(.50,.40,.29),vec3(.56,.72,1.),w.y*.5+.5)*am*2./PI);gl_FragColor=vec4(col,1.);
    #include <fog_fragment>
    #include <tonemapping_fragment>
    #include <colorspace_fragment>

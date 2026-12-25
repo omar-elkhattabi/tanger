@@ -147,6 +147,8 @@ export class Sim{
    u.near=!!s.enemyNear(u,80)}}
  flee(u,dt){const s=this;if((s.tick+u.i)%10===0||u.fx_===undefined){let x=0,z=u.side===0?1:-1;if(s.sideZ)z=s.sideZ[u.side];x+=u.cx>0?.12:-.12;for(const e of s.units)if(e.side!==u.side&&!e.gone){const X=u.cx-e.cx,Z=u.cz-e.cz,D=Math.hypot(X,Z);if(D<90&&D>1){x+=X/D*(1-D/90)*.9;z+=Z/D*(1-D/90)*.9}}if(s.f.hasSea&&s.f.depth(u.cx+x*60,u.cz+z*60)>1){const t=x;x=z;z=-t*.2}const L=Math.hypot(x,z)||1;u.fx_=x/L;u.fz_=z/L}u.x=u.cx;u.z=u.cz;u.run=true;u.yaw=Math.atan2(u.fx_,u.fz_);u.fat=Math.min(100,u.fat+dt*.3)}
  judge(){if(this.over)return;const c=[0,1].map(k=>this.units.filter(u=>u.side===k&&!u.gone&&!u.rout).length);if(!c[0]||!c[1]){this.over={w:c[0]?0:c[1]?1:-1};return}
+  // decided: one side has only its general, guns or a handful of men left
+  const st=[0,1].map(k=>{let m=0,n=0,r=0;for(const u of this.units)if(u.side===k){n+=u.n0;if(!u.gone&&!u.rout){r+=u.men.length;if(!u.gen&&!u.guns.length)m+=u.men.length}}return{m,n,r}});this.dec=this.dec||[0,0];for(const k of[0,1]){const lost=st[k].m<st[k].n*.07&&st[1-k].m>st[k].r*2.2;this.dec[k]=lost?this.dec[k]+1:0;if(this.dec[k]>=9){for(const u of this.units)if(u.side===k&&!u.gone)u.rout=u.rout||1;this.over={w:1-k,gone:1};return}}
   if(this.flagPt&&this.walls){const p=this.flagPt,a=this.walls.side;let A=0,D=0;for(const u of this.units)if(!u.gone&&!u.rout&&Math.hypot(u.cx-p.x,u.cz-p.z)<34)u.side===a?D++:A++;p.hold=A&&!D?(p.hold||0)+1:Math.max(0,(p.hold||0)-1);if(p.hold>=45)this.over={w:1-a}}}
  wallCheck(w){if(w.hp<=0&&!w.broken){w.broken=true;this.fx.push({k:'breach',x:w.cx,z:w.cz,y:this.f.h(w.cx,w.cz),w});for(const u of this.units)if(u.side===this.walls.side)u.mor-=7}}
 }

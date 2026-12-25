@@ -277,3 +277,14 @@ button:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
 #res,#kp .kc,#kp #mis:not(#_a),#low #adv{background-color:#1f110b!important}#res{background:#1f110b}
 .ku span{hyphens:auto;overflow-wrap:anywhere;font-size:12px}
 .ku span{overflow-wrap:normal!important;hyphens:none!important;font-size:11.4px!important;letter-spacing:-.01em}
+
+/* faces that survive */
+.fc:not(#_a):not(#_b){display:block;float:left;width:74px;height:89px;min-height:0;padding:0!important;margin:2px 12px 4px 0;border:1px solid #a87a3c!important;border-image:none!important;background:#120a06!important;overflow:hidden;cursor:pointer}.fc img{width:100%;height:100%;object-fit:cover;display:block}.fc.coin:not(#_a):not(#_b){height:74px;border-radius:50%}.fc.kf:not(#_a):not(#_b){width:68px;height:80px;margin:0;float:none;flex:none}.fc.kf.coin:not(#_a):not(#_b){height:68px}.who>div{display:flow-root}
+.fbig{display:grid;place-items:center;margin:4px 0 12px}.fbig img{width:auto;max-width:min(100%,400px);height:auto;max-height:56vh;object-fit:contain;border:1px solid #a87a3c;box-shadow:0 6px 24px rgba(0,0,0,.5)}.fbig.coin img{border-radius:50%;border:0}
+.kd3{width:40px!important;height:48px!important;object-fit:cover;object-position:50% 20%;border:2px solid;flex:none}
+.bgs button.hf{display:flow-root}.bgs button.hf>img{float:right;width:84px;height:100px;object-fit:cover;margin:0 0 6px 10px;border:1px solid #a87a3c}
+@media(max-height:480px){.fbig img{max-height:44vh}}
+.bgs button.hf>em,.bgs button.hf>b,.bgs button.hf>span,.bgs button.hf>small{display:block}
+.fc.top:not(#_a):not(#_b){float:right;width:112px;height:134px;margin:0 0 10px 14px}.fc.top.coin:not(#_a):not(#_b){height:112px}
+.pick .acts button:not(#_a),.modal.pick .acts button:not(#_a){align-items:center!important;text-align:center!important}
+body:has(.modal) #toast:not(#_a){bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important}
