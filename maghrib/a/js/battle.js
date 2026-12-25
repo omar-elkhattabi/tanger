@@ -53,7 +53,7 @@ export class Battle{
   s.makeBatches();s.pt=new FX.Particles(s.sc,isTouch?1500:2600);s.ms=new FX.Missiles(s.sc,isTouch?700:1500);s.pt.u.lit.value.set(s.f.P[1]).multiplyScalar(['over','misty'].includes(c.sky)?.75:1);s.lad=[];
   if(c.air){s.pl=FX.plane();s.pl.visible=false;s.sc.add(s.pl);s.airT=38}
   // camera
-  const sg=s.me?-1:1;s.fo=new V3(0,0,s.dep[s.me]-sg*22);s.tf=s.fo.clone();s.fit();s.dist=s.td;s.fo.copy(s.tf);s.yaw=s.ty=s.me?Math.PI:0;s.pit=s.tp=.30;if(s.sim.march){const m=s.sim.march,[x,z,a]=m.R.at(520);s.tf.set(x,0,z);s.fo.copy(s.tf);const P=s.un[1-m.side].filter(u=>!u.gen).map(u=>Math.sign((u.cx-x)*Math.cos(a)-(u.cz-z)*Math.sin(a))).reduce((p,q)=>p+q,0);const sd=P<0?-1:1;s.td=s.dist=isTouch&&innerWidth<innerHeight?230:185;s.yaw=s.ty=Math.atan2(Math.cos(a)*sd,-Math.sin(a)*sd);s.pit=s.tp=.42}
+  const sg=s.me?-1:1;s.fo=new V3(0,0,s.dep[s.me]-sg*22);s.tf=s.fo.clone();s.fit();s.dist=s.td;s.fo.copy(s.tf);s.yaw=s.ty=s.me?Math.PI:0;s.pit=s.tp=.20;if(s.sim.march){const m=s.sim.march,[x,z,a]=m.R.at(520);s.tf.set(x,0,z);s.fo.copy(s.tf);const P=s.un[1-m.side].filter(u=>!u.gen).map(u=>Math.sign((u.cx-x)*Math.cos(a)-(u.cz-z)*Math.sin(a))).reduce((p,q)=>p+q,0);const sd=P<0?-1:1;s.td=s.dist=isTouch&&innerWidth<innerHeight?230:185;s.yaw=s.ty=Math.atan2(Math.cos(a)*sd,-Math.sin(a)*sd);s.pit=s.tp=.42}
   if(window.PMREM!==0){}
   G.R.toneMappingExposure=1;{const h=s.f.hz,q=s.f.P[2];SKYC.value[0].set(h.r*.85,h.g*.95,h.b*1.15).multiplyScalar(1.1*q);SKYC.value[1].set(.34,.26,.18).multiplyScalar(q)}G.R.shadowMap.enabled=!!Q.shadow;prog?.(.9,'To your places');
   s.portraits();s.ui();s.input();s.phase='deploy';s.frame(0,true);prog?.(1,'');
