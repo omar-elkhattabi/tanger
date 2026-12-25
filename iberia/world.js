@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=60';
+import {Post} from './post.js?v=61';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
@@ -186,7 +186,7 @@ const SETT=`uniform vec2 uFo;uniform float uLu;
 vec4 setts(vec2 q,float w,float h){float r=floor(q.y/h),o=h12(vec2(r,3.));vec2 u=vec2(q.x/w+o,q.y/h);vec2 id=vec2(floor(u.x),r),f=fract(u);float jx=(h12(id+7.)-.5)*.16;vec2 e=min(f,1.-f)*vec2(w,h);float d=min(e.x,e.y)-.004*jx;return vec4(d,h12(id),f-.5);}
 `;
 const groundMat=road=>hook(new T.MeshStandardMaterial({roughness:.95}),{key:'g'+road+(CF?.wild||''),head:'#define ROAD '+(road?1:0)+`
-uniform float uSea;uniform sampler2D uS,uA,uAn,uP,uPn,uG,uGn,uW;uniform highp sampler2DArray uRk;vec3 gN;float gR;\n`+GROUND+SETT,uni:{uRk:{value:RKT},uFo:{value:new T.Vector2(...(CF?.fount||[0,0]))},uLu:{value:CF?.fount?1:0},uSea:{value:(D.sea??-999)+.35},uS:{value:surf},uW:{value:wear_||wear},uA:{value:asph},uAn:{value:asphn},uP:{value:pave},uPn:{value:paven},uG:{value:grass},uGn:{value:grassn}},
+uniform float uSea;uniform sampler2D uS,uA,uAn,uP,uPn,uG,uGn,uW;uniform highp sampler2DArray uRk;vec3 gN;float gR;\n`+GROUND+SETT,uni:{uRk:{value:RKT},uFo:{value:new T.Vector2(...(CF?.fount||[0,0]))},uLu:{value:CF?.wild?0:.55},uSea:{value:(D.sea??-999)+.35},uS:{value:surf},uW:{value:wear_||wear},uA:{value:asph},uAn:{value:asphn},uP:{value:pave},uPn:{value:paven},uG:{value:grass},uGn:{value:grassn}},
  frag:{'#include <map_fragment>':`vec2 p=vW.xz;vec2 su=vec2((p.x+uSC.x)/(2.*uSC.x),1.-(p.y+uSC.y)/(2.*uSC.y));vec3 sf=texture2D(uS,su).rgb;float n1=vn(p*.35),n2=vn(p*.07+9.),n3=vn(p*2.3);vec3 c,nn;
 #if ROAD==1
  vec3 wr=texture2D(uW,shUv(p)).rgb;float nr=1.-smoothstep(7.,26.,distance(vW,cameraPosition));vec3 t1=texture2D(uA,p*.42).rgb,t2=texture2D(uA,p.yx*.17+.3).rgb;c=mix(t2,t1,.45+.4*nr);float al=dot(c,vec3(.333));nn=mix(texture2D(uAn,p.yx*.17+.3).rgb,texture2D(uAn,p*.42).rgb,.6+.4*nr)*2.-1.;
