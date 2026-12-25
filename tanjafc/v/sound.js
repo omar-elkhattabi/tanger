@@ -21,3 +21,7 @@ export const rim = v => { const k = Math.min(1, v/6); for (const [f, a, d] of [[
 export const board = v => { const k = Math.min(1, v/6); thud(170, .25 + .3*k, .10); hiss(900, 2, .16*k, .07); };
 export const swish = () => { hiss(2600, .7, .30, .16); hiss(1300, .8, .20, .30, 'bandpass', .05); };
 export const squeak = () => { hiss(3100 + Math.random()*900, 14, .10, .07); };
+export const click = v => { const k = Math.min(1, v/5); if (k < .004) return; hiss(4200, 3.2, .55*Math.pow(k, .7), .018); thud2(2350, .16*Math.pow(k, .8), .030); thud2(3900, .09*k, .018); };
+export const cushion = v => { const k = Math.min(1, v/4); if (k < .02) return; thud(118, .42*k, .09); hiss(300, .8, .20*k, .06); };
+export const drop = () => { thud(150, .45, .10); setTimeout(() => { thud(96, .40, .16); hiss(260, .9, .18, .16); }, 120); };
+export const cue = v => { const k = Math.min(1, v/7); hiss(2100, 1.4, .20 + .35*k, .028); thud(310, .14 + .22*k, .045); };
