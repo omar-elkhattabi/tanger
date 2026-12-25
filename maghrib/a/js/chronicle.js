@@ -267,6 +267,7 @@ const OLD=[
  b:F('Spain','spain20',0xb7822c,'General Silvestre',['sp_conscript','sp_conscript','sp_conscript','sp_conscript','sp_conscript','sp_conscript','regulares','alcantara','fr75','mg']),
  x:['Igueriben fell yesterday, its last men having drunk vinegar, ink and worse. Five thousand soldiers are packed into the camp at Annual with one road out through the gorge of Izumar.','General Silvestre has ordered a retreat and it has started badly. You have about 3,000 rifles on the heights.'],
  tip:'You are outnumbered but above them. Let the head of the column come deep into the gorge, then break it. Once one battalion runs, the rest follow.',
+ tipb:'Keep the column moving. Send the Alcántara cavalry uphill at the nearest riflemen, and turn a battalion to fire while the others pass.',
  w:'a',r:'The retreat became a rout that did not stop for 100 kilometres. Silvestre died that day. In under three weeks Spain lost between 8,000 and 13,000 men and every post up to Melilla, where Abd el-Krim stopped. After Monte Arruit surrendered on 9 August, most of its garrison was killed. The Alcántara cavalry died covering the road.',
  alt:'Silvestre holds the pass and marches on. There is no Republic of the Rif, no dictatorship in Madrid in 1923, and perhaps no civil war in 1936.',camp:'rif',
  q:['Where did Abd el-Krim halt after Annual?','Outside Melilla','At Tetouan','At Fez']},

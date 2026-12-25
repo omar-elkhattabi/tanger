@@ -79,7 +79,7 @@ export class Sim{
   if(n){if(!u.seen||(u.fresh||0)>s.t)s.spring(u,e);u.ammo=Math.max(0,u.ammo-n/Math.max(1,u.men.length));u.shots+=n}}
  fireOne(u,i,e,D){const s=this,d=u.d,sm=['gun','rifle','mg','hacav'].includes(d.k)&&d.G>30;if(!e.men.length)return;const j=e.men[s.R()*e.men.length|0],dx=s.px[j]-s.px[i],dz=s.pz[j]-s.pz[i],r=Math.hypot(dx,dz);s.setClip(i,CLIP.shoot);s.yaw[i]=Math.atan2(dx,dz);
   const cov=s.f.cover(s.px[j],s.pz[j]),up=clamp((s.y[i]-s.y[j])/40,-.18,.22);let p=d.P*((u.amb||0)>s.t?1.28:1)*(1.12-.72*(r/d.R)**1.3)*(1-cov*.75)*(1+up)*(1-u.fat*.0025)*(1+u.xp*.05);
-  p=Math.min(.95,p*(u.skill||1));if(s.march)p*=e.mar&&!e.rout?.135:.36;if(e.form==='loose')p*=.62;if(e.d.stealth&&!e.moving)p*=.72;if(e.moving&&mounted(e.d))p*=.7;if(mounted(d)&&u.moving)p*=.7;if(e.crew)p*=.6;if(s.walls&&s.onWall(j))p*=.42;
+  p=Math.min(.95,p*(u.skill||1));if(s.march)p*=e.mar&&!e.rout?.135:.40;if(e.form==='loose')p*=.62;if(e.d.stealth&&!e.moving)p*=.72;if(e.moving&&mounted(e.d))p*=.7;if(mounted(d)&&u.moving)p*=.7;if(e.crew)p*=.6;if(s.walls&&s.onWall(j))p*=.42;
   const face=Math.cos(s.yaw[j]-Math.atan2(-dx,-dz)),sh=!sm&&['inf','spear'].includes(e.d.k)?(face>.3?(e.form==='wall'?.72:.5):.05):0;p*=1-sh;
   const tof=sm?r/520:r/(d.k==='skirm'||r<60&&d.G>16&&d.R<60?24:42)+.05,hit=s.R()<p,ex=hit?s.px[j]:s.px[j]+(s.R()-.5)*7,ez=hit?s.pz[j]:s.pz[j]+(s.R()-.5)*7;
   s.shots.push({t:s.t+.42+tof,j:hit?j:-1,g:d.G*(.75+s.R()*.5),ap:sm?.75:d.k==='miss'&&d.G>20?.55:.15,u,x:ex,z:ez});

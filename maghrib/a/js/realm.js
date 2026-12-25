@@ -10,7 +10,7 @@ const _inc=World.prototype.income,_up=World.prototype.upkeep,_ci=World.prototype
 const allies=(w,k)=>Object.keys(w.f[k]?.ally||{}).filter(j=>j!==w.me&&w.f[j]&&!w.f[j].dead);
 export const realm={
  startRealm(){const s=this,f=s.f[s.me],my=s.cities(s.me);for(const c in s.c){const q=s.c[c],w=s.M.cities[c].w;if(q.lv)continue;q.lv=clamp(Math.round(w),1,4);q.b.gov=0;q.b.gran=w>2?1:0}f.tax=1;f.debt=f.debt||0;f.unpaid=0;const n=my.length,A=s.armies(s.me);for(const a of A)a.g.tr=a.g.tr||s.trait();
-  f.gold=Math.round((1500+n*75)/50)*50;for(const c of my)c.ord=clamp(70+[0,8,18][c.b.learn]-Math.min(16,Math.max(0,n-14)*.7),40,80);f.eff=1;f.fb=0;const L=s.ledger();const want=L.pay*1.08+L.court+160;f.eff=clamp((want-120)/Math.max(1,L.towns),.55,1.45);f.own=Math.max(120,Math.round((want-L.towns*f.eff)/10)*10);f.fb=(4+n*.5-s.grain().net)/Math.max(1,n)},
+  f.gold=Math.round((1500+n*75)/50)*50;for(const c of my)c.ord=clamp(70+[0,8,18][c.b.learn]-Math.min(16,Math.max(0,n-14)*.7),40,80);f.eff=1;f.fb=0;const L=s.ledger();const want=L.pay*1.0+L.court+70;f.eff=clamp((want-120)/Math.max(1,L.towns),.55,1.45);f.own=Math.max(120,Math.round((want-L.towns*f.eff)/10)*10);f.fb=(4+n*.5-s.grain().net)/Math.max(1,n)},
  trait(){const K=Object.keys(TRAIT);return K[Math.random()*K.length|0]},
  // money ---------------------------------------------------------------------
  cityIncome(c){const q=this.c[c];let v=_ci.call(this,c);if(q.sg)v*=.15;if(q.o===this.me){const f=this.f[this.me];v*=TAX[f.tax??1][1]*(f.eff||1);if(f.deb>0)v*=.88}return Math.round(v*(q.lv?1+(q.lv-Math.min(4,Math.max(1,Math.round(this.M.cities[c].w))))*.22:1))},

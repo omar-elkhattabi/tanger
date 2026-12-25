@@ -8,6 +8,6 @@ export function dialog(html,btns,cls=''){return new Promise(ok=>{const d=documen
 let tt;export function toast(s,ms=2600){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
 export const store={get(k,d){try{return JSON.parse(localStorage.getItem('maghrib.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('maghrib.'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('maghrib.'+k)}catch{}}};
 export const roman=n=>['','I','II','III','IV','V'][n]||n;
-export const yr=y=>{const f=Math.floor(y);return f<=0?(f<-3000?`${Math.round(-f/100)*100} BC`:`${f<0?-f:1} BC`):f<1000?`AD ${f}`:`${f}`};
+export const yr=y=>{const f=Math.floor(y);return f<=-10000?`${(Math.round(-f/1000)*1000+(f>-20000?0:0)).toLocaleString('en')} years ago`:f<=0?(f<-3000?`${Math.round(-f/100)*100} BC`:`${f<0?-f:1} BC`):f<1000?`AD ${f}`:`${f}`};
 // the season of the year, always read from the date itself
-export const ssn=w=>{const f=((w.year%1)+1.001)%1;return w.C.step===.25?['Winter','Spring','Summer','Autumn'][Math.floor(f*4+.02)%4]:f>=.49?'Autumn':'Spring'};
+export const ssn=w=>{if(w.year<-10000)return'About';const f=((w.year%1)+1.001)%1;return w.C.step===.25?['Winter','Spring','Summer','Autumn'][Math.floor(f*4+.02)%4]:f>=.49?'Autumn':'Spring'};

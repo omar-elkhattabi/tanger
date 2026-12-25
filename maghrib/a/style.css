@@ -347,3 +347,6 @@ button:not(#_a):not(#_b):not(#_c):not(#_d):not(.fc):is(.main,#go),#knav #endt:no
 .chs button span:not(#_a){color:var(--dm)}.chs .bat svg{color:var(--ac)}
 #bt:not(.x)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(6,7,9,.42) 100%),linear-gradient(rgba(6,7,9,.34),transparent 22%)}
 #mini{filter:saturate(.62) brightness(.82) contrast(1.06)}
+#bt:has(#mrc):not(#_a) #news{top:calc(108px + env(safe-area-inset-top))}@media(max-height:480px){#bt:has(#mrc):not(#_a) #news{top:calc(62px + env(safe-area-inset-top))}}
+#hint b{color:#f6e7c2;display:inline-block;margin-bottom:6px}
+.qz fieldset:not(#_a),#qz fieldset:not(#_a){display:block;padding:14px 0 0}.qz legend,#qz legend{float:left;width:100%;padding:0 0 8px}.qz fieldset button:not(#_a),#qz fieldset button:not(#_a){width:100%;margin:0 0 6px;clear:both}
