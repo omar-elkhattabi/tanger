@@ -151,7 +151,7 @@ export class Human {
     const bones = J.map(() => new T.Bone()); bones.forEach((b, i) => { if (i) bones[PAR[i]].add(b); b.position.set(...(i ? OFF[i] : J[0])); b.matrixAutoUpdate = true; });
     this.bones = bones; this.g = new T.Group(); this.g.add(bones[0]); this.skel = new T.Skeleton(bones, J.map(p => new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2])));
     this.body = this.mesh(geo('body'), this.mb = new T.MeshStandardMaterial({ normalMap:A.norm, roughnessMap:A.rough, roughness:1, envMapIntensity:1 }));
-    this.head = this.mesh(geo('h0'), this.mh = new T.MeshStandardMaterial({ roughness:.58 })); this.hair = this.mesh(geo('h1o'), this.mo = new T.MeshStandardMaterial({ roughness:.75, alphaTest:.45, side:T.DoubleSide })); this.hair.visible = false; this.pose = new Pose();
+    this.cut = { value:0 }; this.mb.onBeforeCompile = s => { s.uniforms.cut = this.cut; s.vertexShader = 'varying vec3 vBd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBd=position;'); s.fragmentShader = 'uniform float cut;varying vec3 vBd;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if(cut>0.&&(abs(vBd.x)<cut&&vBd.y>.98||cut>5.&&abs(vBd.x)>.29)) discard;\n#include <map_fragment>'); }; this.head = this.mesh(geo('h0'), this.mh = new T.MeshStandardMaterial({ roughness:.58 })); this.hair = this.mesh(geo('h1o'), this.mo = new T.MeshStandardMaterial({ roughness:.75, alphaTest:.45, side:T.DoubleSide })); this.hair.visible = false; this.pose = new Pose();
   }
   mesh(g, m){ const s = new T.SkinnedMesh(g, m); s.bind(this.skel, new T.Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.g.add(s); return s; }
   async dress(p, team, side, crest, gk, lite, hoop){
@@ -159,7 +159,7 @@ export class Human {
     this.mb.map?.dispose(); this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024, hoop, team), 1, 8); this.mb.needsUpdate = true;
     const k = headOf(p), o = `h${k}o` in PP.parts, [m, n, op] = await Promise.all([img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null]); if (this.key !== key) return;
     const share = (i, s) => { if (!lite) return i._t || (i._t = tex(i, s)); if (i._l) return i._l; const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0, 512, 512); return i._l = tex(c, s); }; this.lite = lite; this.low = !!lite; this.k = k; this.body.geometry = hoop ? hoopGeo() : geo(lite ? 'bodyl' : 'body'); this.hoop = hoop; const nm = hoop ? hoopNorm() : A.norm; if (this.mb.normalMap !== nm) { this.mb.normalMap = nm; this.mb.needsUpdate = true; } this.head.geometry = geo('h' + k + (lite ? 'l' : '')); this.mh.map = share(m, 1); this.mh.normalMap = share(n, 0); this.mh.color.copy(headTone(k, p)); this.mh.needsUpdate = true;
-    this.hair.visible = !!o; if (o) { this.hair.geometry = geo(`h${k}o`); this.mo.map = share(op, 1); this.mo.needsUpdate = true; this.mo.color.copy(this.mh.color); }
+    this.hasHair = !!o; this.hair.visible = !!o; if (o) { this.hair.geometry = geo(`h${k}o`); this.mo.map = share(op, 1); this.mo.needsUpdate = true; this.mo.color.copy(this.mh.color); }
     this.g.scale.setScalar(p.h/181*(1.0));
   }
   shade(k){ if (this.sk === k && this.sh === this.key) return; if (this.sh !== this.key) { this.sh = this.key; this.tone = this.mh.color.clone(); } this.sk = k; this.mb.color.setScalar(k); this.mh.color.copy(this.tone).multiplyScalar(k); this.mo.color.copy(this.mh.color); }
