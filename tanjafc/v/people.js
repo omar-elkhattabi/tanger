@@ -98,7 +98,7 @@ function gkKit(n){ const y = n === 2; return { kind:2, c: y ? ['#2c6b57', '#2357
 /* ---------- which head ---------- */
 const HEAD = { 'Messi':3, 'Ronaldinho':1, 'Puyol':6, 'Cruyff':3, 'Iniesta':12, 'Xavi':2, 'Piqué':15, 'Neymar':8, 'Marcelo':5, 'Zidane':13, 'Modrić':4, 'Kroos':14, 'Cristiano':8, 'Bale':4, 'Benzema':7, 'Ramos':16, 'Bergkamp':14, 'Petit':14, 'Pirès':16, 'Ljungberg':10, 'Hakimi':7, 'Ounahi':5, 'Amrabat':13, 'Brahim Díaz':8, 'Bounou':16, 'Dida':11, 'Nesta':4, 'Pirlo':4, 'Maldini':16, 'Beckham':14, 'Rooney':10, 'Cantona':2, 'Scholes':10, 'Gerrard':0, 'Torres':14, 'Salah':5, 'Van Dijk':1, 'Adams':12, 'Koeman':14, 'Dani Alves':7, 'Rivaldo':7, 'LeBron':11, 'Curry':7, 'Durant':11, 'Giannis':11, 'Dončić':0, 'Jokić':15, 'Gilgeous-Alexander':5, 'Edwards':7, 'Wembanyama':1, 'Tatum':7 };
 export function headOf(p){
-  if (p.n in HEAD) return HEAD[p.n]; const h = [...p.n].reduce((a, c) => a*31 + c.charCodeAt(0) >>> 0, 7), of = a => a[h % a.length];
+  if (p.hd != null) return p.hd; if (p.n in HEAD) return HEAD[p.n]; const h = [...p.n].reduce((a, c) => a*31 + c.charCodeAt(0) >>> 0, 7), of = a => a[h % a.length];
   if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : 11;
   if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? 11 : 7;
   if ('ly'.includes(p.hair)) return of([14, 3, 10]);
@@ -155,7 +155,7 @@ export class Human {
   }
   mesh(g, m){ const s = new T.SkinnedMesh(g, m); s.bind(this.skel, new T.Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.g.add(s); return s; }
   async dress(p, team, side, crest, gk, lite, hoop){
-    const key = p.n + team.code + side + (gk ? 'g' + gk : '') + (lite ? 'l' : '') + (hoop ? 'b' : ''); if (this.key === key) return; this.key = key; this.p = p;
+    const key = p.n + team.code + side + (gk ? 'g' + gk : '') + (lite ? 'l' : '') + (hoop ? 'b' : '') + (p.me ? [p.num, p.skin, p.hd, p.h].join() : ''); if (this.key === key) return; this.key = key; this.p = p;
     this.mb.map?.dispose(); this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024, hoop, team), 1, 8); this.mb.needsUpdate = true;
     const k = headOf(p), o = `h${k}o` in PP.parts, [m, n, op] = await Promise.all([img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null]); if (this.key !== key) return;
     const share = (i, s) => { if (!lite) return i._t || (i._t = tex(i, s)); if (i._l) return i._l; const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0, 512, 512); return i._l = tex(c, s); }; this.lite = lite; this.low = !!lite; this.k = k; this.body.geometry = hoop ? hoopGeo() : geo(lite ? 'bodyl' : 'body'); this.hoop = hoop; const nm = hoop ? hoopNorm() : A.norm; if (this.mb.normalMap !== nm) { this.mb.normalMap = nm; this.mb.needsUpdate = true; } this.head.geometry = geo('h' + k + (lite ? 'l' : '')); this.mh.map = share(m, 1); this.mh.normalMap = share(n, 0); this.mh.color.copy(headTone(k, p)); this.mh.needsUpdate = true;
