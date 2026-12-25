@@ -6498,14 +6498,16 @@ const SIM = (() => {
     if (p.kq) return; { const l = hyp(dx || 0, dz || 0); if (l > .1) p.kf = { x: dx/l, z: dz/l, t: .4 }; }   // open the body toward the target as he winds up
     const code = kind === "shot" ? 2 : kind === "lob" ? 3 : 1;
     if (p.gk && g.ballInHands === p.id && kind === "pass") { p.kq = { t: .34, run, code: 32 }; act(g, p, 32); return; }
+    if (p.gk && g.ballInHands === p.id && kind === "lob") { p.kq = { t: .46, run, code: 3, punt: 1 }; act(g, p, 34); return; }
     p.kq = { t: KW[kind], run, code }; act(g, p, code);
   }
-  function fireKick(g, p){ const q = p.kq; p.kq = null; if (g.ball.own !== p.id) return; q.run(); if (q.code === 32) { p.act = 32; p.actT = g.time - .34; } else if (p.act <= 3) p.act = q.code; }
+  function fireKick(g, p){ const q = p.kq; p.kq = null; if (g.ball.own !== p.id) return; q.run(); if (q.code > 31) { p.act = q.code; p.actT = g.time - (q.code === 32 ? .34 : .44); } else if (p.act <= 3) p.act = q.code; }
   function inCrossZone(g, p){ const d = dirOf(p.t); return Math.abs(p.z) > 12 && (goalX(p.t) - p.x)*d < 34 && (goalX(p.t) - p.x)*d > 2; }
   function humanBallAction(g, p, a){
     if (p.gk && a.k === "o") { queueKick(g, p, "lob", () => doPass(g, p, hyp(a.dx, a.dz) > .3 ? a.dx : dirOf(p.t), a.dz, "lob", Math.max(.7, a.pw)), dirOf(p.t), 0); return; }
     const toward = md => { if (md === "through") { const S = solveThrough(g, p, a.dx, a.dz, a.pw, null); if (S) return [S.x - p.x, S.z - p.z]; } const q = pickReceiver(g, p, a.dx, a.dz, md, a.pw); return q ? [q.x - p.x, q.z - p.z] : [a.dx, a.dz]; };
     if (a.k === "x") { const [x, z] = toward("pass"); queueKick(g, p, a.loft ? "lob" : "pass", () => doPass(g, p, a.dx, a.dz, "pass", a.pw, a.loft), x, z); }
+    else if (a.k === "tri" && p.gk && g.ballInHands === p.id) { const [x, z] = toward("through"); queueKick(g, p, "pass", () => doPass(g, p, a.dx, a.dz, "through", a.pw, true), x, z); if (p.kq) { p.kq.code = 33; p.kq.t = .44; act(g, p, 33); } }
     else if (a.k === "tri") { const [x, z] = toward("through"); queueKick(g, p, a.loft ? "lob" : "pass", () => doPass(g, p, a.dx, a.dz, "through", a.pw, a.loft), x, z); }
     else if (a.k === "sq") { const cz = inCrossZone(g, p), [x, z] = cz ? [goalX(p.t) - dirOf(p.t)*9 - p.x, -p.z] : toward("lob"); queueKick(g, p, "lob", () => inCrossZone(g, p) ? crossInto(g, p, a.pw, a.loft) : doPass(g, p, a.dx, a.dz, "lob", a.pw, a.loft), x, z); }
     else if (a.k === "o") queueKick(g, p, "shot", () => doShot(g, p, a.dx, a.dz, a.st === 1 ? Math.max(.4, Math.min(.5, a.pw)) : a.pw, a.st), goalX(p.t) - p.x, -p.z);
@@ -6751,7 +6753,7 @@ const SIM = (() => {
     p.hold += dt;
     const distG = hyp(gx - p.x, p.z), press = pressureOn(g, p);
     if (p.gk) { if (p.hold > (g.human?.[t] ? 3.2 : 1.2)) { let q = null, qs = -1e9; for (let i = t*11 + 1; i < t*11 + 11; i++) { const c = g.pl[i]; if (c.off) continue; const D = hyp(c.x - p.x, c.z - p.z); if (D < 8 || D > 40) continue; const sc = Math.min(5, laneOpen(g, t, p.x, p.z, c.x, c.z)) + Math.min(9, pressureOn(g, c))*.7 - D*.06; if (sc > qs) { qs = sc; q = c; } }
-        if (q && qs > 4.2) { if (!p.kq) queueKick(g, p, "pass", () => doPass(g, p, q.x - p.x, q.z - p.z, "pass", .5), q.x - p.x, q.z - p.z); } else doPass(g, p, d, (g.rnd() - .5)*.8, "lob", .8); } p.tx = p.x; p.tz = p.z; p.spd = 0; return; }
+        if (q && qs > 4.2) { if (!p.kq) queueKick(g, p, "pass", () => doPass(g, p, q.x - p.x, q.z - p.z, "pass", .5), q.x - p.x, q.z - p.z); } else if (!p.kq) { const a9 = (g.rnd() - .5)*.8; queueKick(g, p, "lob", () => doPass(g, p, d, a9, "lob", .8), d, a9); } } p.tx = p.x; p.tz = p.z; p.spd = 0; return; }
     p.think = (p.think || 0) - dt;
     // seconds until somebody can put a foot in
     let tt = 9; for (const q of g.pl) if (q.t !== t && !q.gk && !q.off && !(q.stun > 0)) { const ex = p.x - q.x, ez2 = p.z - q.z, D = hyp(ex, ez2), cl = ((q.vx - p.vx)*ex + (q.vz - p.vz)*ez2)/(D || 1); if (D < 11) tt = Math.min(tt, Math.max(0, D - 1.3)/Math.max(1.2, cl)); }
@@ -7334,7 +7336,9 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
       const p = g.pl[b.own];
       if (p.stun > 0 && !p.gk) { b.own = -1; b.vx = p.vx*.7; b.vz = p.vz*.7; }
       else if (p.gk && p.hold < 99 && g.ballInHands === p.id) { { const k9 = 1 - Math.exp(-dt*(p.hold < .3 ? 20 : 60)); b.x += p.vx*dt; b.z += p.vz*dt; b.x += (p.x + p.fx*.35 - b.x)*k9; b.z += (p.z + p.fz*.35 - b.z)*k9; b.y += ((p.dive ? p.dive.t > p.dive.T + .08 ? .42 : clamp(p.dive.y, .3, 2) : 1.1) - b.y)*k9; } b.vx = p.vx; b.vz = p.vz; b.vy = 0;
-        if (p.kq && p.kq.code === 32) { const u = 1 - p.kq.t/.34, w = u < .5 ? u/.5 : 1, v = u < .5 ? 0 : (u - .5)/.5, e = w*w*(3 - 2*w), f = v*v*(3 - 2*v), L = (a, c, d) => (a + (c - a)*e)*(1 - f) + d*f, fw = L(.35, -.34, .62), sd = L(0, .34, .16), h = L(1.1, .72, .34); b.x = p.x + p.fx*fw - p.fz*sd; b.z = p.z + p.fz*fw + p.fx*sd; b.y = h; } }
+        if (p.kq && p.kq.code === 32) { const u = 1 - p.kq.t/.34, w = u < .5 ? u/.5 : 1, v = u < .5 ? 0 : (u - .5)/.5, e = w*w*(3 - 2*w), f = v*v*(3 - 2*v), L = (a, c, d) => (a + (c - a)*e)*(1 - f) + d*f, fw = L(.35, -.34, .62), sd = L(0, .34, .16), h = L(1.1, .72, .34); b.x = p.x + p.fx*fw - p.fz*sd; b.z = p.z + p.fz*fw + p.fx*sd; b.y = h; }
+        else if (p.kq && p.kq.code === 33) { const u = 1 - p.kq.t/.44, sm = x => { x = clamp(x, 0, 1); return x*x*(3 - 2*x); }, e = sm(u/.55), f = sm((u - .62)/.38), L = (a, c, d) => (a + (c - a)*e)*(1 - f) + d*f, fw = L(.35, -.36, .50), sd = L(0, .40, .22), h = L(1.1, 1.72, 2.02) + .14*Math.sin(f*Math.PI); b.x = p.x + p.fx*fw - p.fz*sd; b.z = p.z + p.fz*fw + p.fx*sd; b.y = h; }
+        else if (p.kq && p.kq.punt) { const t = .46 - p.kq.t, u = clamp(t/.20, 0, 1), dr = Math.max(0, t - .20), fw = .35 + .32*u*u*(3 - 2*u); b.x = p.x + p.fx*fw - p.fz*.10*u; b.z = p.z + p.fz*fw + p.fx*.10*u; b.y = Math.max(.34, 1.1 + .06*u - 10.5*dr*dr); if (p.kq.t <= .13 && p.act === 34) act(g, p, 3); } }
       else {
         carry: {
         const sp = hyp(p.vx, p.vz), me = g.human[p.t] && g.ctrl[p.t] === p.id, sprB = me ? !!g.inNow?.[p.t]?.sprint && sp > 5.1 : sp > 5.6, dr = p.sk[3];
@@ -9115,7 +9119,7 @@ function aimBone(bone, child, dirModel, w){
   modelQ(bone.parent, _q1).invert(); _v1.copy(dirModel).applyQuaternion(_q1).normalize();
   _v2.copy(child.position).normalize(); _q2.setFromUnitVectors(_v2, _v1); bone.quaternion.slerp(_q2, w);
 }
-const _m4 = new T3.Matrix4(), _wv = new T3.Vector3(), _wv2 = new T3.Vector3(), _bm = new T3.Vector3(), _ZA = new T3.Vector3(0, 0, 1);
+const _m4 = new T3.Matrix4(), _wv = new T3.Vector3(), _wv2 = new T3.Vector3(), _wv3 = new T3.Vector3(), _bm = new T3.Vector3(), _ZA = new T3.Vector3(0, 0, 1);
 // a point in pitch (R.root) space -> this player's model space, through the current pivot pose
 function toModel(P, x, y, z, out){ P.root.updateMatrix(); P.pivot.updateMatrix(); P.model.updateMatrix();
   _m4.multiplyMatrices(P.root.matrix, P.pivot.matrix).multiply(P.model.matrix).invert(); return out.set(x, y, z).applyMatrix4(_m4); }
@@ -9303,7 +9307,9 @@ function animatePlayer(P, p, w, now, dt, idle){
   { let jw = 0, sd = 0; if (!p.gk && !idle && ball && ball.own >= 0 && w.pl.length > 20 && sp > 1.5 && free > .6) { const o = w.pl[ball.own]; if (o && (o === p || o.t !== p.t)) for (let i = (1 - p.t)*11; i < (1 - p.t)*11 + 11; i++) { const q = w.pl[i]; if (o !== p && q !== o) continue; const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < 1.25 && d > .01) { const l = (dx*cy - dz*sy)/d; if (Math.abs(l) > .45) { jw = sm01(1.25 - d, 0, .4); sd = l; } } } }
     S.js = (S.js || 0) + (jw - (S.js || 0))*(1 - Math.exp(-dt*10)); if (jw) S.jd = Math.sign(sd); if (S.js > .03 && grounded) { const q = S.js, L = S.jd > 0; pv.rotation.z += -.1*q*S.jd; poseArm(P, L, [L ? .95 : -.95, -.18, -.12], [L ? .35 : -.35, -.35, .8], null, .85*q); } }
   // ---- keeper's set position and side-steps
-  const gkBusy = a === 32 && age < .85 || (a === 11 || a === 12) && age < 1.75 || a === 14 && (age < .8 || own && p.gk && ball.y > .6), holds = p.gk && own && ball.y > .6 && a !== 32;
+  // the ball is on its way into his body: hands go out to meet it
+  let gPre = 0; if (p.gk && !idle && ball && ball.own < 0 && !p.dive && !p.stun && !(a === 11 || a === 12) && !((a === 32 || a === 33) && age < 1)) { const rx = p.x - ball.x, rz = p.z - ball.z, vx = ball.vx || 0, vz = ball.vz || 0, v = Math.hypot(vx, vz), D = Math.hypot(rx, rz); if (v > 3 && (rx*vx + rz*vz) > 0 && D/v < .36 && Math.abs(rx*vz - rz*vx)/v < .75) { const T = D/v, hy = ball.y + (ball.vy || 0)*T - 4.9*T*T; if (hy > .55 && hy < 2.3) { gPre = 1 - sm01(T, .16, .33); S.gHy = hy; } } }
+  const gkBusy = a === 32 && age < .85 || a === 33 && age < 1 || a === 34 && age < .4 || (a === 11 || a === 12) && age < 1.75 || a === 14 && (age < .8 || own && p.gk && ball.y > .6), holds = p.gk && own && ball.y > .6 && a !== 32 && a !== 33 && a !== 34 && a !== 3;
   if (p.gk && !idle && !gkBusy && !holds && (sp < 5) && !(w.restart && w.restart.taker === p.id)) { const g3 = 1 - sm01(sp, 3.6, 5); S.gk = (S.gk || 0) + (g3 - (S.gk || 0))*(1 - Math.exp(-dt*8)); const q = S.gk, near = (() => { if (!ball || gkF) return 0; const D9 = Math.hypot(ball.x - p.x, ball.z - p.z), o9 = ball.own >= 0 ? w.pl[ball.own] : null; let v = o9 ? (o9.t === p.t ? 0 : 1 - sm01(D9, w.street ? 8 : 17, w.street ? 12 : 25)) : (ball.shot || Math.hypot(ball.vx || 0, ball.vz || 0) > 9 && (ball.vx || 0)*(p.x - ball.x) > 0) ? 1 - sm01(D9, 24, 34) : (1 - sm01(D9, 5, 12))*.7; if (w.restart && w.restart.team !== p.t && D9 < 32) v = Math.max(v, .8); if (w.mode === "pens") v = 1; return v; })(); S.gkT = (S.gkT || 0) + (near - (S.gkT || 0))*(1 - Math.exp(-dt*(near > (S.gkT || 0) ? 9 : 2.5))); const r = q*S.gkT;
     lean(b.spine, .3*r); lean(b.spine1, .08*r); pv.position.y -= .13*r + (S.gkT > .5 && sp < 1.2 ? .012*Sn(now/150) : 0); poseArm(P, true, [.60, -.78, .16], [.34, -.42, .84], [.1, .2, .95], .85*r); poseArm(P, false, [-.60, -.78, .16], [-.34, -.42, .84], [-.1, .2, .95], .85*r); P.fkWant = 1 - .5*r;
     if (S.shuf > .05) { const c1 = Math.sin(S.shp*Math.PI*2), dS = lat > 0 ? 1 : -1, z = S.shuf, up1 = Math.max(0, c1), up2 = Math.max(0, -c1);   // push off, glide, gather
@@ -9364,6 +9370,14 @@ if ((a === 9 || a === 15) && age < .5) P.fkWant = .8; else if (a === 10 && slide
     const c = sm01(age, 0, .16), k = sm01(age, .17, .36), fd = 1 - sm01(age, .5, .85), m = (u, v) => [u[0] + (v[0] - u[0])*k, u[1] + (v[1] - u[1])*k, u[2] + (v[2] - u[2])*k];
     lean(b.spine, (.12*c + .42*k)*fd); lean(b.spine1, .16*k*fd); legFwd(b.lUp, .62*k*fd); knee(b.lLeg, .62*k*fd); legFwd(b.rUp, -.42*k*fd); knee(b.rLeg, .55*k*fd); pv.position.y -= .13*k*fd;
     poseArm(P, false, m([-.3, -.75, -.6], [-.08, -.55, .84]), m([-.12, -.75, -.65], [0, -.12, 1]), null, c*fd); poseArm(P, true, m([.35, -.6, .7], [.8, -.55, -.1]), m([-.1, -.2, .9], [.6, -.4, .5]), null, c*fd); P.fkWant = .6;
+  } else if (a === 33 && age < 1) {   // keeper hurls it overarm: side on, arm back high, whips over
+    const c = sm01(age, 0, .24), k = sm01(age, .27, .46), fd = 1 - sm01(age, .62, 1), m = (u, v) => [u[0] + (v[0] - u[0])*k, u[1] + (v[1] - u[1])*k, u[2] + (v[2] - u[2])*k];
+    turnModel(b.spine, _YA, (-.30*c*(1 - k) + .30*k)*fd); turnModel(b.spine1, _YA, (-.24*c*(1 - k) + .26*k)*fd); lean(b.spine, (-.05*c*(1 - k) + .30*k)*fd); legFwd(b.lUp, (.34*c + .22*k)*fd); knee(b.lLeg, .34*c*fd); legFwd(b.rUp, -.30*c*fd); knee(b.rLeg, (.22*c + .25*k)*fd); pv.position.y -= .07*c*fd;
+    poseArm(P, false, m([-.78, .28, -.56], [-.30, .30, .90]), m([-.30, .86, -.42], [-.02, -.10, 1]), null, c*fd); poseArm(P, true, m([.42, .10, .90], [.80, -.60, -.10]), m([.20, .18, .96], [.50, -.55, .60]), null, c*fd); P.fkWant = .7;
+  } else if (a === 34 && age < .4) {   // holds it out, lets it drop onto the boot
+    const c = sm01(age, 0, .18), o = sm01(age, .20, .34); lean(b.spine, .12*c); legFwd(b.lUp, .30*c); knee(b.lLeg, .30*c); legFwd(b.rUp, -.22*c); knee(b.rLeg, .35*c);
+    poseArm(P, true, [.30 + .5*o, -.55 + .2*o, .80 - .5*o], [-.12 + .7*o, -.02, 1 - .4*o], null, 1); poseArm(P, false, [-.30 - .5*o, -.55 + .2*o, .80 - .7*o], [.12 - .7*o, -.02, 1 - .5*o], null, 1); P.fkWant = .7;
+  } else if (gPre > .02) { const q = gPre, y9 = Math.max(-.75, Math.min(.85, ((S.gHy ?? 1.1) - 1.40)*1.2)); lean(b.spine, .16*q); poseArm(P, true, [.34, y9*.6 - .30, .85], [-.16, y9*.8 + .06, 1], null, q); poseArm(P, false, [-.34, y9*.6 - .30, .85], [.16, y9*.8 + .06, 1], null, q); P.fkWant = .25;
   } else if (a === 14 && (age < .8 || own && p.gk && ball.y > .6)) {                                      // keeper gathers it into the chest
     { const q9 = 1 - sm01(age, .55, .95); lean(b.spine, .25*q9 + .04); } holdBall(P, Math.min(1, age/.15)); P.fkWant = 1;
   } else if (a === 28 && age < .5) { const u = sm01(age, 0, .07)*(1 - sm01(age, .2, .5)); lean(b.spine, -.3*u); lean(b.spine1, -.22*u); pv.position.y -= .05*u; poseArm(P, true, [.85, -.2, .15], [.5, .05, .6], null, .8*u); poseArm(P, false, [-.85, -.2, .15], [-.5, .05, .6], null, .8*u); }
@@ -9596,7 +9610,7 @@ function render3d(now, dt){
   const thrower = w.restart && w.restart.type === "throw" && b.y > 1.6 && R.players ? w.pl.findIndex(q => q.act === 30 && Math.hypot(q.x - b.x, q.z - b.z) < 1.2) : -1;
   if (thrower >= 0) { const H = R.players[thrower].b; R.root.updateMatrixWorld(true); H.lHandB.getWorldPosition(_wv); H.rHandB.getWorldPosition(_wv2); _wv.add(_wv2).multiplyScalar(.5); R.root.worldToLocal(_wv); _wv.y += .06; R.ball.position.copy(_wv); }
   else if (b.own >= 0 && R.players && w.pl[b.own] && w.pl[b.own].gk && (b.y > .6 || (w.pl[b.own].act === 11 && b.y > .2))) { const H = R.players[b.own].b; R.root.updateMatrixWorld(true);
-    H.lHandB.getWorldPosition(_wv); H.rHandB.getWorldPosition(_wv2); _wv.add(_wv2).multiplyScalar(.5); R.root.worldToLocal(_wv); R.handW = Math.min(1, (R.handW || 0) + .22); R.ball.position.lerp(_wv, R.handW); } else R.handW = 0;
+    H.lHandB.getWorldPosition(_wv); H.rHandB.getWorldPosition(_wv2); { const h9 = w.pl[b.own], a9 = (w.time - h9.actT), th = h9.act === 32 || h9.act === 33 ? Math.min(1, Math.max(0, a9 - .03)/.13) : 0; if (h9.act === 34 && a9 > .2 || h9.act === 3) _wv.set(NaN, 0, 0); else if (th) { R.players[h9.id].b.rFore.getWorldPosition(_wv3); _wv3.subVectors(_wv2, _wv3).normalize(); _wv2.addScaledVector(_wv3, .13); _wv.add(_wv2).multiplyScalar(.5).lerp(_wv2, th); } else _wv.add(_wv2).multiplyScalar(.5); } if (_wv.x !== _wv.x) _wv.copy(R.ball.position); else R.root.worldToLocal(_wv); R.handW = Math.min(1, (R.handW || 0) + .22); R.ball.position.lerp(_wv, R.handW); } else R.handW = 0;
   R.bshadow.position.set(R.ball.position.x, .012, R.ball.position.z); R.bshadow.scale.setScalar(1.1 + (by - .115)*.16); R.bshadow.material.opacity = Math.max(.08, .4 - (by - .115)*.04);
   const bsp = Math.hypot(b.vx, b.vz, b.vy || 0);
   R.trailHist.unshift({ x: b.x, y: by, z: b.z, sp: bsp }); if (R.trailHist.length > R.trail.length) R.trailHist.pop();
