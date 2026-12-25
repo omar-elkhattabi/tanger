@@ -1,0 +1,21 @@
+// All sound is made here from noise and resonance; nothing plays until the first tap
+let C=null,M=null,NB=null,amb=null;const last={};
+export const S={on:true};
+export function unlock(){if(C||!S.on)return;try{C=new(window.AudioContext||window.webkitAudioContext)();M=C.createDynamicsCompressor();M.threshold.value=-16;const g=C.createGain();g.gain.value=.8;M.connect(g).connect(C.destination);NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);let b=0;for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){C=null}}
+const N=(t,dur,type,f,q,v,f2,pan=0)=>{const s=C.createBufferSource();s.buffer=NB;s.loop=true;const b=C.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+dur);b.Q.value=q;const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const p=C.createStereoPanner();p.pan.value=pan;s.connect(b).connect(g).connect(p).connect(M);s.start(t,Math.random());s.stop(t+dur+.05)};
+const T=(t,dur,f,v,f2,type='sine',pan=0)=>{const o=C.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=C.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const p=C.createStereoPanner();p.pan.value=pan;o.connect(g).connect(p).connect(M);o.start(t);o.stop(t+dur+.05)};
+export function play(k,vol=1,pan=0){if(!C||!S.on||vol<.01)return;const now=C.currentTime,gap={gun:.022,clash:.03,arrow:.05,die:.09,hoof:.05}[k]||0;if(last[k]&&now-last[k]<gap)return;last[k]=now;const t=now+Math.random()*.02,r=Math.random();pan=Math.max(-1,Math.min(1,pan));
+ if(k==='gun'){N(t,.16+r*.1,'lowpass',2600,.6,.55*vol,300,pan);N(t+.02,.7,'lowpass',500,.4,.12*vol,120,pan)}
+ else if(k==='cannon'){N(t,1.4,'lowpass',900,.5,1.1*vol,60,pan);T(t,.7,78,.9*vol,28,'sine',pan);N(t+.15,2.4,'lowpass',240,.4,.25*vol,70,pan)}
+ else if(k==='blast'){N(t,1.2,'lowpass',1500,.5,.9*vol,70,pan);T(t,.5,95,.7*vol,30,'sine',pan)}
+ else if(k==='clash'){const f=1700+r*2600;T(t,.12+r*.14,f,.045*vol,f*.985,'triangle',pan);T(t,.09,f*1.51,.03*vol,0,'sine',pan);N(t,.05,'bandpass',900+r*900,1.4,.16*vol,0,pan)}
+ else if(k==='arrow'){N(t,.28,'bandpass',2600,2.5,.06*vol,900,pan)}
+ else if(k==='die'){N(t,.28,'bandpass',420+r*260,5,.16*vol,260,pan)}
+ else if(k==='hoof'){N(t,.07,'lowpass',260+r*120,1,.22*vol,90,pan)}
+ else if(k==='drum'){T(t,.42,92,.55*vol,48,'sine',pan);N(t,.07,'lowpass',500,.8,.2*vol,0,pan)}
+ else if(k==='horn'){for(const[a,v]of[[1,.10],[2,.05],[3,.028],[4,.014]]){const o=C.createOscillator(),g=C.createGain();o.type='sawtooth';o.frequency.setValueAtTime(146*a*.94,t);o.frequency.linearRampToValueAtTime(146*a,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*vol*.5,t+.16);g.gain.setValueAtTime(v*vol*.5,t+1);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);const b=C.createBiquadFilter();b.type='lowpass';b.frequency.value=900;o.connect(b).connect(g).connect(M);o.start(t);o.stop(t+1.6)}}
+ else if(k==='tap'){N(t,.03,'bandpass',1500,2,.10*vol)}
+ else if(k==='coin'){T(t,.14,2100,.05*vol,0,'triangle');T(t+.06,.2,2800,.04*vol,0,'triangle')}
+ else if(k==='break'){N(t,1.6,'lowpass',700,.6,.9*vol,80,pan);for(let i=0;i<7;i++)N(t+i*.09,.12,'bandpass',300+Math.random()*500,2,.3*vol,0,pan)}}
+export function ambience(fight,near,wind=.5){if(!C||!S.on)return;if(!amb){const mk=(type,f,q)=>{const s=C.createBufferSource();s.buffer=NB;s.loop=true;const b=C.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=C.createGain();g.gain.value=0;s.connect(b).connect(g).connect(M);s.start();return{b,g}};amb={w:mk('lowpass',320,.3),r:mk('bandpass',520,.9),r2:mk('bandpass',1150,1.2)}}const t=C.currentTime;amb.w.g.gain.setTargetAtTime(.05*wind*(1+.4*Math.sin(t*.5)),t,.4);const a=Math.min(1,fight)*near;amb.r.g.gain.setTargetAtTime(a*.17*(1+.3*Math.sin(t*2.1)*Math.sin(t*.7)),t,.3);amb.r2.g.gain.setTargetAtTime(a*.05*(1+.4*Math.sin(t*3.3)),t,.3);amb.r.b.frequency.setTargetAtTime(480+120*Math.sin(t*.9),t,.3)}
+export function hush(){if(amb)for(const k in amb)amb[k].g.gain.setTargetAtTime(0,C.currentTime,.2)}
