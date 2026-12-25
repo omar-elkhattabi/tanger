@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=67';
+import {Post} from './post.js?v=68';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
@@ -856,4 +856,4 @@ const LOTC={};async function travel(cf,at){if(TRAV||(window.CITYF||'')===(cf||''
   else{mine=carObj(0x7d1a1c);WORLD.add(mine.r);mine.r.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(!m.userData.h)hookG(m,{key:'std'})});C=fresh(lx(CITY.car[0]),lz(CITY.car[1]),CITY.car[2]);C.y=gy(C.x,C.z);VEH.push({o:mine,C})}
   me.g.visible=true;$('#back')?.classList.toggle('on',!!cf);await CUR.settle(pos.x,pos.z,TOUCH?130:220);nearT=0;await arrive()}
  catch(e){console.error('travel',e);location.href=BASE+(cf?'ny/':'ville/')+(at?'#at='+at.join():'')}TRAV=0}
-window.G.travel=travel;$('#back')?.addEventListener('click',e=>{e.preventDefault();travel('',[221.2,16.4,.75])});$('#back')?.classList.toggle('on',!!window.CITYF);
+window.G.travel=travel;window.G.hookG=hookG;Object.defineProperty(window.G,"yaw",{get:()=>yaw});/*HOOKX*/$('#back')?.addEventListener('click',e=>{e.preventDefault();travel('',[221.2,16.4,.75])});$('#back')?.classList.toggle('on',!!window.CITYF);
