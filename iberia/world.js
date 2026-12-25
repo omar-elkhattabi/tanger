@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=56';
+import {Post} from './post.js?v=57';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
@@ -318,7 +318,7 @@ const ROOMS=[],v1h=new T.Vector3();let heroM;{
   float a1=vn(q.xz*.45+q.y*.31),a2=vn(q.zy*.9+q.x*.7),mx=smoothstep(.30,.70,a1),la=vn(vec2(q.y*2.6+a2*1.3,(q.x+q.z)*.14));
   vec3 B=pow(TR(2.,.52),vec3(2.2)),M2=pow(TR(2.,.093),vec3(2.2));vec3 c=B*mix(.72,1.25,mx)*(.45+1.9*dot(M2,vec3(.333)));
   c*=vec3(1.06,.98,.88)*mix(.93,1.05,la);c=mix(c,c*vec3(1.02,.84,.66),smoothstep(.55,.85,a2)*.5);
-  if(vF.y<108.)c*=vec3(.60,.50,.43);
+  if(vF.y<108.)c*=vec3(.33,.31,.32);
   else if(vN0.y>.72&&q.y>2.4){float gv=smoothstep(.42,.62,a1*.6+a2*.5);c=mix(c,mix(vec3(.36,.28,.17),vec3(.17,.18,.07),gv)*(.5+2.6*B.g),smoothstep(.72,.9,vN0.y));}
   float wet=smoothstep(-8.2,-11.5,q.y+a1*1.6)*step(q.x,-29.)*uHc;c=mix(c,c*vec3(.36,.33,.29),wet);
   o=c;fR=mix(.93,.45,wet);rkN=normalize(N0+TB(3.,.52)*1.25+TB(3.,.19)*.6);rkF=1.;}
