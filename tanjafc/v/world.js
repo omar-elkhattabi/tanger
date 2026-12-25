@@ -27,7 +27,7 @@ export class World {
     this.floorMat = new T.MeshStandardMaterial({ normalMap:this.pn, normalScale:new T.Vector2(.55, .55), roughness:.78 }); const slab = new T.Mesh(new T.PlaneGeometry(HL*2 + 2.6, HW*2 + 1.1).rotateX(-Math.PI/2), this.floorMat); slab.position.y = .012; slab.receiveShadow = true; this.g.add(slab);
     // low concrete boards
     const wm = new T.MeshStandardMaterial({ map:rep(tex(I[4], 1), 1, 1), normalMap:rep(tex(I[5], 0), 1, 1), roughness:.9 }); this.wallMat = wm;
-    const board = (x, z, w, d, h = .95) => { const g = new T.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i), Z = p.getZ(i) + z; u.setXY(i, (Math.abs(n.getX(i)) > .5 ? Z : X)/2.6, Math.abs(n.getY(i)) > .5 ? Z/2.6 : .5 + Y/2.6); } const m = new T.Mesh(g, wm); m.position.set(x, h/2, z); m.receiveShadow = true; m.castShadow = true; this.g.add(m); return m; };
+    const cage = this.cage = new T.Group(); this.g.add(cage); const board = (x, z, w, d, h = .95) => { const g = new T.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i), Z = p.getZ(i) + z; u.setXY(i, (Math.abs(n.getX(i)) > .5 ? Z : X)/2.6, Math.abs(n.getY(i)) > .5 ? Z/2.6 : .5 + Y/2.6); } const m = new T.Mesh(g, wm); m.position.set(x, h/2, z); m.receiveShadow = true; m.castShadow = true; cage.add(m); return m; };
     board(0, -HW - .1, HL*2 + .4, .2); this.near = board(0, HW + .1, HL*2 + .4, .2, .24);
     for (const s of [-1, 1]) for (const t of [-1, 1]) { const w = HW - GW; board(s*(HL + .1), t*(GW + w/2), .2, w); }
     // steel posts and wire
@@ -35,9 +35,9 @@ export class World {
     for (let x = -HL; x <= HL + .1; x += 2.8) tube(x, 0, -HW - .1, x, CAGE, -HW - .1); tube(-HL, CAGE, -HW - .1, HL, CAGE, -HW - .1); tube(-HL, 2.3, -HW - .1, HL, 2.3, -HW - .1, .022);
     for (const s of [-1, 1]) { const X = s*(HL + .1); for (const z of [-HW, -5.4, -3.2, 3.2, 5.4, HW]) tube(X, 0, z, X, CAGE, z); tube(X, CAGE, -HW, X, CAGE, HW); tube(X, 2.3, -HW, X, 2.3, HW, .022); }
     const tubes = (arr, m) => { const im = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 8), m, arr.length), M = new T.Matrix4(); arr.forEach(([p, q, l, r], i) => im.setMatrixAt(i, M.compose(p, q, new T.Vector3(r, l, r)))); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; this.g.add(im); return im; };
-    tubes(posts, steel);
+    cage.add(tubes(posts, steel));
     const [wc, w] = cnv(256, 256); w.lineWidth = 11; w.lineCap = 'round'; for (const [c0, o] of [['#23272b', 3], ['#aab2b8', 0]]) { w.strokeStyle = c0; w.lineWidth = o ? 13 : 7; for (let i = -1; i < 4; i++) { w.beginPath(); w.moveTo(i*128 + o, 0); w.lineTo(i*128 + 256 + o, 256); w.moveTo(i*128 + 128 + o, 0); w.lineTo(i*128 - 128 + o, 256); w.stroke(); } }
-    const wire = (W, H, x, y, z, ry) => { const t = tex(wc, 1, 8); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(W/.22, H/.22); const m = new T.Mesh(new T.PlaneGeometry(W, H), this.wireMat = new T.MeshStandardMaterial({ map:t, transparent:true, opacity:.8, side:T.DoubleSide, metalness:.4, roughness:.6, depthWrite:false })); m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = 3; this.g.add(m); if (x < -HL) (this.back ||= []).push(m); return m; };
+    const wire = (W, H, x, y, z, ry) => { const t = tex(wc, 1, 8); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(W/.22, H/.22); const m = new T.Mesh(new T.PlaneGeometry(W, H), this.wireMat = new T.MeshStandardMaterial({ map:t, transparent:true, opacity:.8, side:T.DoubleSide, metalness:.4, roughness:.6, depthWrite:false })); m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = 3; cage.add(m); if (x < -HL) (this.back ||= []).push(m); return m; };
     const H1 = CAGE - .95; wire(HL*2, H1, 0, .95 + H1/2, -HW - .1, 0); for (const s of [-1, 1]) { for (const t of [-1, 1]) wire(HW - GW, H1, s*(HL + .1), .95 + H1/2, t*(GW + (HW - GW)/2), Math.PI/2); wire(GW*2, CAGE - GH, s*(HL + .1), GH + (CAGE - GH)/2, 0, Math.PI/2); }
     // goals
     const gp = []; const keep = posts.length; posts.length = 0;
@@ -69,7 +69,8 @@ export class World {
       fragmentShader:`uniform sampler2D map;uniform vec3 tint;varying vec2 vu;varying float vs;void main(){ vec4 c=texture2D(map,vu); if(c.a<.5)discard; gl_FragColor=vec4(c.rgb*tint*vs,1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`.replace('; #include', ';\n#include') });
     const m = new T.Mesh(g, this.cm); m.frustumCulled = false; if (at0) return m; this.g.add(m);
   }
-  floor(p){
+  walls(on){ if (this.cage.visible === on && this.drawn === on) return; this.cage.visible = on; if (this.place) this.floor(this.place); }
+  floor(p){ this.drawn = this.cage.visible;
     const S = 70, W = Math.round((HL*2 + 2.6)*S), H = Math.round((HW*2 + 1.1)*S), [c, g] = cnv(W, H), [o, q] = cnv(W, H), px = v => v*S;
     const tile = (g, im, n, a = 1) => { const s = W/n; g.globalAlpha = a; for (let y = 0; y*s < H; y++) for (let x = 0; x < n; x++) { g.save(); g.translate((x + .5)*s, (y + .5)*s); g.scale(x & 1 ? -1 : 1, y & 1 ? -1 : 1); g.drawImage(im, -s/2 - .5, -s/2 - .5, s + 1, s + 1); g.restore(); } g.globalAlpha = 1; };
     tile(g, this.conc, 5);
@@ -78,7 +79,7 @@ export class World {
     q.fillStyle = p.b; arc(0, 2.6, 0, 7); q.fill(); for (const s of [-1, 1]) { arc(s*HL, 4.2, 0, 7); q.fill(); }
     q.fillRect(-W/2, -H/2, px(1.32), H); q.fillRect(W/2 - px(1.32), -H/2, px(1.32), H);
     q.strokeStyle = p.line; q.lineWidth = px(.09); arc(0, 2.6, 0, 7); q.stroke(); for (const s of [-1, 1]) { arc(s*HL, 4.2, 0, 7); q.stroke(); q.beginPath(); q.moveTo(s*px(HL), -px(HW)); q.lineTo(s*px(HL), px(HW)); q.stroke(); }
-    q.beginPath(); q.moveTo(0, -px(HW)); q.lineTo(0, px(HW)); q.stroke(); q.fillStyle = p.line; arc(0, .16, 0, 7); q.fill(); for (const s of [-1, 1]) { arc(s*(HL - 6), .1, 0, 7); q.fill(); }
+    if (!this.drawn) for (const s of [-1, 1]) { q.beginPath(); q.moveTo(-px(HL), s*px(HW)); q.lineTo(px(HL), s*px(HW)); q.stroke(); } q.beginPath(); q.moveTo(0, -px(HW)); q.lineTo(0, px(HW)); q.stroke(); q.fillStyle = p.line; arc(0, .16, 0, 7); q.fill(); for (const s of [-1, 1]) { arc(s*(HL - 6), .1, 0, 7); q.fill(); }
     q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-out'; tile(q, this.wear, 4, .62); q.globalCompositeOperation = 'source-over';
     g.drawImage(o, 0, 0); g.globalCompositeOperation = 'soft-light'; tile(g, this.paint, 3, .75); g.globalCompositeOperation = 'multiply'; for (const [x0, y0, x1, y1] of [[0, 0, 0, px(1.3)], [0, H, 0, H - px(1.1)]]) { const l = g.createLinearGradient(x0, y0, x1, y1); l.addColorStop(0, 'rgba(20,16,14,.75)'); l.addColorStop(1, 'rgba(20,16,14,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); }
     g.globalCompositeOperation = 'source-over'; this.floorMat.map?.dispose(); this.floorMat.map = tex(c, 1, 8); this.floorMat.map.flipY = true; this.floorMat.map.needsUpdate = true; this.floorMat.needsUpdate = true;

@@ -162,6 +162,7 @@ export class Human {
     this.hair.visible = !!o; if (o) { this.hair.geometry = geo(`h${k}o`); this.mo.map = share(op, 1); this.mo.needsUpdate = true; this.mo.color.copy(this.mh.color); }
     this.g.scale.setScalar(p.h/181*(1.0));
   }
+  shade(k){ if (this.sk === k && this.sh === this.key) return; if (this.sh !== this.key) { this.sh = this.key; this.tone = this.mh.color.clone(); } this.sk = k; this.mb.color.setScalar(k); this.mh.color.copy(this.tone).multiplyScalar(k); this.mo.color.copy(this.mh.color); }
   full(on){ if (this.hoop) return; const l = this.lite && !on; if (this.k == null || this.low === l) return; this.low = l; this.body.geometry = geo(l ? 'bodyl' : 'body'); this.head.geometry = geo('h' + this.k + (l ? 'l' : '')); }
   write(P = this.pose){ const b = this.bones, q = P.q; b[0].position.set(P.root[0], P.root[1], P.root[2]); for (let j = 0; j < NJ; j++) b[j].quaternion.set(q[j*4], q[j*4+1], q[j*4+2], q[j*4+3]); }
 }
