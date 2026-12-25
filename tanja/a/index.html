@@ -6498,6 +6498,7 @@ const SIM = (() => {
   function fireKick(g, p){ const q = p.kq; p.kq = null; if (g.ball.own !== p.id) return; q.run(); if (p.act <= 3) p.act = q.code; }
   function inCrossZone(g, p){ const d = dirOf(p.t); return Math.abs(p.z) > 12 && (goalX(p.t) - p.x)*d < 34 && (goalX(p.t) - p.x)*d > 2; }
   function humanBallAction(g, p, a){
+    if (p.gk && a.k === "o") { queueKick(g, p, "lob", () => doPass(g, p, hyp(a.dx, a.dz) > .3 ? a.dx : dirOf(p.t), a.dz, "lob", Math.max(.7, a.pw)), dirOf(p.t), 0); return; }
     const toward = md => { if (md === "through") { const S = solveThrough(g, p, a.dx, a.dz, a.pw, null); if (S) return [S.x - p.x, S.z - p.z]; } const q = pickReceiver(g, p, a.dx, a.dz, md, a.pw); return q ? [q.x - p.x, q.z - p.z] : [a.dx, a.dz]; };
     if (a.k === "x") { const [x, z] = toward("pass"); queueKick(g, p, a.loft ? "lob" : "pass", () => doPass(g, p, a.dx, a.dz, "pass", a.pw, a.loft), x, z); }
     else if (a.k === "tri") { const [x, z] = toward("through"); queueKick(g, p, a.loft ? "lob" : "pass", () => doPass(g, p, a.dx, a.dz, "through", a.pw, a.loft), x, z); }
@@ -6583,6 +6584,7 @@ const SIM = (() => {
     if (locked(g, t)) return;
     const b = g.ball, cur = g.pl[g.ctrl[t]];
     if (b.own >= 0 && g.pl[b.own].t === t && !g.pl[b.own].gk) { g.ctrl[t] = b.own; return; }
+    if (b.own >= 0 && g.pl[b.own].t === t) { g.ctrl[t] = b.own; return; }   // he has it: he is yours
     if (b.to >= 0 && g.pl[b.to].t === t) { if (!g.pl[b.to].gk) g.ctrl[t] = b.to; return; }
     if (g.swM && g.time - g.swM[t] < .9 && b.own >= 0 && b.own === g.swO[t] && !cur.off && !(cur.stun > .5)) return;   // you picked him: he stays yours
     if (g.claim && g.claim[t] > g.time && !cur.gk && !cur.off && !(cur.stun > .45)) { const o9 = b.own >= 0 ? g.pl[b.own] : null, dd9 = hyp((o9 || b).x - cur.x, (o9 || b).z - cur.z), beat = o9 ? (o9.x - cur.x)*dirOf(t) < -4.5 && dd9 > 6.5 : meetBall(g, cur)[2] > 3.4; if (!beat && dd9 < 21) return; }
@@ -7138,6 +7140,12 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
         if (human && inputs[p.t] && hyp(inputs[p.t].mx, inputs[p.t].mz) > .1) { p.tx = p.x + inputs[p.t].mx*4; p.tz = p.z + inputs[p.t].mz*4; p.spd = inputs[p.t].sprint ? SPR : JOG*1.15; }
         continue;
       }
+      if (human && p.gk && b.own === p.id) { const i9 = inputs[p.t] || {}, m9 = Math.min(1, hyp(i9.mx || 0, i9.mz || 0)), inH = g.ballInHands === p.id; p.hold += dt;
+        if (p.hold > (inH ? 8 : 14)) { aiOwner(g, p, dt); continue; }
+        if (m9 > .12) { const ux = i9.mx/m9, uz = i9.mz/m9; p.tx = p.x + ux*4; p.tz = p.z + uz*4; p.spd = inH ? (i9.sprint ? 5 : 3.9)*Math.max(.55, m9) : i9.sprint ? SPR*.94 : JOG*1.12*Math.max(.5, m9);
+          if (inH) { const ok = (x, z) => hands(g, p.t, x, z) && Math.abs(x) < HL - .5; if (!ok(p.x + ux*.7, p.z + uz*.7)) { const sx = ok(p.x + ux*.7, p.z), sz = ok(p.x, p.z + uz*.7); p.tx = sx ? p.x + ux*4 : p.x; p.tz = sz ? p.z + uz*4 : p.z; if (!sx && !sz) p.spd = 0; } }
+          else if ((p.x + ux*1.2)*dirOf(p.t) < -HL + 1.5 && ux*dirOf(p.t) < 0 && Math.abs(p.z) < GW + 2.5) { p.tx = p.x; if (Math.abs(uz) < .25) p.spd = 0; }   // never over his own line with it
+        } else { p.tx = p.x; p.tz = p.z; p.spd = 0; } continue; }
       if (human && p.recv > 0 && b.to === p.id && b.own < 0) {   // auto-receive unless you deliberately run away from the ball
         const ix = inputs[p.t].mx || 0, iz = inputs[p.t].mz || 0, im = hyp(ix, iz), bx = b.x - p.x, bz = b.z - p.z, bl = hyp(bx, bz) || 1;
         const M = b.meet, mx2 = M ? M.x - p.x : bx, mz2 = M ? M.z - p.z : bz, ml = hyp(mx2, mz2) || 1; if (im < .85 || (ix*bx + iz*bz)/(im*bl) > -.3 || (M && (ix*mx2 + iz*mz2)/(im*ml) > -.35)) { aiOff(g, p, roles, dt); continue; } }   // auto-receive: the controlled player comes to meet the pass
@@ -7270,7 +7278,7 @@ const S9 = !g.street && r.type !== "kickoff"; if (S9 && !r.st9) { const d9 = dir
       if (g.street && !p.off) { const m9 = g.walls === false ? -1.6 : .3; if (Math.abs(p.x) > HL - m9) { p.x = Math.sign(p.x)*(HL - m9); p.vx *= .2; } if (Math.abs(p.z) > HW - m9) { p.z = Math.sign(p.z)*(HW - m9); p.vz *= .2; } }
       else if (!p.off || !g.street) { p.x = clamp(p.x, -HL - 3, HL + 3); p.z = clamp(p.z, -HW - 3, HW + 3); }
       const s = hyp(p.vx, p.vz);
-      if (p.gk && !p.dive && !p.slide) { const hold = b.own === p.id; let fx2 = hold ? dirOf(p.t) : b.x - p.x, fz2 = hold ? 0 : b.z - p.z;
+      if (p.gk && !p.dive && !p.slide && !(b.own === p.id && g.ballInHands !== p.id)) { const hold = b.own === p.id, mv9 = hold && g.human?.[p.t] && s > .5; let fx2 = mv9 ? p.vx : hold ? (g.human?.[p.t] ? p.fx : dirOf(p.t)) : b.x - p.x, fz2 = mv9 ? p.vz : hold ? (g.human?.[p.t] ? p.fz : 0) : b.z - p.z;
         if (!hold && s > 5.5 && p.vx*fx2 + p.vz*fz2 > 0) { fx2 = p.vx; fz2 = p.vz; } const fl2 = hyp(fx2, fz2) || 1, fk = Math.min(1, dt*8); p.fx += (fx2/fl2 - p.fx)*fk; p.fz += (fz2/fl2 - p.fz)*fk; }
       else if (!p.slide && !p.dive && !p.tk) {
         const isMe = g.human[p.t] && g.ctrl[p.t] === p.id, bx = b.x - p.x, bz = b.z - p.z, bl = hyp(bx, bz) || 1; let tx2 = p.fx, tz2 = p.fz, rate = 0;
@@ -9179,7 +9187,7 @@ function animatePlayer(P, p, w, now, dt, idle){
   const S = moveState(P, p, w, dt), a = p.act, age = S.age, b = P.b, pv = P.pivot, ball = w.ball, Sn = Math.sin, pens = w.mode === "pens";
   const y0 = P.yaw; P.yaw = angLerp(P.yaw, Math.atan2(p.fx, p.fz), 1 - Math.exp(-dt*26)); P.root.rotation.y = P.yaw;
   const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), sp = Math.hypot(S.vx, S.vz), fwd = S.vx*sy + S.vz*cy, lat = S.vx*cy - S.vz*sy;   // lat + = to his left
-  const af = S.ax*sy + S.az*cy, al = S.ax*cy - S.az*sy, own = ball && ball.own === p.id, dribbling = own && !p.gk;
+  const af = S.ax*sy + S.az*cy, al = S.ax*cy - S.az*sy, own = ball && ball.own === p.id, gkF = p.gk && own && ball.y < .6 && !(w.restart), dribbling = own && (!p.gk || gkF);
   P.sp = sp;
   // ---- gait: legs follow the direction of travel, chest stays where he is facing
   let th = sp > .35 ? Math.atan2(lat, fwd) : 0; const back = Math.abs(th) > (S.dir < 0 ? 1.5 : 1.95); S.dir = back ? -1 : 1; if (back) th = wrapPI(th - Math.PI);
@@ -9227,7 +9235,7 @@ function animatePlayer(P, p, w, now, dt, idle){
     const g2 = Math.hypot(S.ax, S.az), dr = Math.min(.13, Math.max(0, g2 - 5)*.0065) + (dribbling && sp > .8 ? .035 : 0) + (!own && p.look && sp < 4.4 && !idle && w.ph === "play" ? .05 : 0); S.drop += (dr*free - S.drop)*e;
     pv.rotation.x = S.lx*free; pv.rotation.z = -S.lz*free; pv.position.set(Sn(S.lz*free), Math.cos(S.lx*free)*Math.cos(S.lz*free) - S.drop, Sn(S.lx*free));
     if (Math.abs(S.hip) > .01 && kickW < .95) { const h = S.hip*(1 - kickW)*(1 - fallW); b.hips.quaternion.premultiply(_qb.setFromAxisAngle(_YA, h)); turnModel(b.spine, _YA, -h*.5); turnModel(b.spine1, _YA, -h*.38); }
-    if (mv < .7 && !p.gk && !idle && kickW < .05) { const q = (1 - mv/.7)*free, bd = ball ? Math.hypot(ball.x - p.x, ball.z - p.z) : 30, rd = 1 - sm01(bd, 9, 24); S.rdy = (S.rdy || 0) + (rd*(own ? .8 : 1) - (S.rdy || 0))*(1 - Math.exp(-dt*4)); const r = S.rdy*q, t1 = now/1000 + p.id*2.3, tired = 1 - Math.min(1, (p.stam ?? 1)*1.4), sw = Sn(t1*(.9 + .9*S.rdy));
+    if (mv < .7 && (!p.gk || gkF || (S.gkT || 0) < .25) && !idle && kickW < .05) { const q = (1 - mv/.7)*free, bd = ball ? Math.hypot(ball.x - p.x, ball.z - p.z) : 30, rd = 1 - sm01(bd, 9, 24); S.rdy = (S.rdy || 0) + (rd*(own ? .8 : 1) - (S.rdy || 0))*(1 - Math.exp(-dt*4)); const r = S.rdy*q, t1 = now/1000 + p.id*2.3, tired = 1 - Math.min(1, (p.stam ?? 1)*1.4), sw = Sn(t1*(.9 + .9*S.rdy));
       const nr = [.13, .10, .15, .115][p.id % 4]*(1 - .95*r); b.lUp.rotateZ(-nr*q); b.rUp.rotateZ(nr*q); { const f9 = (p.id*5 % 3 - 1) || .6, c9 = Math.max(0, 1 - bd/16)*r; legFwd(b.lUp, (.10*c9 + .10*f9*r)); legFwd(b.rUp, (.10*c9 - .10*f9*r)); knee(b.lLeg, .16*r + .16*c9); knee(b.rLeg, .16*r + .16*c9); { const kf = .16*r + .16*c9; turnModel(b.lFoot, _XA, .10*c9 + .10*f9*r - kf); turnModel(b.rFoot, _XA, .10*c9 - .10*f9*r - kf); } lean(b.spine, .07*c9); }   // feet under the hips
       pv.position.y -= (.004 + .034*r + .022*r*Math.max(0, 1 - bd/16) + .008*r*Math.abs(Sn(t1*3.4)))*q; { const a9 = own ? 2.1 : 1; pv.position.x += .026*sw*q*a9; pv.rotation.z -= .018*sw*q*a9; pv.rotation.y += own ? .10*Sn(t1*1.3)*q : 0; } lean(b.spine, (.02 + .10*r + .16*tired)*q); lean(b.spine1, (.02*Sn(t1*(2 + 2.4*tired))*(1 + 2*tired) + .03*r)*q);
       { const v = ((p.id*7) % 5 - 2)*.035, br = .012*Sn(t1*1.7), aw = q*.92, m3 = (x, y) => x + (y - x)*r, sd2 = (p.id & 1) ? .05 : -.05;
@@ -9256,7 +9264,7 @@ function animatePlayer(P, p, w, now, dt, idle){
   else if (S.jw > .3 && jT < 0) lean(b.spine1, -.22*S.jw);
   // which foot does what in a touch or a move
   if (S.hkw > .04) { pv.position.y -= .075*S.hkw; lean(b.spine, .16*S.hkw); }
-  S.sk = null; if (own && !p.gk && ball.y < .5 && sp > .6) { const bx9 = ball.x - p.x, bz9 = ball.z - p.z, a9 = Math.abs(wrapPI(Math.atan2(bx9, bz9) - P.yaw)), h9 = sm01(a9, .75, 1.35); S.hkw = (S.hkw || 0) + (h9 - (S.hkw || 0))*(1 - Math.exp(-dt*22)); if (S.hkw > .05) { const L = (bx9*cy - bz9*sy) > 0, D9 = Math.hypot(bx9, bz9) || 1; S.sk9 = { L, x: ball.x - bx9/D9*.13, y: .11, z: ball.z - bz9/D9*.13, w: S.hkw*.85 }; } else S.sk9 = null; } else S.sk9 = null; if (S.sk9) S.sk = S.sk9; else if (ball && ball.y < .8 && Math.hypot(ball.x - p.x, ball.z - p.z) < 1.5) { const bl2 = (ball.x - p.x)*cy - (ball.z - p.z)*sy; if (S.fresh && a >= 26 && a <= 28) S.tr = sp > 2 ? (f9 => Math.min(f9, 1 - f9) < .25)((((S.ph - .92) % 1) + 1) % 1) : bl2 > 0;
+  S.sk = null; if (own && (!p.gk || gkF) && ball.y < .5 && sp > .6) { const bx9 = ball.x - p.x, bz9 = ball.z - p.z, a9 = Math.abs(wrapPI(Math.atan2(bx9, bz9) - P.yaw)), h9 = sm01(a9, .75, 1.35); S.hkw = (S.hkw || 0) + (h9 - (S.hkw || 0))*(1 - Math.exp(-dt*22)); if (S.hkw > .05) { const L = (bx9*cy - bz9*sy) > 0, D9 = Math.hypot(bx9, bz9) || 1; S.sk9 = { L, x: ball.x - bx9/D9*.13, y: .11, z: ball.z - bz9/D9*.13, w: S.hkw*.85 }; } else S.sk9 = null; } else S.sk9 = null; if (S.sk9) S.sk = S.sk9; else if (ball && ball.y < .8 && Math.hypot(ball.x - p.x, ball.z - p.z) < 1.5) { const bl2 = (ball.x - p.x)*cy - (ball.z - p.z)*sy; if (S.fresh && a >= 26 && a <= 28) S.tr = sp > 2 ? (f9 => Math.min(f9, 1 - f9) < .25)((((S.ph - .92) % 1) + 1) % 1) : bl2 > 0;
     if (a === 26 && age < .36) S.sk = { L: !!S.tr, x: ball.x - sy*.10, y: .10, z: ball.z - cy*.10, w: sm01(age, 0, .05)*(1 - sm01(age, .20, .36))*(1 - sm01(Math.hypot(ball.x - p.x, ball.z - p.z), .58, .86)) };
     else if ((a === 22 || a === 23) && age < .2) { const L = a === 23, u = age/.2, an = Math.PI*(1.15 - 1.5*u)*(L ? 1 : -1), sd = L ? 1 : -1; S.sk = { L, x: ball.x + (Math.cos(u*Math.PI)*-.22*-sd)*cy + Math.sin(u*Math.PI)*.2*sy, y: .10 + .17*Sn(u*Math.PI), z: ball.z - (Math.cos(u*Math.PI)*-.22*-sd)*sy + Math.sin(u*Math.PI)*.2*cy, w: sm01(age, 0, .04)*(1 - sm01(age, .15, .2)) }; }
     else if ((a === 22 || a === 23) && age < .36) S.sk = { L: a === 22, x: ball.x - sy*.13, y: .10, z: ball.z - cy*.13, w: sm01(age, .2, .24)*(1 - sm01(age, .28, .36)) };
@@ -9267,8 +9275,8 @@ function animatePlayer(P, p, w, now, dt, idle){
     S.js = (S.js || 0) + (jw - (S.js || 0))*(1 - Math.exp(-dt*10)); if (jw) S.jd = Math.sign(sd); if (S.js > .03 && grounded) { const q = S.js, L = S.jd > 0; pv.rotation.z += -.1*q*S.jd; poseArm(P, L, [L ? .95 : -.95, -.18, -.12], [L ? .35 : -.35, -.35, .8], null, .85*q); } }
   // ---- keeper's set position and side-steps
   const gkBusy = (a === 11 || a === 12) && age < 1.75 || a === 14 && (age < .8 || own && p.gk && ball.y > .6), holds = p.gk && own && ball.y > .6;
-  if (p.gk && !idle && !gkBusy && !holds && (sp < 5) && !(w.restart && w.restart.taker === p.id)) { const g3 = 1 - sm01(sp, 3.6, 5); S.gk = (S.gk || 0) + (g3 - (S.gk || 0))*(1 - Math.exp(-dt*8)); const q = S.gk, near = ball ? 1 - sm01(Math.hypot(ball.x - p.x, ball.z - p.z), 22, 40) : 0, r = q*(.35 + .65*near);
-    lean(b.spine, .3*r); lean(b.spine1, .08*r); pv.position.y -= .13*r + (near > .5 && sp < 1.2 ? .012*Sn(now/150) : 0); poseArm(P, true, [.62, -.62, .42], [.28, .05, .95], [.1, .5, .85], .85*r); poseArm(P, false, [-.62, -.62, .42], [-.28, .05, .95], [-.1, .5, .85], .85*r); P.fkWant = 1 - .6*r;
+  if (p.gk && !idle && !gkBusy && !holds && (sp < 5) && !(w.restart && w.restart.taker === p.id)) { const g3 = 1 - sm01(sp, 3.6, 5); S.gk = (S.gk || 0) + (g3 - (S.gk || 0))*(1 - Math.exp(-dt*8)); const q = S.gk, near = (() => { if (!ball || gkF) return 0; const D9 = Math.hypot(ball.x - p.x, ball.z - p.z), o9 = ball.own >= 0 ? w.pl[ball.own] : null; let v = o9 ? (o9.t === p.t ? 0 : 1 - sm01(D9, w.street ? 8 : 17, w.street ? 12 : 25)) : (ball.shot || Math.hypot(ball.vx || 0, ball.vz || 0) > 9 && (ball.vx || 0)*(p.x - ball.x) > 0) ? 1 - sm01(D9, 24, 34) : (1 - sm01(D9, 5, 12))*.7; if (w.restart && w.restart.team !== p.t && D9 < 32) v = Math.max(v, .8); if (w.mode === "pens") v = 1; return v; })(); S.gkT = (S.gkT || 0) + (near - (S.gkT || 0))*(1 - Math.exp(-dt*(near > (S.gkT || 0) ? 9 : 2.5))); const r = q*S.gkT;
+    lean(b.spine, .3*r); lean(b.spine1, .08*r); pv.position.y -= .13*r + (S.gkT > .5 && sp < 1.2 ? .012*Sn(now/150) : 0); poseArm(P, true, [.60, -.78, .16], [.34, -.42, .84], [.1, .2, .95], .85*r); poseArm(P, false, [-.60, -.78, .16], [-.34, -.42, .84], [-.1, .2, .95], .85*r); P.fkWant = 1 - .5*r;
     if (S.shuf > .05) { const c1 = Math.sin(S.shp*Math.PI*2), dS = lat > 0 ? 1 : -1, z = S.shuf, up1 = Math.max(0, c1), up2 = Math.max(0, -c1);   // push off, glide, gather
       b.lUp.rotateZ((.17 + .16*c1*dS)*z); b.rUp.rotateZ(-(.17 + .16*c1*-dS)*z); legFwd(b.lUp, .3*z + .16*up1*z); legFwd(b.rUp, .3*z + .16*up2*z); knee(b.lLeg, (.5 + .3*up1)*z); knee(b.rLeg, (.5 + .3*up2)*z); pv.position.y -= (.05 - .035*Math.abs(c1))*z; } } else S.gk = (S.gk || 0)*Math.exp(-dt*14);
 if ((a === 9 || a === 15) && age < .5) P.fkWant = .8; else if (a === 10 && slideK > 0) {                                      // slide: hips to the turf, lead leg long at the ball, the other folded flat underneath
@@ -9332,7 +9340,7 @@ if ((a === 9 || a === 15) && age < .5) P.fkWant = .8; else if (a === 10 && slide
   if (holds && !((a === 11 || a === 12) && age < 1.7) && a !== 14) { holdBall(P, 1); P.fkWant = .55; }
   // ---- eyes on the ball
   if (b.neck && b.head && ball && !falling && !idle && !((a === 11 || a === 12) && age < 1.7)) { const bx = ball.x - p.x, bz = ball.z - p.z, d = Math.hypot(bx, bz); let yw = d > .25 ? wrapPI(Math.atan2(bx, bz) - P.yaw) : 0, vis = Math.abs(yw) < 2.2 ? 1 : 0; yw = Math.max(-1.15, Math.min(1.15, yw))*vis;
-    const pit = own && !p.gk ? .3 - .18*sm01(sp, 4, 7) + .16*Math.sin((S.ph || 0)*Math.PI*2) : Math.max(-.5, Math.min(.42, Math.atan2(1.6 - (ball.y || 0), Math.max(1, d)))), e = 1 - Math.exp(-dt*7.5); S.look += (yw*(own ? .35 : 1) - S.look)*e; S.lookY += (pit - S.lookY)*e;
+    const pit = own && (!p.gk || gkF) ? .3 - .18*sm01(sp, 4, 7) + .16*Math.sin((S.ph || 0)*Math.PI*2) : Math.max(-.5, Math.min(.42, Math.atan2(1.6 - (ball.y || 0), Math.max(1, d)))), e = 1 - Math.exp(-dt*7.5); S.look += (yw*(own ? .35 : 1) - S.look)*e; S.lookY += (pit - S.lookY)*e;
     const wl = 1 - .7*kickW; turnModel(b.neck, _YA, S.look*.42*wl); turnModel(b.head, _YA, S.look*.5*wl); _vc.set(Math.cos(S.look), 0, -Math.sin(S.look)); turnModel(b.head, _vc, (Math.min(S.lookY - .06, .08) - .15)*.8*wl); if (kickW > .1) turnModel(b.head, _XA, .28*kickW); }
   // ---- soften every change of action into the pose he was already in
   if (S.fresh) { S.fresh = false; if (S.out) { S.xq = S.xq || new Float32Array(MV.K*4); S.xq.set(S.out); S.xp = S.op.slice(); S.xf = 0; S.xd = a >= 1 && a <= 3 ? .075 : a === 4 || a === 9 || a === 15 ? .08 : a === 11 || a === 12 ? .06 : .17; } }
