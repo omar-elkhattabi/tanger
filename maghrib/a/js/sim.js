@@ -123,6 +123,7 @@ export class Sim{
    let nx=x+s.vx[i]*dt,nz=z+s.vz[i]*dt,lift=0;
    if(s.walls){const r=s.walls.move(s,u,i,x,z,nx,nz,dt);nx=r[0];nz=r[1];lift=r[2]}
    if((s.tick+i)%2===0){const bl=s.f.blockG?.get((nx/10|0)*9973+(nz/10|0));if(bl)for(const b of bl){const X=nx-b[0],Z=nz-b[1],D=Math.hypot(X,Z),q=b[2]+rad*.7;if(D<q&&D>.01){nx=b[0]+X/D*q;nz=b[1]+Z/D*q}}}
+   if(s.f.hasSea&&!lift){const a=s.f.sea-s.f.h(nx,nz);if(a>.9&&a>s.f.sea-s.f.h(x,z)){nx=x;nz=z;s.vx[i]*=.2;s.vz[i]*=.2}}
    s.px[i]=nx;s.pz[i]=nz;const v=Math.hypot(s.vx[i],s.vz[i]);s.chg[i]=Math.max(v,s.chg[i]-dt*3);const gyv=v>.7&&(j<0||v>2.6)&&!(D<1.2&&v<1.2)?Math.atan2(s.vx[i],s.vz[i]):gy;let dy=Math.atan2(Math.sin(gyv-s.yaw[i]),Math.cos(gyv-s.yaw[i]));if(s.clip[i]!==CLIP.shoot||s.at[i]>.9)s.yaw[i]+=clamp(dy,-(mt?3.4:7)*dt,(mt?3.4:7)*dt);
    const gh=s.f.h(nx,nz),wdep=s.f.depth(nx,nz);const ty=(lift>0?gh+lift:gh+Math.max(0,wdep-(mt?1.15:.85)));s.y[i]=lift>0?ty:s.y[i]+clamp(ty-s.y[i],-4*dt*3,Math.max(.3,6*dt));if(lift<=0&&s.y[i]<ty)s.y[i]=ty;
    // animation

@@ -82,7 +82,7 @@ export class World{
   if(o==='trade'){add(14,'Trade profits both')}
   if(o==='ally'){add(-16,'Alliances bind');const com=Object.keys(f.war).filter(x=>s.f[by].war[x]&&!s.f[x].dead).length;add(com*22,'You share an enemy');add(f.trade[by]?8:0,'You already trade')}
   if(o==='vassal'){add(clamp((r-3.2)*22,-70,45),r>3.2?'You could crush them':'They can still fight');add(-22,'Pride');add(-s.cities(k).length*5,'Their size')}
-  if(o==='tribute'){add(clamp((r-1.6)*20,-50,30),r>1.6?'They fear you':'They do not fear you');add(-18,'Gold is dear')}
+  if(o==='tribute'){add(clamp((r-1.6)*20,-50,30),r>1.6?'They fear you':'They do not fear you');add(-18,'Gold is dear');if((f.truce?.[by]||0)>s.turn)add(-60,'You have only just made peace');if((f.paid||0)>s.turn)add(-60,'They paid you not long ago')}
   return{v:L.reduce((a,b)=>a+b[0],0),L}}
  // rival rulers move
  aiPlan(k){const s=this,f=s.f[k],F=s.F(k),R=s.ros(F.cul),my=s.cities(k);if(!my.length)return[];
