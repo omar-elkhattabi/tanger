@@ -1,4 +1,5 @@
 // Three against three on one hoop. No graphics here, so it can be played and measured on its own.
+import { duo, as, isC, give } from './duo.js';
 export const HX = 7.5, ZN = -1.55, ZF = 9.4, ARC = 6.75, RIM = 3.05, RR = .2286, BR = .121, BZ = -.375, G = 9.81, HL = HX, HW = ZF;
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a)*k, ez = k => k*k*(3 - 2*k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const MOVE = { cross:.44, behind:.5, spin:.64, step:.52, hesi:.4, fake:.56 }, REL = .5;
@@ -11,18 +12,18 @@ export function create(o){
     else { const [a, b, c, d, e] = s.r.map(n), T = (h - 1.7)*2.4; k = { pace:a, pas:b, mid:clamp(c*.55 + b*.3, 0, 1), han:clamp(d*.85 + .08, 0, 1), def:clamp(e*.8 + .1, 0, 1), three:clamp(c*.55 + b*.32, 0, 1), dnk:clamp(a*.55 + T*.7, 0, 1), reb:clamp(T*.8 + e*.35, 0, 1), blk:clamp(T*.7 + e*.35, 0, 1), fin:clamp(d*.5 + a*.25 + T*.3, 0, 1) }; }
     g.pl.push({ id:t*3 + i, t, i, s, h, ...k, pts:0, x:0, y:0, z:0, vx:0, vz:0, a:0, v:0, hand:-1, st:null, stun:0, cd:0, boost:0, think:g.rnd()*.3, held:true, tx:0, tz:0, plan:'', planT:0 }); }
   const by = t => g.pl.filter(p => p.t === t).sort((a, b) => a.h - b.h || a.id - b.id), A = by(0), B = by(1); A.forEach((p, i) => { p.man = B[i].id; B[i].man = p.id; });
-  g.b = { x:0, y:1, z:8, vx:0, vy:0, vz:0, own:-1, to:-1, lock:-1, lockT:0, lastT:0, lastP:-1, ph:0, shot:null }; place(g, g.rnd() < .5 ? 0 : 1); g.ph = 'intro'; return g;
+  g.b = { x:0, y:1, z:8, vx:0, vy:0, vz:0, own:-1, to:-1, lock:-1, lockT:0, lastT:0, lastP:-1, ph:0, shot:null }; if (o.human?.[0] && o.human[1]) duo(g); place(g, g.rnd() < .5 ? 0 : 1); g.ph = 'intro'; return g;
 }
 const own = g => g.b.own >= 0 ? g.pl[g.b.own] : null, team = (g, t) => g.pl.filter(p => p.t === t), foes = (g, p) => g.pl.filter(q => q.t !== p.t);
 const SPOTS = [[0, 7.7], [-5.3, 5.2], [5.3, 5.2], [-6.9, .7], [6.9, .7]];
 export function place(g, t){
   const O = team(g, t).sort((a, b) => b.han + b.pas - a.han - a.pas), P = [[0, 8.1], [-5.2, 5.4], [5.2, 5.2]]; O.forEach((p, i) => { [p.x, p.z] = P[i]; const m = g.pl[p.man], d = hyp(p.x, p.z), k = i ? 2.2 : 1.7; m.x = p.x*(1 - k/d); m.z = p.z*(1 - k/d); m.a = Math.atan2(p.x - m.x, p.z - m.z); p.a = Math.atan2(-p.x, -p.z); });
   for (const p of g.pl) { p.vx = p.vz = p.v = p.y = 0; p.st = null; p.stun = p.cd = p.boost = p.planT = 0; p.held = true; p.beat = null; p.cel = 0; }
-  Object.assign(g.b, { own:O[0].id, to:-1, shot:null, vx:0, vy:0, vz:0, lastT:t, lastP:O[0].id, lock:-1 }); g.off = t; g.need = false; g.shot = 14; g.ph = 'ready'; g.pt = 0; g.kick = t; carry(g, O[0], 1); if (g.human[t]) g.ctl = O[0].id; else if (g.human[1 - t]) g.ctl = O[0].man;
+  Object.assign(g.b, { own:O[0].id, to:-1, shot:null, vx:0, vy:0, vz:0, lastT:t, lastP:O[0].id, lock:-1 }); g.off = t; g.need = false; g.shot = 14; g.ph = 'ready'; g.pt = 0; g.kick = t; carry(g, O[0], 1); give(g, t, O[0].id); if (g.duo || !g.human[t]) give(g, 1 - t, O[0].man);
 }
 export const next = (g, cut) => { if (g.sc.some(s => s >= g.to)) { g.ph = 'end'; g.pt = 0; emit(g, 'end'); return; } if (cut) { for (const q of g.pl) { q.cel = 0; q.st = null; q.y = 0; } return place(g, g.conc); } const t = g.conc, p = team(g, t).sort((a, b) => hyp(a.x - g.b.x, a.z - g.b.z) - hyp(b.x - g.b.x, b.z - g.b.z))[0]; for (const q of g.pl) { q.cel = 0; q.st = null; q.y = 0; } take(g, p); g.need = true; g.ph = 'play'; g.pt = 0; };
 export const near = (g, t, skip = -1) => { let b = null, d = 1e9; for (const p of team(g, t)) { if (p.id === skip) continue; const q = hyp(p.x - g.b.x - g.b.vx*.2, p.z - g.b.z - g.b.vz*.2) + p.stun*3; if (q < d) { d = q; b = p; } } return b; };
-export function swap(g, t){ if (g.lock >= 0) return; g.ctl = near(g, t, g.ctl).id; }
+export function swap(g, t){ if (g.lock >= 0) return; as(g, t); g.ctl = near(g, t, g.ctl).id; }
 const guardOf = (g, p) => { let b = null, d = 9; for (const q of foes(g, p)) { const D = hyp(q.x - p.x, q.z - p.z) + (q.stun > .2 ? 2 : 0); if (D < d) { d = D; b = q; } } return [b, d]; };
 function contest(g, p){ let c = 0; const D = D0(p) || 1; for (const q of foes(g, p)) { if (q.stun > .2) continue; const x = q.x - p.x, z = q.z - p.z, d = hyp(x, z), front = -(x*p.x + z*p.z)/(d*D || 1); const k = clamp(1.45 - d/1.35, 0, 1)*(q.y > .12 ? 1 : .55)*(.55 + .45*q.def)*(front > -.2 ? 1 : .45)*clamp(1 + (q.h - p.h)*1.4, .6, 1.3); c = Math.max(c, k); } return clamp(c, 0, 1); }
 export function chance(p, D, q, c){
@@ -35,9 +36,9 @@ function lane(g, p, X, Z){ let m = 9; const dx = X - p.x, dz = Z - p.z, L = dx*d
 export function pass(g, p, dx, dz, how, who){ if (g.ph !== 'play' || p.st && !(p.st.k in MOVE) || g.b.own !== p.id) return; let q = who != null ? g.pl[who] : target(g, p, dx, dz); if (!q || q === p) return; if (how === true) { const r = team(g, p.t).filter(o => o !== p && !o.st && !o.stun && D0(o) < 4.6 && canDunk(o)).sort((a, b) => D0(a) - D0(b))[0]; if (r) q = r; } const lob = how === true && D0(q) < 4.6 && canDunk(q) && D0(p) > 3; p.st = { k:'pass', t:0, d:.38, to:q.id, lob, a:Math.atan2(q.x - p.x, q.z - p.z) }; }
 function doPass(g, p){
   const q = g.pl[p.st.to], b = g.b; const hx = p.x + Math.sin(p.st.a)*.55, hz = p.z + Math.cos(p.st.a)*.55; b.x = hx; b.z = hz; b.y = p.h*.74; let D = hyp(q.x - hx, q.z - hz); g.passer = p.id; g.passT = g.t;
-  if (p.st.lob) { const T = .78, X = 0, Z = .5; free(g, p, (X - hx)/T, (3.0 - b.y)/T + .5*G*T, (Z - hz)/T); b.to = q.id; b.oop = g.t + T; q.st = { k:'oop', t:0, d:1.35, x0:q.x, z0:q.z, at:T }; emit(g, 'pass', { p:p.id, lob:1 }); if (g.human[p.t]) g.ctl = q.id; return; }
+  if (p.st.lob) { const T = .78, X = 0, Z = .5; free(g, p, (X - hx)/T, (3.0 - b.y)/T + .5*G*T, (Z - hz)/T); b.to = q.id; b.oop = g.t + T; q.st = { k:'oop', t:0, d:1.35, x0:q.x, z0:q.z, at:T }; emit(g, 'pass', { p:p.id, lob:1 }); give(g, p.t, q.id); return; }
   const v = 10.5 + 3.5*p.pas, T = D/v, X = clamp(q.x + q.vx*T*.9, -HX + .3, HX - .3), Z = clamp(q.z + q.vz*T*.9, ZN + .3, ZF - .3), a = Math.atan2(X - hx, Z - hz) + (g.rnd() - .5)*.05*(1 - p.pas); D = hyp(X - hx, Z - hz); const t = D/v;
-  free(g, p, Math.sin(a)*v, (q.h*.70 - b.y)/Math.max(.05, t) + .5*G*t, Math.cos(a)*v); b.to = q.id; b.tried = 0; emit(g, 'pass', { p:p.id }); if (g.human[p.t]) g.ctl = q.id;
+  free(g, p, Math.sin(a)*v, (q.h*.70 - b.y)/Math.max(.05, t) + .5*G*t, Math.cos(a)*v); b.to = q.id; b.tried = 0; emit(g, 'pass', { p:p.id }); give(g, p.t, q.id);
 }
 export const rate = s => { const n = s.b ? s.b : null; if (n) return Math.round((n[0]*.1 + n[1]*.12 + n[2]*.15 + n[3]*.15 + n[4]*.15 + n[5]*.13 + n[6]*.1 + n[7]*.1)*.55 + Math.max(...n)*.45); const [a, b, c, d, e] = s.r, T = clamp((s.h - 170)*2.4 + 40, 40, 98); return Math.round((a*.2 + b*.18 + c*.17 + d*.25 + e*.2)*.5 + Math.max(d, c, e*.96)*.3 + T*.2); };
 export const windowOf = (g, p) => [.068, .043, .031][g.diff]*(p.st?.fade ? .75 : 1)*(.7 + .6*(beyond(p.x, p.z) ? p.three : p.mid));
@@ -48,7 +49,7 @@ export function shoot(g, p, down){ // press starts it, letting go times it
   if (g.b.own !== p.id || S && !(S.k in MOVE)) return; if (g.need) { emit(g, 'needclear', { p:p.id }); return; }
   const D = D0(p), toward = -(p.vx*p.x + p.vz*p.z)/(D || 1);
   if (D < 1.5 || D < 3.6 && toward > 1.6) return finish(g, p, D, toward);
-  p.st = { k:'jumper', t:0, d:1.08, rel:g.human[p.t] && p.id === g.ctl ? null : REL, q:null, a:Math.atan2(-p.x, -p.z), side:p.hand, x:p.x, z:p.z, fade:S && S.k === 'step' ? 1 : 0, J:.30 + .22*p.dnk }; emit(g, 'gather', { p:p.id });
+  p.st = { k:'jumper', t:0, d:1.08, rel:isC(g, p) ? null : REL, q:null, a:Math.atan2(-p.x, -p.z), side:p.hand, x:p.x, z:p.z, fade:S && S.k === 'step' ? 1 : 0, J:.30 + .22*p.dnk }; emit(g, 'gather', { p:p.id });
 }
 function finish(g, p, D, toward){
   const ux = p.x/(D || 1), uz = p.z/(D || 1), dunk = canDunk(p) && (toward > 2.2 || D < 1.5 && p.h > 1.98 && p.dnk > .6) && D < 3.5 && contest(g, p) < .8 && uz > -.35, E = dunk ? .46 : .82; const sx = Math.abs(ux) < .25 ? p.hand*-.35 : 0;
@@ -63,7 +64,7 @@ function launch(g, p, q, y0){
 }
 function score(g, p, far, k, clean){ g.reb = 0; const v = far ? 2 : 1, st = g.stats[p.t]; g.sc[p.t] += v; st.made++; if (far) st.far++; p.pts += v; g.scorer = p.id; g.goalT = p.t; g.conc = 1 - p.t; g.ph = 'goal'; g.pt = 0; g.lastK = k; if (g.passer >= 0 && g.passer !== p.id && g.pl[g.passer].t === p.t && g.t - g.passT < 4) { st.ast++; g.assist = g.passer; } else g.assist = -1; g.passer = -1; emit(g, 'score', { p:p.id, t:p.t, v, k, clean, win:g.sc[p.t] >= g.to }); }
 function take(g, p, quiet){
-  g.reb = 0; const b = g.b, was = g.off, loose = !b.shot && b.to < 0; b.own = p.id; b.ct = quiet ? -9 : g.t; b.vx = b.vy = b.vz = 0; b.to = -1; b.shot = null; p.held = true; p.hold = 0; b.ph = 0; if (p.st?.k !== 'oop') p.st = null; if (!quiet && was !== p.t) { g.off = p.t; g.need = !beyond(p.x, p.z); g.shot = 14; emit(g, 'turn', { t:p.t, p:p.id }); for (const q of g.pl) q.planT = 0; } b.lastT = p.t; b.lastP = p.id; if (g.human[p.t]) g.ctl = p.id; else if (g.human[1 - p.t] && was !== p.t) g.ctl = p.man; }
+  g.reb = 0; const b = g.b, was = g.off, loose = !b.shot && b.to < 0; b.own = p.id; b.ct = quiet ? -9 : g.t; b.vx = b.vy = b.vz = 0; b.to = -1; b.shot = null; p.held = true; p.hold = 0; b.ph = 0; if (p.st?.k !== 'oop') p.st = null; if (!quiet && was !== p.t) { g.off = p.t; g.need = !beyond(p.x, p.z); g.shot = 14; emit(g, 'turn', { t:p.t, p:p.id }); for (const q of g.pl) q.planT = 0; } b.lastT = p.t; b.lastP = p.id; give(g, p.t, p.id); if ((g.duo || !g.human[p.t]) && was !== p.t) give(g, 1 - p.t, p.man); }
 export function trick(g, p, dx, dz){
   if (p.st || p.cd > 0 || g.b.own !== p.id || g.ph !== 'play') return; const m = hyp(dx, dz), D = D0(p) || 1, hoop = Math.atan2(-p.x, -p.z), [q, qd] = guardOf(g, p); if (m < .3) return start(g, p, p.held ? 'fake' : 'hesi', hoop, q, qd);
   const a = Math.atan2(dx, dz), rel = wrap(a - hoop); if (Math.abs(rel) > 2.1) return start(g, p, 'step', a, q, qd); if (Math.abs(rel) < .5) return start(g, p, qd < 1.45 ? 'spin' : 'hesi', hoop, q, qd);
@@ -71,7 +72,7 @@ export function trick(g, p, dx, dz){
 }
 function start(g, p, k, a, q, qd, side){
   const S = p.st = { k, t:0, d:MOVE[k], a, a0:p.a, x:p.x, z:p.z, h0:p.hand, side:side || -p.hand, q:q?.id ?? -1 }; p.held = k === 'fake'; p.cd = .28; const same = p.last === k ? .16 : 0; p.last = k; emit(g, 'move', { p:p.id, k }); if (!q || qd > 2.3 || q.stun || k === 'step') return;
-  if (k === 'fake') { if (!g.human[q.t] || q.id !== g.ctl) if (g.rnd() < .62 - .32*q.def + (D0(p) < 7.4 ? .1 : -.25) - same) { S.bite = q.id; } return; }
+  if (k === 'fake') { if (!isC(g, q)) if (g.rnd() < .62 - .32*q.def + (D0(p) < 7.4 ? .1 : -.25) - same) { S.bite = q.id; } return; }
   const mv = (q.vx*Math.sin(a) + q.vz*Math.cos(a)), hum = g.human[p.t] ? [.16, .06, -.04][g.diff] : [-.12, -.05, .02][g.diff], pr = .30 + .36*p.han - .30*q.def + clamp(-mv*.09, -.12, .22) + hum - same + (k === 'spin' ? .06 : k === 'hesi' ? -.08 : 0); S.ok = g.rnd() < pr; S.fall = S.ok && k !== 'hesi' && g.rnd() < .12 + clamp(-mv*.07, 0, .25);
 }
 function runMove(g, p, dt){
@@ -133,7 +134,7 @@ const landing = b => { const y = 2.1, k = b.vy*b.vy + 2*G*(b.y - y), T = b.y > y
 function catches(g){
   const b = g.b, sh = b.shot; if (sh && !sh.hit && g.t - sh.at < sh.T - .02) return; let B = null, s = 9;
   for (const p of g.pl) { if (p.id === b.lock && b.lockT > 0 || p.stun > .15 || p.st && !['jump', 'steal', 'oop'].includes(p.st.k)) continue; const d = hyp(b.x - p.x, b.z - p.z), up = p.h*1.24 + p.y + (p.st?.k === 'jump' ? .08 : 0); if (p.st?.k === 'oop') continue;
-    if (b.to >= 0 && p.t === b.lastT && p.id !== b.to && d > .3) continue; const pas = b.to >= 0 && p.t !== b.lastT, R = p.id === b.to ? .72 : pas ? .46 : p.t === 0 && g.human[0] && p.id === g.ctl ? .74 : .58 + (sh || g.reb ? .22*(p.reb - .5) : 0); if (d > R || b.y > up || b.y < .1 && p.y > .2) continue; if (pas) { if (b.tried & 1 << p.id) continue; b.tried |= 1 << p.id; if (g.rnd() > .34 + .36*p.def + (p.st ? .15 : 0)) continue; } const q = d - .3*p.reb; if (q < s) { s = q; B = p; } }
+    if (b.to >= 0 && p.t === b.lastT && p.id !== b.to && d > .3) continue; const pas = b.to >= 0 && p.t !== b.lastT, R = p.id === b.to ? .72 : pas ? .46 : isC(g, p) ? .74 : .58 + (sh || g.reb ? .22*(p.reb - .5) : 0); if (d > R || b.y > up || b.y < .1 && p.y > .2) continue; if (pas) { if (b.tried & 1 << p.id) continue; b.tried |= 1 << p.id; if (g.rnd() > .34 + .36*p.def + (p.st ? .15 : 0)) continue; } const q = d - .3*p.reb; if (q < s) { s = q; B = p; } }
   if (!B) return; const pas = b.to >= 0, opp = B.t !== b.lastT; if (sh || g.reb) { g.stats[B.t].reb++; emit(g, 'reb', { p:B.id, off:B.t === g.off }); } else if (pas && opp) { g.stats[B.t].stl++; emit(g, 'steal', { p:B.id, cut:1 }); } else emit(g, 'catch', { p:B.id }); const off = B.t === g.off; g.reb = 0; if (off && (sh || !pas)) g.shot = Math.max(g.shot, 9); take(g, B); if (off && !pas) g.need = false; if (B.y > .05) B.st = { k:'jump', t:.45, d:.8, J:Math.max(.2, B.y), done:1 };
 }
 
@@ -177,7 +178,7 @@ const jumpY = (t, a, b, J) => { const k = clamp((t - a)/(b - a), 0, 1); return J
 function acting(g, p, dt){ // a man in the middle of something; true when it owns his body
   const S = p.st, b = g.b; S.t += dt; const slowdown = k => { const f = Math.pow(k, dt); p.vx *= f; p.vz *= f; p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); }, face = (a, r = 12) => p.a = wrap(p.a + clamp(wrap(a - p.a), -r*dt, r*dt));
   if (S.k in MOVE) { if (b.own !== p.id) { p.st = null; return true; } runMove(g, p, dt); return true; }
-  if (S.k === 'jumper') { slowdown(S.t < .26 ? .004 : .25); face(S.a); p.y = jumpY(S.t, .27, .93, S.J); if (S.rel == null && S.t > REL + .24) { S.rel = S.t; S.q = 'late'; } if (!S.done && S.rel != null && S.t >= S.rel && b.own === p.id) { S.done = 1; let q = S.q; const W = windowOf(g, p), e = S.rel - REL; if (!q) { if (g.human[p.t] && p.id === g.ctl) q = Math.abs(e) < W ? 'perfect' : Math.abs(e) < .125 ? 'good' : e < 0 ? 'early' : 'late'; else { const r = g.rnd(), H = g.human[p.t] ? 1 : g.diff; q = r < [.12, .25, .36][H] ? 'perfect' : r > [.72, .87, .93][H] ? 'late' : 'good'; } } launch(g, p, q, p.h*1.22 + p.y); } if (S.t >= S.d) { p.st = null; p.y = 0; } return true; }
+  if (S.k === 'jumper') { slowdown(S.t < .26 ? .004 : .25); face(S.a); p.y = jumpY(S.t, .27, .93, S.J); if (S.rel == null && S.t > REL + .24) { S.rel = S.t; S.q = 'late'; } if (!S.done && S.rel != null && S.t >= S.rel && b.own === p.id) { S.done = 1; let q = S.q; const W = windowOf(g, p), e = S.rel - REL; if (!q) { if (isC(g, p)) q = Math.abs(e) < W ? 'perfect' : Math.abs(e) < .125 ? 'good' : e < 0 ? 'early' : 'late'; else { const r = g.rnd(), H = g.human[p.t] ? 1 : g.diff; q = r < [.12, .25, .36][H] ? 'perfect' : r > [.72, .87, .93][H] ? 'late' : 'good'; } } launch(g, p, q, p.h*1.22 + p.y); } if (S.t >= S.d) { p.st = null; p.y = 0; } return true; }
   if (S.k === 'layup' || S.k === 'dunk') { const k = clamp(S.t/S.rel, 0, 1), m = lerp(k, ez(k), .35), x = lerp(S.x0, S.x1, m), z = lerp(S.z0, S.z1, m); if (S.t < S.rel) { p.vx = (x - p.x)/dt; p.vz = (z - p.z)/dt; p.x = x; p.z = z; p.v = hyp(p.vx, p.vz); } else if (S.k === 'layup') slowdown(.05); else { p.vx = p.vz = 0; p.v = 0; } face(S.a, 14);
     if (S.k === 'dunk') { const up = S.rel*.42, hang = S.rel + (S.done ? .24 : 0); p.y = S.t < up ? 0 : S.t < S.rel ? S.J*Math.sin(Math.PI/2*clamp((S.t - up)/(S.rel - up), 0, 1)) : S.t < hang ? S.J : S.J*(1 - clamp((S.t - hang)/.34, 0, 1)**2); } else p.y = jumpY(S.t, S.rel*.45, S.d - .05, S.J);
     if (!S.done && S.t >= S.rel) { S.done = 1; if (b.own === p.id) { if (S.k === 'layup') launch(g, p, 'good', p.h*1.26 + p.y); else { const bl = foes(g, p).find(f => f.st?.k === 'jump' && f.y > .3 && hyp(f.x - p.x, f.z - p.z) < 1.05 && !f.st.done), st = g.stats[p.t]; st.shots++; if (bl && g.rnd() < .10 + .35*bl.blk - .2*p.dnk) { bl.st.done = 1; free(g, bl, rn(g, -4, 4), 2, rn(g, 2, 5)); g.stats[bl.t].blk++; emit(g, 'block', { p:bl.id, q:p.id }); } else { b.x = 0; b.z = 0; b.y = RIM - .02; free(g, p, 0, -4.6, .1); b.net = .3; emit(g, 'net', { x:0, z:0, v:6 }); score(g, p, false, S.oop ? 'oop' : 'dunk', 1); } } } }
@@ -188,14 +189,14 @@ function acting(g, p, dt){ // a man in the middle of something; true when it own
   if (S.k === 'pass') { slowdown(.08); face(S.a, 16); if (!S.done && S.t >= .12) { S.done = 1; if (b.own === p.id) doPass(g, p); } if (S.t >= S.d) p.st = null; return true; }
   return false;
 }
-export function step(g, dt, inp){ tick(g, dt, inp); if (g.lock >= 0) g.ctl = g.lock; }
+export function step(g, dt, inp){ as(g, 0); g.inp = inp; tick(g, dt, inp); as(g, 0); if (g.lock >= 0) g.ctl = g.lock; }
 function tick(g, dt, inp){ if (g.lock >= 0) g.ctl = g.lock;
   g.t += dt; g.pt += dt; const b = g.b; if (g.ph === 'intro' || g.ph === 'end') return; b.lockT -= dt;
   if (g.ph === 'ready') { for (const p of g.pl) if (b.own !== p.id) p.a = wrap(p.a + clamp(wrap(Math.atan2(b.x - p.x, b.z - p.z) - p.a), -6*dt, 6*dt)); if (g.pt > .8) { g.ph = 'play'; g.pt = 0; emit(g, 'whistle'); } return; }
   if (g.ph === 'dead') { fly(g, dt); for (const p of g.pl) { if (p.st) acting(g, p, dt); else move(g, p, 0, 0, false, dt); } return; }
   if (g.ph === 'goal') { fly(g, dt); const c = g.pl[g.scorer], r = team(g, g.conc).reduce((a, q) => hyp(q.x - b.x, q.z - b.z) < hyp(a.x - b.x, a.z - b.z) ? q : a); for (const p of g.pl) { p.stun = Math.max(0, p.stun - dt); if (p.st) { acting(g, p, dt); continue; } if (p.stun) continue; if (p === r && g.pt > .4) go(g, p, b.x, b.z, false, dt, .35); else if (p === c) { if (g.pt > .5) go(g, p, clamp(p.x*1.6, -5, 5), 5.2, false, dt); else move(g, p, 0, 0, false, dt);  } else { /* the two without the ball run out to the wings, and their men go with them */ const m = p.t === c.t ? g.pl[p.man] : p, w = team(g, g.conc).filter(q => q !== r).sort((a, q) => a.x - q.x), i = w.indexOf(m), k = p.t === c.t ? .68 : 1; if (i < 0) go(g, p, 0, 4.6, false, dt, .4); else go(g, p, (i ? 5.4 : -5.4)*k, 5.2*k, g.pt > .25, dt, .4); } } bodies(g); return; }
   const o0 = own(g); g.clock += dt; if (o0) { const s = g.shot; g.shot -= dt; if (g.shot <= 0 && !(o0.st && ['jumper', 'layup', 'dunk'].includes(o0.st.k))) { emit(g, 'clockout', { t:o0.t }); return out(g, 1 - o0.t); } if (Math.ceil(s) !== Math.ceil(g.shot) && g.shot < 3) emit(g, 'tick'); }
-  for (const p of g.pl) { p.cel = 0; p.cd = Math.max(0, p.cd - dt); p.boost = Math.max(0, p.boost - dt); p.lag = Math.max(0, (p.lag || 0) - dt);
+  for (const p of g.pl) { if (g.duo) { as(g, p.t); inp = g.inp || { x:0, z:0 }; } p.cel = 0; p.cd = Math.max(0, p.cd - dt); p.boost = Math.max(0, p.boost - dt); p.lag = Math.max(0, (p.lag || 0) - dt);
     if (p.stun > 0) { p.stun = Math.max(0, p.stun - dt); if (!p.stun) p.beat = null; const f = Math.pow(.02, dt); p.vx *= f; p.vz *= f; p.x += p.vx*dt; p.z += p.vz*dt; p.v = hyp(p.vx, p.vz); p.y = 0; if (b.own !== p.id) { p.st = null; continue; } }
     if (p.st) { acting(g, p, dt); if (g.ph !== 'play') return; continue; }
     const mine = g.human[p.t] && p.id === g.ctl; if (mine && b.to !== p.id && !(g.lock >= 0 && b.own !== p.id && hyp(inp.x, inp.z) <= .1)) { const m = hyp(inp.x, inp.z), L = b.own < 0 && b.to < 0; if (m > .1 || b.own === p.id || !L) { let x = inp.x, z = inp.z; if (p.t !== g.off && m > .1 && b.own >= 0 && g.diff < 2) { /* a little help staying in front */ const o = g.pl[b.own], D = D0(o) || 1, X = o.x - o.x/D*1.1 - p.x, Z = o.z - o.z/D*1.1 - p.z, d = hyp(X, Z), k = d < 2.5 ? [.42, .24][g.diff] : 0; x = lerp(x, X/(d || 1)*Math.min(1, d*1.5)*m, k); z = lerp(z, Z/(d || 1)*Math.min(1, d*1.5)*m, k); } move(g, p, x, z, inp.run, dt); if (L && m > .1) { const [X, Z, T] = landing(b); if (hyp(X - p.x, Z - p.z) < .9 && b.y > p.h*1.2 && T < .4 && T > .1 && b.vy < 1 && (!b.shot || b.shot.hit)) p.st = { k:'jump', t:0, d:.8, J:.35 + .3*p.dnk, done:1 }; } continue; } }

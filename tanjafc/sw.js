@@ -9,11 +9,14 @@ async function update(tell){ if (busy) return busy; return busy = (async () => {
     await Promise.all([work(), work(), work(), work()]); for (const p of ["icon.png", "app.webmanifest"]) { const q = await fetch(B + p, { cache: "no-store" }).catch(() => null); if (q?.ok) await c.put(B + p, q); }
     await c.put(B + "_map", new Response(JSON.stringify(n))); MAP = n; const keep = new Set(L.map(([p, v]) => keyOf(p, v[0]))); for (const k of await c.keys()) if (k.url.startsWith(B + "v/") && !keep.has(k.url)) await c.delete(k); })().finally(() => { busy = null; }); }
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+/* a page that knows how answers and picks its own moment; an older page is simply opened again */
+async function fresh(){ for (const w of await self.clients.matchAll({ type: "window" })) { const ch = new MessageChannel(), knows = await new Promise(ok => { ch.port1.onmessage = () => ok(true); setTimeout(() => ok(false), 1500); w.postMessage("new", [ch.port2]); }); if (!knows) try { await w.navigate(w.url); } catch (e) {} } }
+async function renew(){ const c = await caches.open(C), a = await c.match(B + "_map"), was = a && await a.text(); if (!was) return; await update(); const b = await c.match(B + "_map"); if (b && await b.text() !== was) await fresh(); }
+self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); e.waitUntil(renew().catch(() => 0)); });
 self.addEventListener("message", e => { const P = e.ports[0]; if (e.data === "get") e.waitUntil(update((h, a) => P?.postMessage([h, a])).then(() => P?.postMessage("ok"), () => P?.postMessage("fail"))); });
 async function give(path, req){ const c = await caches.open(C), m = await map(c), v = m && m[path]; if (!v) return null; const r = await c.match(keyOf(path, v[0])); if (!r) return null; const g = req.headers.get("range"); if (!g) return r;
   const b = await r.blob(), x = /bytes=(\d*)-(\d*)/.exec(g) || [], s = x[1] ? +x[1] : Math.max(0, b.size - +x[2]), t = x[1] && x[2] ? Math.min(+x[2], b.size - 1) : b.size - 1; return new Response(b.slice(s, t + 1), { status: 206, headers: { "content-type": r.headers.get("content-type"), "content-range": `bytes ${s}-${t}/${b.size}`, "accept-ranges": "bytes", "content-length": String(t - s + 1) } }); }
 self.addEventListener("fetch", e => { const u = new URL(e.request.url); if (e.request.method !== "GET" || !u.href.startsWith(B)) return; const p = decodeURIComponent(u.href.slice(B.length).split(/[?#]/)[0]); if (p.startsWith("v/") || p === "files.json" || p === "sw.js") return;
-  if (e.request.mode === "navigate") { e.respondWith(give("index.html", e.request).then(r => r || fetch(e.request))); e.waitUntil(caches.open(C).then(map).then(m => m && new Promise(r => setTimeout(r, 15000)).then(() => update())).catch(() => 0)); return; }
+  if (e.request.mode === "navigate") { e.respondWith(give("index.html", e.request).then(r => r || fetch(e.request))); e.waitUntil(caches.open(C).then(map).then(m => m && new Promise(r => setTimeout(r, 4000)).then(renew)).catch(() => 0)); return; }
   if (p === "icon.png" || p === "app.webmanifest") { e.respondWith(caches.match(B + p).then(r => r || fetch(e.request))); return; }
   e.respondWith(give(p, e.request).then(r => r || fetch(B + "v/" + p))); });
