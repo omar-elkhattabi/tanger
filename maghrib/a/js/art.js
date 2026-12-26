@@ -2,6 +2,8 @@
 const P='public domain',S4='CC BY-SA 4.0',S3='CC BY-SA 3.0',S2='CC BY-SA 2.0';
 const E=[['e0','Rock engraving, Yagour plateau',"Hamza M'hilla, "+S4,'50% 40%'],['e1','Lixus, near Larache','Ideophagous, '+S4,'50% 45%'],['e2','The basilica of Volubilis','Sambasoccer27, '+S4,'60% 45%'],['e3','The Qarawiyyin, Fez','Ahmed.magdy, '+S4,'60% 55%'],['e4','Almoravid dome, Marrakesh','Mike Prince, CC BY 2.0','50% 30%'],['e5','The mosque of Tinmel','Acoilier, '+S4,'50% 48%'],['e6','Bou Inania Madrasa, Fez','Timothy A. Gonsalves, '+S4,'50% 34%'],['e7','The Saadian Tombs, Marrakesh','Jakub Hałun, CC BY 4.0','50% 42%'],['e8','Bab Mansour, Meknes','Jerzy Strzelecki, CC BY 3.0','50% 50%'],['e9','Mariano Fortuny, The Battle of Tetouan, detail',P,'45% 50%'],['e10','The Rif mountains','Hamza.hayoun, '+S4,'50% 60%'],['e11','Mausoleum of Mohammed V, Rabat','Petar Milošević, '+S4,'50% 50%']];
 const A={
+plague:['g_q_dea','The Triumph of Death. Fresco, Palermo, about 1446',P,'45% 45%'],
+masuna:['g_q_jed','A Jedar near Frenda, tomb of the Berber kings of his age','Terki hassaine samir, CC BY 4.0','50% 50%'],
 phoen:['g_q_lix','A vault in the ruins of Lixus','Ideophagous, '+S4,'50% 45%'],
 taforalt:['g_q_tafo','The view from the cave of Taforalt','Velatrix, CC0','55% 45%'],
 ouedbeht:['g_q_beht','The Oued Beht and the site above it, from the air','unknown photographer, CC0','45% 45%'],
@@ -98,6 +100,7 @@ export const art=c=>typeof c==='number'?E[c]:A[c.id]||E[c.age]||E[8];
 // more pictures for each chapter, after the first one
 const T='Jean du Taillis, Agence Rol, '+P,M='Agence Rol, '+P,U0='unknown photographer, '+P,RG='Alfredo Roque Gameiro, ';
 const G={
+masuna:[['q_jed2','A Jedar with its stepped roof. Stéphane Gsell, 1901',P]],
 bougafer:[['b_bougafer','Jbel Saghro','Bernhard Holub, '+S4]],
 edchera:[['q_ifni','Spanish soldiers landing at Sidi Ifni, in the same war, 1957. Coloured later','Cassowary Colorizations, CC BY 2.0']],
 rushd:[['q_aver','Thomas Aquinas set above Ibn Rushd. Giovanni di Paolo, 1445 to 1450',P],['q_hass','The Hassan Tower, Rabat, begun in his lifetime. Robert Hawthorn Kitson, about 1910',P]],
