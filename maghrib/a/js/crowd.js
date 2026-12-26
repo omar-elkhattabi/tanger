@@ -28,6 +28,14 @@ mat4 skin(float r){mat4 m=bm(r,bon.x)*wgt.x;if(wgt.y>.004)m+=bm(r,bon.y)*wgt.y;i
 const VB=`
  vec3 P0=position;float slot=nrm.w;
  if(slot>8.5&&slot<9.5){float q=clamp(-(P0.z-.305),0.,2.);P0.x+=sin(q*5.-uTime*6.+iMisc.x*20.)*.11*q;P0.y+=sin(q*3.-uTime*4.+iMisc.x*9.)*.05*q;}
+ vec3 Po=P0;
+ // no two faces alike: width, jaw, nose, beard and the size of the turban
+ if(P0.y>1.46&&abs(P0.x)<.22&&slot<5.5){vec4 g=fract(iMisc.x*vec4(37.13,59.31,83.77,113.9))-.5;float k=smoothstep(1.47,1.53,P0.y),e=fract(iMisc.x*151.3);
+  P0.x*=1.+k*(g.x*.24+g.y*.30*exp(-pow((P0.y-1.548)/.026,2.)));
+  if(slot<.5&&abs(P0.x)<.024&&P0.z>.128)P0.z+=g.z*.022*exp(-pow((P0.y-1.598)/.022,2.));
+  if(slot<1.5&&P0.z>.05)P0.y+=g.w*.022*smoothstep(1.56,1.51,P0.y);
+  if(slot>.5&&slot<1.5&&P0.y<1.585&&P0.z>.03){float q=smoothstep(1.556,1.50,P0.y);P0.y-=q*e*e*.05;P0.z+=q*e*.014+.003;}
+  if(slot>3.5&&slot<4.5){float q=smoothstep(1.63,1.68,P0.y);P0.xz*=1.+q*g.z*.26;P0.y+=q*g.w*.05;}}
  mat4 S=skin(iAnim.x);if(iAnim.z>.01)S=S*(1.-iAnim.z)+skin(iAnim.y)*iAnim.z;
  float cy=cos(iPos.w),sy=sin(iPos.w);mat3 RY=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);
  vec3 wp=RY*((S*vec4(P0,1.)).xyz*iAnim.w)+iPos.xyz;
@@ -42,7 +50,7 @@ export function soldierMaterial(pal,simple){
      vStr=step(1.-uVar.y,fract(iMisc.x*211.3))*(.35+.4*fract(iMisc.x*317.));int si=int(slot+.5);vec3 c=uPal[si>14?0:si];float r=iMisc.x;float r2=fract(r*7.31),r3=fract(r*17.7);
      if(si==0)c*=mix(.62,1.18,r2);else if(si==1)c=mix(c,vec3(.25,.24,.22),step(.82,r3));else if(si==2||si==3||si==4){c*=mix(vec3(.62,.61,.59),vec3(1.18,1.15,1.1),r2*.6+r3*.4);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.12,.98,.78),step(.68,r3)*.45*r2);}if(uVar.x>0.&&(si==2||si==3||si==4)){float q=fract(r*(si==2?41.3:si==3?57.9:73.1)),g=fract(r*91.7);vec3 k=si==4?(q<.62?vec3(.66,.60,.49):q<.74?vec3(.50,.40,.25):q<.86?vec3(.20,.125,.075):vec3(.33,.13,.09)):(q<.30?vec3(.56,.48,.36):q<.52?vec3(.27,.225,.17):q<.70?vec3(.155,.098,.058):q<.82?vec3(.060,.046,.038):q<.92?vec3(.40,.30,.18):vec3(.22,.24,.25));c=mix(c,k*mix(.8,1.15,g),step(1.-uVar.x,fract(r*133.1+float(si)*.37)));}
      if(si==12){vec3 k=r3<.40?vec3(.150,.072,.034):r3<.62?vec3(.075,.038,.020):r3<.76?vec3(.032,.024,.019):r3<.90?vec3(.30,.27,.235):vec3(.235,.150,.080);c=mix(c,k,.72)*mix(.72,1.22,r2);}
-     vPal=c;vMetal=(si==5||si==11||si==14)?1.:0.;vAo=bon.w/255.;vObj=P0;vN0=nrm.xyz;vSlot=slot;vHi=iMisc.y;vRnd=vec4(r,iMisc.z,iMisc.w,0.);`);
+     vPal=c;vMetal=(si==5||si==11||si==14)?1.:0.;vAo=bon.w/255.;vObj=Po;vN0=nrm.xyz;vSlot=slot;vHi=iMisc.y;vRnd=vec4(r,iMisc.z,iMisc.w,0.);`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vPal;varying float vMetal;varying float vAo;varying vec3 vObj;varying float vSlot;varying float vHi;varying vec4 vRnd;varying vec3 vN0;varying float vStr;uniform mediump sampler2DArray uMat;uniform vec3 uSky[2];float gH,gR;
      vec3 tri(float k,vec3 p,vec3 w){vec3 c=vec3(0.);if(w.x>.08)c+=texture(uMat,vec3(p.zy,k)).rgb*w.x;if(w.y>.08)c+=texture(uMat,vec3(p.xz,k)).rgb*w.y;if(w.z>.08)c+=texture(uMat,vec3(p.xy,k)).rgb*w.z;return c/max(.2,dot(w,step(vec3(.08),w)));}
      float hs(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5);}`)
@@ -71,7 +79,7 @@ export function soldierMaterial(pal,simple){
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMetal>.5?.82:0.;')
     .replace('#include <emissivemap_fragment>','if(vMetal>.5){vec3 rv=reflect(-normalize(vViewPosition),normal);float ry=(vec4(rv,0.)*viewMatrix).y;totalEmissiveRadiance+=diffuseColor.rgb*mix(uSky[1],uSky[0],smoothstep(-.25,.35,ry+(gH-.002)*30.))*1.15*vAo;}totalEmissiveRadiance+=vHi*vec3(.20,.16,.07)*(.6+.4*vAo);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(.35,1.,vAo);reflectedLight.indirectSpecular*=vAo;');
-  };m.customProgramCacheKey=()=>'soldier13';return m}
+  };m.customProgramCacheKey=()=>'soldier14';return m}
 export const TIME={value:0};
 function depthMat(){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uAnim:{value:anim},uTime:TIME,uPal:{value:Array(15).fill(new THREE.Vector3())},uVar:{value:new THREE.Vector2()}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VH).replace('#include <begin_vertex>',VB+'vec3 transformed=wp;')};m.customProgramCacheKey=()=>'soldierD';return m}
 let DM=null;
