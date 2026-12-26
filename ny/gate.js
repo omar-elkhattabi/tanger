@@ -17,4 +17,4 @@ const right=()=>/^\s*(a\s+)?rose(\s+is\s+a\s+rose)*\s*[.…]*\s*$/i.test(i.value
 const go=async()=>{if(gone)return;gone=true;i.blur();f.classList.remove('on');on=false;await window.G.travel('ny/a/');i.value='';gone=false};
 i.addEventListener('input',()=>{if(right())go()});
 f.addEventListener('submit',e=>{e.preventDefault();if(right())return go();f.classList.remove('no');void f.offsetWidth;f.classList.add('no');i.select()});
-setInterval(()=>{const G=window.G;if(!window.READY||!G||gone)return;const n=!G.BIG.open&&!window.CITYF&&Math.hypot(G.wx(G.pos.x)-LIZ[0],G.wz(G.pos.z)-LIZ[1])<NEAR;if(n===on)return;on=n;f.classList.toggle('on',n);i.tabIndex=n?0:-1;if(!n){i.blur();i.value=''}},200);
+setInterval(()=>{const G=window.G;if(!window.READY||!G||gone)return;if(!window.CITYF&&Math.hypot(G.wx(G.pos.x)-LIZ[0],G.wz(G.pos.z)-LIZ[1])<14)window.WARP?.ready();const n=!G.BIG.open&&!window.CITYF&&Math.hypot(G.wx(G.pos.x)-LIZ[0],G.wz(G.pos.z)-LIZ[1])<NEAR;if(n===on)return;on=n;f.classList.toggle('on',n);i.tabIndex=n?0:-1;if(!n){i.blur();i.value=''}},200);
