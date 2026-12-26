@@ -57,12 +57,12 @@ export function onetwo(g, t){ const o0 = own(g)?.st; if (o0 && o0.k === 'pass' &
 export function loft(g, t){ const o0 = own(g)?.st; if (o0 && o0.k === 'pass' && !o0.done && own(g).t === t && !own(g).gk) { o0.lift = 1; return true; } const L = g.lastPass, b = g.b; if (!L || g.t - L.t > .4 || b.own >= 0 || b.lastT !== t || b.y > .8 || b.to < 0) return false; const q = g.pl[b.to], v = hyp(b.vx, b.vz) || 1, D = hyp(q.x + q.vx*.5 - b.x, q.z + q.vz*.5 - b.z); b.vy = clamp(.5*G*D/v, 1.5, 9); b.air = 1; return true; }
 export function shoot(g, p, pow, aim){
   if (p.gk) return pass(g, p, dir(p.t), 0, true); if (p.st && p.st.k !== 'juggle') return; const b = g.b, s = dir(p.t), vol = b.y > .4; const back = Math.cos(p.a - Math.PI/2*s) < -.25;
-  p.st = { k:vol && back && b.y > .8 ? 'bicycle' : vol ? 'volley' : 'shot', t:0, d:(vol ? .62 : .56) + (g.human[p.t] ? .05 : 0), hit:(vol ? .16 : .2) + (g.human[p.t] ? .05 : 0), pow, aim, foot:1, a:Math.atan2(s*HL - p.x, (aim ?? 0)*GW*.8 - p.z) }; if (p.st.k === 'bicycle') { p.st.d = .95; p.st.a = wrap(p.st.a + Math.PI); }
+  p.st = { k:vol && back && b.y > .8 ? 'bicycle' : vol ? 'volley' : 'shot', t:0, d:(vol ? .62 : .56) + (g.human[p.t] ? .05 : 0), hit:(vol ? .16 : .2) + (g.human[p.t] ? .05 : 0), pow, aim, foot:1, a:Math.atan2(s*HL - p.x, (aim ?? 0)*GW*.8 - p.z) }; if (p.st.k === 'bicycle') { p.st.d = .95; p.st.hit = .24; p.st.y0 = b.y; p.st.a = wrap(p.st.a + Math.PI); }
 }
 function doShot(g, p){
   const b = g.b, s = dir(p.t), S = p.st, D = hyp(s*HL - b.x, b.z), hot = g.style[p.t] >= 1, k = g.pl[(1 - p.t)*4]; if (hot) g.style[p.t] = 0;
   let aim = S.aim; if (aim == null) aim = k.z > .1 ? -.8 : k.z < -.1 ? .8 : (g.rnd() < .5 ? -.8 : .8);
-  const v = (15.5 + 9.5*S.pow)*(.9 + .16*p.sho)*(hot ? 1.22 : 1)*(S.k === 'shot' ? 1 : 1.06), er = (g.human[1 - p.t] ? [1.8, 1.68, 1.66][g.diff] : 1)*(.10 + .42*(1 - p.sho))*(p.f.finisher && D < 8 ? .7 : 1)*(p.f.long && D >= 8 ? .65 : 1)*(D/9)*(press(g, p) < 1.3 ? 1.35 : 1)*(hot ? .35 : 1)*(S.k === 'bicycle' ? 1.35 : 1), n = () => g.rnd() + g.rnd() + g.rnd() - 1.5;
+  const v = (15.5 + 9.5*S.pow)*(.9 + .16*p.sho)*(hot ? 1.22 : 1)*(S.k === 'shot' ? 1 : 1.06), er = (g.human[1 - p.t] ? [1.8, 1.76, 1.68][g.diff] : 1)*(.10 + .42*(1 - p.sho))*(p.f.finisher && D < 8 ? .7 : 1)*(p.f.long && D >= 8 ? .65 : 1)*(D/9)*(press(g, p) < 1.3 ? 1.35 : 1)*(hot ? .35 : 1)*(S.k === 'bicycle' ? 1.35 : 1), n = () => g.rnd() + g.rnd() + g.rnd() - 1.5;
   const F = S.fin || 0, v1 = F === 1 ? v*.84 : F === 2 ? 7.5 + D*.45 : v, Z = clamp(aim, -1, 1)*GW*.84 + n()*er*(F ? .6 : 1), Y = F === 2 ? 1.45 + n()*er*.3 : clamp(.28 + S.pow*1.3 + n()*er*.6, .13, 3), X = s*HL, T = Math.max(.12, hyp(X - b.x, Z - b.z)/v1), cz = F === 1 ? (Z > b.z ? -1 : 1)*(8 + 6*p.sho) : F === 2 ? 0 : (g.rnd() < .5 ? -1 : 1)*(2 + 6*p.sho)*(hot ? 1.5 : 1)*(D > 5 ? 1 : 0);
   free(g, p, (X - b.x)/T, (Y - b.y)/T + .5*G*T, (Z - b.z)/T - .5*cz*T); b.cz = cz; b.shot = { t:p.t, p:p.id, at:g.t, hot, k:S.k }; g.stats[p.t].shots++; if (S.k !== 'shot') points(g, p, 'volley'); emit(g, 'kick', { p:p.id, v, shot:1, hot, k:S.k });
 }
@@ -87,7 +87,7 @@ function start(g, p, k, a, q, side){
 const ez = k => k*k*(3 - 2*k);
 function runTrick(g, p, dt){ // scripted feet, free result
   const S = p.st, b = g.b, k = clamp(S.t/S.d, 0, 1), sn = Math.sin(S.a), cs = Math.cos(S.a), rx = -cs, rz = sn; let u = 0, w = 0, bu = 0, bw = 0, by = R, face = S.a; const q = S.q >= 0 ? g.pl[S.q] : null;
-  if (S.k === 'panna') { u = S.go*ez(k) - .3*k; w = S.side*.74*Math.sin(Math.PI*clamp(k*1.05, 0, 1)); bu = lerp(.4, S.go + .15, clamp((k - .12)/.62, 0, 1)); bw = 0;
+  if (S.k === 'panna') { if (S.ok && k > .06 && k < .8 && S.q >= 0) { /* he goes for the ball, not with the runner */ const f = g.pl[S.q], l = f.vx*rx + f.vz*rz, m = -S.side*(k < .5 ? 1.1 : .3); f.vx += rx*(m - l)*Math.min(1, 20*dt); f.vz += rz*(m - l)*Math.min(1, 20*dt); } u = S.go*ez(k) - .3*k; w = S.side*.74*Math.sin(Math.PI*Math.pow(k, 1.35)); bu = lerp(.4, S.go + .15, clamp((k - .12)/.62, 0, 1)); bw = 0;
     if (!S.ok && k > .34) { free(g, p, sn*1.5 + rx*S.side*1.2, .8, cs*1.5 + rz*S.side*1.2); b.lock = p.id; b.lockT = .5; p.st = null; p.stun = .35; return; } }
   else if (S.k === 'elastico') { const o = -.32*Math.sin(Math.PI*clamp(k/.42, 0, 1)); u = 1.35*ez(k); bu = u + .42; bw = 0; w = 0; const oa = S.a - S.side*Math.PI/2; bw = 0; b.x = p.x + Math.sin(S.a)*(.42) + Math.sin(oa)*-o*1.2; face = lerp(S.a0, S.a0 + wrap(S.a - S.a0), ez(clamp((k - .3)/.6, 0, 1))); bu = u + .42 + o*1.1; }
   else if (S.k === 'roulette') { u = 1.75*ez(k); bu = u + .1 + .26*Math.cos(k*6.28); bw = S.side*.24*Math.sin(k*6.28); face = S.a + S.side*6.283*ez(k); }
@@ -137,7 +137,7 @@ function ball(g, dt){ if (g.dead) return deadball(g, dt);
   const b = g.b, o = own(g); b.lockT -= dt; if (b.lockT <= 0) b.lock = -1;
   if (o) { b.px = b.x; b.pz = b.z; const S = o.st;
     if (S && S.k === 'juggle') { b.vy -= G*dt; b.y += b.vy*dt; const x = o.x + Math.sin(o.a)*.4, z = o.z + Math.cos(o.a)*.4; b.x += (x - b.x)*Math.min(1, 12*dt); b.z += (z - b.z)*Math.min(1, 12*dt); if (b.y < .34 && b.vy < 0) { b.y = Math.max(R, b.y); o.st = null; o.cd = .1; } }
-    else if (S && S.k in TRICK) { /* placed by the trick */ }
+    else if (S && S.k === 'bicycle' && !S.done) { /* up over him, where his foot meets it */ const k = Math.min(1, S.t/S.hit), q = Math.min(1, 14*dt); b.y = lerp(S.y0, 1.74, k) + .16*Math.sin(Math.PI*k); b.x += (o.x + Math.sin(o.a)*.2 - b.x)*q; b.z += (o.z + Math.cos(o.a)*.2 - b.z)*q; } else if (S && S.k in TRICK) { /* placed by the trick */ }
     else if (o.gk && b.hands) { if (S && S.hand) inHand(b, o, S); else { b.x += (o.x + Math.sin(o.a)*.32 - b.x)*Math.min(1, 16*dt); b.z += (o.z + Math.cos(o.a)*.32 - b.z)*Math.min(1, 16*dt); b.y += (1.02 - b.y)*Math.min(1, 9*dt); } }
     else { const v = o.v || 0; b.ph += dt*(5 + v*1.25); const tw = v > 1 ? Math.min(1, Math.abs(o.w || 0)/7) : 0, l = (.40 + .035*v + .05*v*(.5 + .5*Math.sin(b.ph)))*(1 - .34*tw), side = .13; const x = o.x + Math.sin(o.a)*l - Math.cos(o.a)*side*(v < 1 ? 0 : 1), z = o.z + Math.cos(o.a)*l + Math.sin(o.a)*side*(v < 1 ? 0 : 1), k = Math.min(1, (15 + 11*tw)*dt); if (b.sp && (g.t - b.sp.t > .36 || o.st)) b.sp = null; if (b.sp) soak(b, o, x, z, dt); else { b.x += (x - b.x)*k + o.vx*dt*(1 - k); b.z += (z - b.z)*k + o.vz*dt*(1 - k); } b.y += (R - b.y)*Math.min(1, 14*dt); }
     b.x = clamp(b.x, -HL + R, HL - R); b.z = clamp(b.z, -HW + R, HW - R); return; }
