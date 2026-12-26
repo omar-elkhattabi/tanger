@@ -1,6 +1,6 @@
 // Players: one athletic body, swappable heads, recorded movement, and IK so feet and hands reach real targets.
 import * as T from './three.module.js';
-import { PEOPLE as PP, MOVES, HMOVES, TONE } from './data.js';
+import { TEAMS, PEOPLE as PP, MOVES, HMOVES, TONE } from './data.js';
 const NJ = 22, PAR = PP.parent, J = PP.J;
 export const JI = { pelvis:0, spine:1, spine1:2, chest:3, neck:4, head:5, lclav:6, larm:7, lfore:8, lhand:9, rclav:10, rarm:11, rfore:12, rhand:13, lthigh:14, lcalf:15, lfoot:16, ltoe:17, rthigh:18, rcalf:19, rfoot:20, rtoe:21 };
 const OFF = J.map((p, i) => i ? [p[0]-J[PAR[i]][0], p[1]-J[PAR[i]][1], p[2]-J[PAR[i]][2]] : [0, 0, 0]);
@@ -97,15 +97,17 @@ function gkKit(n){ const y = n === 2; return { kind:2, c: y ? ['#2c6b57', '#2357
 
 /* ---------- which head ---------- */
 const HEAD = { 'Messi':3, 'Ronaldinho':1, 'Puyol':6, 'Cruyff':3, 'Iniesta':12, 'Xavi':2, 'Piqué':15, 'Neymar':8, 'Marcelo':5, 'Zidane':13, 'Modrić':4, 'Kroos':14, 'Cristiano':8, 'Bale':4, 'Benzema':7, 'Ramos':16, 'Bergkamp':14, 'Petit':14, 'Pirès':16, 'Ljungberg':10, 'Hakimi':7, 'Ounahi':5, 'Amrabat':13, 'Brahim Díaz':8, 'Bounou':16, 'Dida':11, 'Nesta':4, 'Pirlo':4, 'Maldini':16, 'Beckham':14, 'Rooney':10, 'Cantona':2, 'Scholes':10, 'Gerrard':0, 'Torres':14, 'Salah':5, 'Van Dijk':1, 'Adams':12, 'Koeman':14, 'Dani Alves':7, 'Rivaldo':7, 'LeBron':11, 'Curry':7, 'Durant':11, 'Giannis':11, 'Dončić':0, 'Jokić':15, 'Gilgeous-Alexander':5, 'Edwards':7, 'Wembanyama':1, 'Tatum':7 };
-export function headOf(p){
-  if (p.hd != null) return p.hd; if (p.n in HEAD) return HEAD[p.n]; const h = [...p.n].reduce((a, c) => a*31 + c.charCodeAt(0) >>> 0, 7), of = a => a[h % a.length];
-  if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : 11;
-  if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? 11 : 7;
+const heads = (p, h) => { const of = a => a.map((_, i) => a[(h + i) % a.length]);
+  if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : of([11, 11, 7]);
+  if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? of([11]) : of([7, 11, 9]);
   if ('ly'.includes(p.hair)) return of([14, 3, 10]);
   if (p.vol < 1) return of([13, 12]);
-  if ('cd'.includes(p.skin)) return p.vol > 17 ? of([5, 16, 6]) : of([7, 9, 15, 2, 16]);
-  return p.vol > 17 ? of([4, 6, 16]) : of([0, 2, 15, 8, 3]);
-}
+  if ('cd'.includes(p.skin)) return p.vol > 17 ? of([5, 16, 6]) : of([7, 9, 15, 2, 16, 13, 8, 4]);
+  return p.vol > 17 ? of([4, 6, 16]) : of([0, 2, 15, 8, 3, 4, 10, 9]);
+}, hash = n => [...n].reduce((a, c) => a*31 + c.charCodeAt(0) >>> 0, 7);
+// in one team the same face is given out twice only when there is nothing else left
+let GIVEN = null; const give = () => { GIVEN = {}; for (const [id, T] of Object.entries(TEAMS)) { if (id[0] === '_') continue; const n = {}; for (const p of T.players) if (p.n in HEAD) n[HEAD[p.n]] = (n[HEAD[p.n]] || 0) + 1; for (const p of T.players) { if (p.n in HEAD || p.n in GIVEN) { if (p.n in GIVEN) n[GIVEN[p.n]] = (n[GIVEN[p.n]] || 0) + 1; continue; } let b = 0, bs = 99; heads(p, hash(p.n)).forEach((k, i) => { const v = (n[k] || 0) + i*.01 + (k === 9 || k === 13 && p.vol >= 1 ? .95 : 0); if (v < bs) { bs = v; b = k; } }); GIVEN[p.n] = b; n[b] = (n[b] || 0) + 1; } } };
+export function headOf(p){ if (!GIVEN) give(); return p.hd ?? HEAD[p.n] ?? GIVEN[p.n] ?? heads(p, hash(p.n))[0]; }
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const headTone = (k, p) => { const f = rgb(SKIN[p.skin]).map((v, i) => (v/TONE.neck[k][i])); const m = f.reduce((a, b) => a + b)/3, c = Math.min(1.5, Math.max(.35, m)); return new T.Color().setRGB(...f.map(v => Math.pow(Math.min(1.6, Math.max(.3, v*.75 + c*.25)), 1.9))); };
 
