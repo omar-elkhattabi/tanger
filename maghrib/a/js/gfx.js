@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const A='assets/';
 // a firmer film look: deeper contrast and fuller colour than plain AgX
-THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('color = AgXOutsetMatrix * color;','color=pow(max(color,vec3(0.)),vec3(1.30))*1.05;float lk=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),lk+1.04*(color-lk));color*=mix(vec3(.90,.98,1.10),vec3(1.05,1.,.93),smoothstep(.10,.62,lk));color=AgXOutsetMatrix*color;');
+THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('color = AgXOutsetMatrix * color;','color=pow(max(color,vec3(0.)),vec3(1.30))*1.05;float lk=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),lk+1.16*(color-lk));color*=mix(vec3(.90,.98,1.10),vec3(1.01,1.,.985),smoothstep(.10,.62,lk));color=AgXOutsetMatrix*color;');
 export const Q={px:1.5,shadow:2048,men:1,grass:1,trees:1,near:55,name:'high'};
 export function setQuality(n){
   const P={low:{px:1,shadow:0,grass:0,trees:.45,near:22,tstep:8},mid:{px:1.8,shadow:1024,grass:.45,trees:.75,near:28,tstep:6},high:{px:1.8,shadow:2048,grass:1,trees:1,near:60,tstep:4}}[n]||{};Object.assign(Q,P,{name:n});}

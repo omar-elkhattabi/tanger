@@ -66,7 +66,7 @@ export class Field{
    if(wet){const w=I.map(p=>[p[0],p[1],p[2],p[3]-.75]);s.water.push(w)}}
   // light
   const S=info.sky[sky]||info.sky.clear,az=(S.u+(o.turn??.265))*Math.PI*2,el=Math.max(S.el,17)*Math.PI/180;s.skyKey=sky;s.sun=null;{let bs=-1;for(const tn of(o.turn!=null?[o.turn]:[.265,-.265,.20,-.20,.33,-.33,.13,-.13])){const a=az+(tn-.265)*Math.PI*2,v=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)),l=Math.hypot(v.x,v.z);let k=0;for(let i=-300;i<=300;i+=60)for(let j=-240;j<=240;j+=60){const h0=s.base(i,j)+1;let ok=1;for(let r=15;r<2600;r*=1.35)if(s.base(i+v.x/l*r,j+v.z/l*r)>h0+r*v.y/l){ok=0;break}k+=ok}k-=Math.abs(tn-.265)*4;if(k>bs){bs=k;s.sun=v;s.turn=tn}}}
-  s.P={clear:[8.2,0xffe9c8,.95,.000030],hot:[8.6,0xffedd0,.9,.000040],part:[8.2,0xffecd0,1.0,.000026],late:[10.5,0xffc488,.85,.000042],dawn:[8.5,0xffb884,1.0,.00007],misty:[4.2,0xffeedd,1.7,.00042],over:[3.6,0xfff2e0,1.9,.00006]}[sky];
+  s.P={clear:[8.2,0xffe9c8,.95,.000030],hot:[8.6,0xffedd0,.9,.000040],part:[8.2,0xffecd0,1.0,.000026],late:[10.5,0xffc488,.85,.000042],dawn:[9.6,0xffcaa0,1.15,.00006],misty:[4.2,0xffeedd,1.7,.00042],over:[3.6,0xfff2e0,1.9,.00006]}[sky];
   s.hz=new THREE.Color().setRGB(...S.hz,THREE.SRGBColorSpace);const glow=new THREE.Color(s.P[1]).multiplyScalar(sky==='over'?.6:1.05);air(s.sun,s.hz.clone().multiplyScalar(.92),glow,s.P[3]);s.scene.fog=new THREE.FogExp2(s.hz,.00001);
   s.makeSky(S);
   // sun and sky of the relief
@@ -112,7 +112,7 @@ export class Field{
     vec3 det=a0.rgb*b.x+a1.rgb*b.y+a2.rgb*b.z+a3.rgb*b.w;vec3 dn=n0*b.x+n1*b.y+n2*b.z+n3*b.w;
     float lu=dot(det,vec3(.3,.59,.11));det=mix(vec3(lu),det,.6);det=mix(vec3(1.),det,1.25);det=max(det,.12);float nr=1.-smoothstep(500.,2600.,d)*.75;det=mix(vec3(1.),det,nr);
     mac=pow(mac,vec3(1.38))*.50*ex;float ml=dot(mac,vec3(.3,.59,.11));mac=mix(vec3(ml),mac,1.);vec3 c=mac*det;c*=mix(vec3(1.),mix(vec3(1.02,.98,.92),vec3(.86,.97,.72),b.y),nr*.7);c*=.86+.28*ns(p*.018)*nr+.14*(1.-nr);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.08,1.,.9),b.z*.5+b.w*.25);
-    {float g1=texture(dA,vec3(mat2(.6,.8,-.8,.6)*p/143.,0.)).a,g2=texture(dA,vec3(p/47.+.21,1.)).a,g3=texture(dA,vec3(mat2(.8,.6,-.6,.8)*p/13.,0.)).a;float fb=ns(p*.026)*.46+g1*.34+g2*.34;float pt=smoothstep(.50,.68,fb)*nr*iN,pl=smoothstep(.50,.34,fb)*nr*iN;c=mix(c,c*vec3(.68,.73,.50),pt*.72);c=mix(c,c*vec3(1.13,1.07,.97),pl*.55);c*=1.-.42*pt*smoothstep(.50,.72,g3)*(1.-smoothstep(160.,420.,d));}
+    {float g1=texture(dA,vec3(mat2(.6,.8,-.8,.6)*p/143.,0.)).a,g2=texture(dA,vec3(p/47.+.21,1.)).a,g3=texture(dA,vec3(mat2(.8,.6,-.6,.8)*p/13.,0.)).a;float fb=ns(p*.026)*.46+g1*.34+g2*.34;float pt=smoothstep(.50,.68,fb)*nr*iN,pl=smoothstep(.50,.34,fb)*nr*iN;c=mix(c,c*vec3(.62,.78,.42),pt*.85);c=mix(c,c*vec3(1.30,1.25,1.14),pl*.6);c*=1.-.42*pt*smoothstep(.50,.72,g3)*(1.-smoothstep(160.,420.,d));}
     float sh=smoothstep(2.6,.2,wP.y-sea);c=mix(c,c*vec3(1.25,1.18,1.02)+.03,sh*.6);c*=mix(1.,.5,smoothstep(.7,-.1,wP.y-sea));c*=mix(1.,.62,w.a*.5*iN);
     if(e<800.){vec4 q=texture2D(sc,p/1600.+.5);c=mix(c,c*vec3(.30,.27,.25),q.r*.85);c=mix(c,vec3(.10,.02,.015),q.g*.35);}
     diffuseColor.rgb=c*mix(.55,1.,gA)*mix(1.,.72+.56*(a0.a*b.x+a1.a*b.y+a2.a*b.z+a3.a*b.w),nr*.8);`)
