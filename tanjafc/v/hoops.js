@@ -93,16 +93,17 @@ function tryStep(g, p){ const b = g.b, o = own(g); p.st.done = 1; p.cd = .55; if
 
 /* ---- bodies ---- */
 function move(g, p, dx, dz, spr, dt){
-  const b = g.b, has = b.own === p.id, l = hyp(dx, dz), m = Math.min(1, l), def = p.t !== g.off; let top = spr ? 5.1 + 1.5*p.pace : 3.5 + .5*p.pace; if (has) top *= .90 + .07*p.han; if (def) top *= .95; if (p.boost > 0) top *= 1.17; if (p.lag > 0) top *= .45; if (def && !g.human[p.t]) top *= [.86, .92, .98][g.diff];
+  const b = g.b, has = b.own === p.id, l = hyp(dx, dz), m = Math.min(1, l), def = p.t !== g.off; let top = spr ? 4.8 + 2*p.pace : 3.5 + .5*p.pace; if (has) top *= .90 + .07*p.han; if (def) top *= .95; if (p.boost > 0) top *= 1.17; if (p.lag > 0) top *= .45; if (def && !g.human[p.t]) top *= [.86, .92, .98][g.diff];
   if (has && m > .1) p.held = false; const tx = m > .08 ? dx/l*top*m : 0, tz = m > .08 ? dz/l*top*m : 0, ac = (has ? 17 : 19)*dt, ex = tx - p.vx, e2 = tz - p.vz, e = hyp(ex, e2); if (e > ac) { p.vx += ex/e*ac; p.vz += e2/e*ac; } else { p.vx = tx; p.vz = tz; }
   p.x += p.vx*dt; p.z += p.vz*dt; const v = p.v = hyp(p.vx, p.vz); const o = own(g); let want = v > .6 ? Math.atan2(p.vx, p.vz) : p.a; p.guard = 0;
   if (has) { if (v < 1.4) want = Math.atan2(-p.x, -p.z); } else if (def && g.ph !== 'goal') { const f = o && hyp(o.x - p.x, o.z - p.z) < 3.4 ? o : null, w = f || b; if (v < 4.7 || f) { want = Math.atan2(w.x - p.x, w.z - p.z); p.guard = f ? 1 : .5; } } else if (v < 3.4) want = Math.atan2(b.x - p.x, b.z - p.z);
   p.a = wrap(p.a + clamp(wrap(want - p.a), -10*dt, 10*dt));
 }
+const mass = p => clamp(.68 + (p.h - 1.85)*1.35 + .4*p.reb, .6, 1.35); // how hard he is to move
 function bodies(g){
   for (const p of g.pl) { p.x = clamp(p.x, -HX + .25, HX - .25); p.z = clamp(p.z, ZN + .25, ZF - .2); }
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const p = g.pl[i], q = g.pl[j]; if (p.st?.k === 'spin' || q.st?.k === 'spin' || p.y > .5 || q.y > .5) continue; const x = q.x - p.x, z = q.z - p.z, d = hyp(x, z) || .01, m = .68; if (d < m) { const w = f => f.stun > .3 ? .8 : f.st?.k === 'jumper' || f.scr > 0 ? .1 : .5, a = w(p), c = w(q), k = (m - d)/d; p.x -= x*k*a/(a + c); p.z -= z*k*a/(a + c); q.x += x*k*c/(a + c); q.z += z*k*c/(a + c);
-    for (const [f, h, s] of [[p, q, 1], [q, p, -1]]) if (g.b.own === f.id && f.t !== h.t && !h.stun) { const n = (f.vx*x + f.vz*z)*s/d; if (n > 0) { f.vx -= x*s/d*n*.8; f.vz -= z*s/d*n*.8; } } if (p.t !== q.t) for (const [f, h] of [[p, q], [q, p]]) if (h.scr > 0 && f.t !== g.off) f.lag = Math.max(f.lag || 0, .3); } }
+  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const p = g.pl[i], q = g.pl[j]; if (p.st?.k === 'spin' || q.st?.k === 'spin' || p.y > .5 || q.y > .5) continue; const x = q.x - p.x, z = q.z - p.z, d = hyp(x, z) || .01, m = .68; if (d < m) { const w = f => f.stun > .3 ? .8 : f.st?.k === 'jumper' || f.scr > 0 ? .1 : .5, a = w(p)/mass(p), c = w(q)/mass(q), k = (m - d)/d; p.x -= x*k*a/(a + c); p.z -= z*k*a/(a + c); q.x += x*k*c/(a + c); q.z += z*k*c/(a + c);
+    for (const [f, h, s] of [[p, q, 1], [q, p, -1]]) if (g.b.own === f.id && f.t !== h.t && !h.stun) { const n = (f.vx*x + f.vz*z)*s/d; if (n > 0) { const e = clamp(.8*Math.pow(mass(h)/mass(f), .55), .5, .95); f.vx -= x*s/d*n*e; f.vz -= z*s/d*n*e; } } if (p.t !== q.t) for (const [f, h] of [[p, q], [q, p]]) if (h.scr > 0 && f.t !== g.off) f.lag = Math.max(f.lag || 0, .3); } }
 }
 /* ---- the ball ---- */
 const at = (p, side, fwd) => [p.x + Math.cos(p.a)*side + Math.sin(p.a)*fwd, p.z - Math.sin(p.a)*side + Math.cos(p.a)*fwd];
@@ -132,7 +133,7 @@ const landing = b => { const y = 2.1, k = b.vy*b.vy + 2*G*(b.y - y), T = b.y > y
 function catches(g){
   const b = g.b, sh = b.shot; if (sh && !sh.hit && g.t - sh.at < sh.T - .02) return; let B = null, s = 9;
   for (const p of g.pl) { if (p.id === b.lock && b.lockT > 0 || p.stun > .15 || p.st && !['jump', 'steal', 'oop'].includes(p.st.k)) continue; const d = hyp(b.x - p.x, b.z - p.z), up = p.h*1.24 + p.y + (p.st?.k === 'jump' ? .08 : 0); if (p.st?.k === 'oop') continue;
-    if (b.to >= 0 && p.t === b.lastT && p.id !== b.to && d > .3) continue; const pas = b.to >= 0 && p.t !== b.lastT, R = p.id === b.to ? .72 : pas ? .46 : p.t === 0 && g.human[0] && p.id === g.ctl ? .74 : .58; if (d > R || b.y > up || b.y < .1 && p.y > .2) continue; if (pas) { if (b.tried & 1 << p.id) continue; b.tried |= 1 << p.id; if (g.rnd() > .34 + .36*p.def + (p.st ? .15 : 0)) continue; } const q = d - .3*p.reb; if (q < s) { s = q; B = p; } }
+    if (b.to >= 0 && p.t === b.lastT && p.id !== b.to && d > .3) continue; const pas = b.to >= 0 && p.t !== b.lastT, R = p.id === b.to ? .72 : pas ? .46 : p.t === 0 && g.human[0] && p.id === g.ctl ? .74 : .58 + (sh || g.reb ? .22*(p.reb - .5) : 0); if (d > R || b.y > up || b.y < .1 && p.y > .2) continue; if (pas) { if (b.tried & 1 << p.id) continue; b.tried |= 1 << p.id; if (g.rnd() > .34 + .36*p.def + (p.st ? .15 : 0)) continue; } const q = d - .3*p.reb; if (q < s) { s = q; B = p; } }
   if (!B) return; const pas = b.to >= 0, opp = B.t !== b.lastT; if (sh || g.reb) { g.stats[B.t].reb++; emit(g, 'reb', { p:B.id, off:B.t === g.off }); } else if (pas && opp) { g.stats[B.t].stl++; emit(g, 'steal', { p:B.id, cut:1 }); } else emit(g, 'catch', { p:B.id }); const off = B.t === g.off; g.reb = 0; if (off && (sh || !pas)) g.shot = Math.max(g.shot, 9); take(g, B); if (off && !pas) g.need = false; if (B.y > .05) B.st = { k:'jump', t:.45, d:.8, J:Math.max(.2, B.y), done:1 };
 }
 

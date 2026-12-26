@@ -18,6 +18,15 @@ export async function loadPeople(){
 }
 export async function loadHoops(){ if (A.clip.jumper) return; const mb = await bytes('a/hoopmoves.txt'); for (const c of HMOVES) A.clip[c.name] = { ...c, root:new Float32Array(mb, c.r, c.n*3), q:new Int16Array(mb, c.q, c.n*NJ*4) }; }
 export function tex(im, srgb = 1, an = 4){ const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = an; t.needsUpdate = true; return t; }
+// the open edge of the neck runs on down inside the shirt and holds on to the chest, so a bent neck never shows a gap
+function neck(g){
+  const p = g.attributes.position, I = g.index.array, key = i => `${Math.round(p.getX(i)*4e3)},${Math.round(p.getY(i)*4e3)},${Math.round(p.getZ(i)*4e3)}`, E = new Map(), n = p.count;
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t+k], b = I[t+(k+1)%3], u = key(a), v = key(b), q = u < v ? u + '|' + v : v + '|' + u; if (E.has(q)) E.set(q, null); else E.set(q, [a, b]); }
+  const L = [...E.values()].filter(e => e && p.getY(e[0]) < 1.605 && p.getY(e[1]) < 1.605), V = new Map(); for (const e of L) for (const i of e) if (!V.has(i)) V.set(i, n + V.size); if (!L.length) return; const m = V.size;
+  for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) { const o = g.attributes[k], z = o.itemSize, A2 = new o.array.constructor((n + m)*z); A2.set(o.array); for (const [i, j] of V) for (let c = 0; c < z; c++) A2[j*z + c] = o.array[i*z + c]; g.setAttribute(k, new T.BufferAttribute(A2, z, o.normalized)); }
+  const P2 = g.attributes.position, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array; for (const j of V.values()) { P2.setXYZ(j, P2.getX(j)*.94, Math.min(P2.getY(j) - .05, 1.485), (P2.getZ(j) + .005)*.94 - .005); si.set([3, 0, 0, 0], j*4); sw.set([255, 0, 0, 0], j*4); }
+  const F = []; for (const [a, b] of L) F.push(b, a, V.get(a), b, V.get(a), V.get(b)); const J = new Uint16Array(I.length + F.length); J.set(I); J.set(F, I.length); g.setIndex(new T.BufferAttribute(J, 1));
+}
 export function geo(name, buf = A.pb, P = PP.parts){
   if (A.geo[name]) return A.geo[name];
   const d = P[name], g = new T.BufferGeometry();
@@ -27,6 +36,7 @@ export function geo(name, buf = A.pb, P = PP.parts){
   g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(buf, d.i, d.n*4), 4));
   g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(buf, d.w, d.n*4), 4, true));
   g.setIndex(new T.BufferAttribute(new Uint16Array(buf, d.f, d.t), 1));
+  if (/^h\d+l?$/.test(name)) neck(g);
   g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 2.2);
   return A.geo[name] = g;
 }
@@ -81,8 +91,8 @@ function kitCanvas(p, kit, crest, gk, X, hoop, team){
   if (crest && !hoop) { const h = .050*X, w = h*crest.width/crest.height; g.drawImage(crest, .553*X - w/2, .578*X - h/2, w, h); }
   // cloth folds over everything woven, then bare skin and boots on top
   g.globalCompositeOperation = 'multiply'; g.drawImage(A.img.fold, 0, 0, X, X); g.globalCompositeOperation = 'source-over';
-  const o = document.createElement('canvas'); o.width = o.height = X; const q = o.getContext('2d'), want = rgb(SKIN[p.skin]), f = want.map((v, i) => v/TONE.skin[i]*1.02), mx = Math.max(1, ...f);
-  q.filter = mx > 1 ? `brightness(${mx})` : 'none'; q.drawImage(A.img.skin, 0, 0, X, X); q.filter = 'none';
+  const o = document.createElement('canvas'); o.width = o.height = X; const q = o.getContext('2d'), want = rgb(SKIN[p.skin]), f = want.map((v, i) => v/TONE.skin[i]*[.875, .860, .875][i]), mx = Math.max(1, ...f);
+  q.drawImage(A.img.skin, 0, 0, X, X); if (mx > 1) { q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.min(1, mx - 1); q.drawImage(A.img.skin, 0, 0, X, X); q.globalAlpha = 1; }
   q.globalCompositeOperation = 'multiply'; q.fillStyle = `rgb(${f.map(v => Math.round(v/mx*255))})`; q.fillRect(0, 0, X, X);
   if (gk) { q.fillStyle = '#e9e9e4'; q.globalCompositeOperation = 'source-over'; q.fillRect(0, .80*X, .23*X, .2*X); q.fillRect(.77*X, .80*X, .23*X, .2*X); q.globalCompositeOperation = 'multiply'; q.globalAlpha = .55; q.drawImage(A.img.skin, 0, 0, X, X); q.globalAlpha = 1; }
   if (hoop) both(() => { q.globalCompositeOperation = 'source-over'; });
@@ -109,7 +119,8 @@ const heads = (p, h) => { const of = a => a.map((_, i) => a[(h + i) % a.length])
 let GIVEN = null; const give = () => { GIVEN = {}; for (const [id, T] of Object.entries(TEAMS)) { if (id[0] === '_') continue; const n = {}; for (const p of T.players) if (p.n in HEAD) n[HEAD[p.n]] = (n[HEAD[p.n]] || 0) + 1; for (const p of T.players) { if (p.n in HEAD || p.n in GIVEN) { if (p.n in GIVEN) n[GIVEN[p.n]] = (n[GIVEN[p.n]] || 0) + 1; continue; } let b = 0, bs = 99; heads(p, hash(p.n)).forEach((k, i) => { const v = (n[k] || 0) + i*.01 + (k === 9 || k === 13 && p.vol >= 1 ? .95 : 0); if (v < bs) { bs = v; b = k; } }); GIVEN[p.n] = b; n[b] = (n[b] || 0) + 1; } } };
 export function headOf(p){ if (!GIVEN) give(); return p.hd ?? HEAD[p.n] ?? GIVEN[p.n] ?? heads(p, hash(p.n))[0]; }
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-const headTone = (k, p) => { const f = rgb(SKIN[p.skin]).map((v, i) => (v/TONE.neck[k][i])); const m = f.reduce((a, b) => a + b)/3, c = Math.min(1.5, Math.max(.35, m)); return new T.Color().setRGB(...f.map(v => Math.pow(Math.min(1.6, Math.max(.3, v*.75 + c*.25)), 1.9))); };
+const REF = [[199,138,110],[168,113,77],[191,131,104],[169,125,101],[178,133,105],[133,89,65],[173,123,95],[176,120,86],[171,118,90],[165,114,75],[203,143,115],[88,55,37],[180,117,91],[181,119,89],[200,148,117],[175,121,99],[172,122,94]], lin = v => (v /= 255) <= .04045 ? v/12.92 : Math.pow((v + .055)/1.055, 2.4); // measured colour of each head's own neck and cheeks (src/tone.py)
+const headTone = (k, p) => new T.Color().setRGB(...rgb(SKIN[p.skin]).map((v, i) => Math.min(2.8, Math.max(.12, lin(v*.95)/lin(REF[k][i])))));
 
 /* ---------- pose maths on flat arrays ---------- */
 const qm = (o, i, a, j, b, k) => { const ax=a[j], ay=a[j+1], az=a[j+2], aw=a[j+3], bx=b[k], by=b[k+1], bz=b[k+2], bw=b[k+3]; o[i]=ax*bw+aw*bx+ay*bz-az*by; o[i+1]=ay*bw+aw*by+az*bx-ax*bz; o[i+2]=az*bw+aw*bz+ax*by-ay*bx; o[i+3]=aw*bw-ax*bx-ay*by-az*bz; };
