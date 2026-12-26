@@ -106,10 +106,10 @@ const BOOT = ['#ffffff', '#3a3b40', '#ff6a3a', '#e6f04a', '#ffffff', '#58c7ff', 
 function gkKit(n){ const y = n === 2; return { kind:2, c: y ? ['#2c6b57', '#235746', '#e8e4d8', '#2c6b57', '#2c6b57', '#e8e4d8', '#ffffff', '#183d31'] : ['#d9c840', '#c4b434', '#26262b', '#26262b', '#d9c840', '#26262b', '#26262b', '#efe48a'] }; }
 
 /* ---------- which head ---------- */
-const HEAD = { 'Messi':3, 'Ronaldinho':1, 'Puyol':6, 'Cruyff':3, 'Iniesta':12, 'Xavi':2, 'Piqué':15, 'Neymar':8, 'Marcelo':5, 'Zidane':13, 'Modrić':4, 'Kroos':14, 'Cristiano':8, 'Bale':4, 'Benzema':7, 'Ramos':16, 'Bergkamp':14, 'Petit':14, 'Pirès':16, 'Ljungberg':10, 'Hakimi':7, 'Ounahi':5, 'Amrabat':13, 'Brahim Díaz':8, 'Bounou':16, 'Dida':11, 'Nesta':4, 'Pirlo':4, 'Maldini':16, 'Beckham':14, 'Rooney':10, 'Cantona':2, 'Scholes':10, 'Gerrard':0, 'Torres':14, 'Salah':5, 'Van Dijk':1, 'Adams':12, 'Koeman':14, 'Dani Alves':7, 'Rivaldo':7, 'LeBron':11, 'Curry':7, 'Durant':11, 'Giannis':11, 'Dončić':0, 'Jokić':15, 'Gilgeous-Alexander':5, 'Edwards':7, 'Wembanyama':1, 'Tatum':7 };
+const HEAD = { 'Messi':3, 'Ronaldinho':1, 'Puyol':6, 'Cruyff':3, 'Iniesta':12, 'Xavi':2, 'Piqué':15, 'Neymar':8, 'Marcelo':5, 'Zidane':13, 'Modrić':4, 'Kroos':14, 'Cristiano':8, 'Bale':4, 'Benzema':7, 'Ramos':16, 'Bergkamp':10, 'Petit':14, 'Pirès':16, 'Ljungberg':10, 'Hakimi':7, 'Ounahi':5, 'Amrabat':13, 'Brahim Díaz':8, 'Bounou':16, 'Dida':11, 'Nesta':4, 'Pirlo':4, 'Maldini':16, 'Beckham':14, 'Rooney':10, 'Cantona':2, 'Scholes':10, 'Gerrard':0, 'Torres':14, 'Salah':5, 'Van Dijk':1, 'Adams':12, 'Koeman':14, 'Dani Alves':7, 'Rivaldo':7, 'LeBron':11, 'Curry':7, 'Dončić':0, 'Jokić':15, 'Gilgeous-Alexander':5, 'Wembanyama':1 };
 const heads = (p, h) => { const of = a => a.map((_, i) => a[(h + i) % a.length]);
-  if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : of([11, 11, 7]);
-  if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? of([11]) : of([7, 11, 9]);
+  if ('fg'.includes(p.skin)) return p.vol > 14 ? of([5, 1]) : of([11, 7, 2, 15, 0]);
+  if (p.skin === 'e') return p.vol > 14 ? of([5, 1]) : p.vol < 0 ? of([11, 7]) : of([7, 11, 2, 15, 0]);
   if ('ly'.includes(p.hair)) return of([14, 3, 10]);
   if (p.vol < 1) return of([13, 12]);
   if ('cd'.includes(p.skin)) return p.vol > 17 ? of([5, 16, 6]) : of([7, 9, 15, 2, 16, 13, 8, 4]);
