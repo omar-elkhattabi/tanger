@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calculadora de cinta</title>
+<meta name="claude:search" content="Calculadora en español con teclas básicas y científicas, paréntesis, porcentajes y memoria. Cada cuenta se imprime en una cinta de papel que sirve de historial y se puede reutilizar. Aparato claro sobre fondo naranja mandarina. También: calculator, calculadora científica, sumadora.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f58a1f,#7a3503);--body:light-dark(#fbf6ec,#2b2623);--edge:light-dark(#d9cdb8,#14110f);
+--key:light-dark(#fff,#403935);--keyedge:light-dark(#d8cebd,#1d1917);--ink:light-dark(#2a1c10,#fbf1e4);
+--fn:light-dark(#e9dfcd,#352f2b);--leaf:light-dark(#1f5c3a,#2c7a4e);--leafedge:light-dark(#123c25,#17472c);
+--eq:#f58a1f;--eqedge:#b85d06;--lcd:light-dark(#d5dfc3,#c3d0ae);--paper:light-dark(#fffdf8,#efe6d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:720px;margin:auto;padding:0 16px 20px;display:flex;flex-direction:column}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid light-dark(#0b57d0,#8ab8ff);outline-offset:2px}
+
+#tape{flex:1 0 120px;height:120px;width:min(78%,420px);margin:0 auto;background:var(--paper);color:#2a1c10;overflow-y:auto;
+display:flex;flex-direction:column;padding:10px 14px 12px;box-shadow:10px 0 0 #0000001f}
+#tape ol{list-style:none;margin:auto 0 0;padding:0}
+#tape li button{display:block;width:100%;min-height:44px;background:none;text-align:right;padding:6px 4px;border-bottom:1px dashed #d8cbb4;overflow-wrap:anywhere}
+#tape li button:hover{background:#f6e6cc}
+#tape span{display:block;font-size:14px;color:#6d5a45}
+#tape b{font-weight:500;font-size:19px}
+#hint{margin:auto 0 0;text-align:center;color:#6d5a45;font-size:15px}
+
+#calc{position:relative;background:var(--body);border-radius:26px;padding:26px 18px 20px;box-shadow:0 8px 0 var(--edge),12px 22px 0 #00000026}
+#calc::before{content:"";position:absolute;top:8px;left:50%;width:min(84%,450px);height:8px;translate:-50%;border-radius:4px;background:#2a1c10}
+#lcd{background:var(--lcd);color:#1d2614;border-radius:12px;padding:8px 14px 10px;box-shadow:inset 0 4px 0 #00000024}
+#status{display:flex;gap:14px;font-size:13px;min-height:18px;color:#3f4b30}
+#msg{margin-left:auto}
+#expr,#res{text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#expr{font-size:clamp(26px,7vw,38px);line-height:1.25;min-height:1.25em;font-weight:500}
+#res{font-size:20px;min-height:1.4em;color:#3f4b30}
+#tools{display:flex;gap:8px;margin:12px 0}
+#tools button{background:none;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px}
+#tools button:hover{background:var(--fn)}
+#clear{margin-left:auto}
+#pads{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.pad button{background:var(--key);height:54px;padding:0;border-radius:12px;font-size:23px;box-shadow:0 4px 0 var(--keyedge)}
+.pad .f{background:var(--fn)}
+#sci button{font-size:17px}
+.pad .o{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leafedge)}
+.pad .e{background:var(--eq);color:#2a1300;box-shadow:0 4px 0 var(--eqedge)}
+.pad button:hover{filter:brightness(1.04)}
+.pad button:active,.pad .down{translate:0 3px;box-shadow:0 1px 0 var(--keyedge)}
+#more{display:none}
+@media(max-width:639px){
+ main{padding:0 10px 18px}#calc{padding:26px 14px 18px}
+ #pads{grid-template-columns:1fr}#more{display:block}
+ #sci{display:none}#sci.open{display:grid}#sci button{height:44px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de cinta</h1>
+<section id="tape" aria-label="Historial"><p id="hint">Tus cuentas se imprimen aquí.</p><ol id="list"></ol></section>
+<section id="calc" aria-label="Calculadora">
+ <div id="lcd">
+  <div id="status"><span id="angle"></span><span id="mem"></span><span id="msg" role="status"></span></div>
+  <div id="expr"></div>
+  <div id="res" aria-live="polite"></div>
+ </div>
+ <div id="tools">
+  <button id="more" aria-expanded="false" aria-controls="sci">Científica</button>
+  <button id="copy">Copiar</button>
+  <button id="clear">Borrar cinta</button>
+ </div>
+ <div id="pads"><div class="pad" id="sci"></div><div class="pad" id="num"></div></div>
+</section>
+</main>
+<script src="motor.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'calculadora';
+const { evaluate, format, pretty } = Motor;
+// s.done: la pantalla muestra un resultado recién calculado
+let s = { expr: '', done: false, mem: 0, deg: true, hist: [] }, msgTimer;
+
+// [acción, texto, nombre accesible, clase]
+const SCI = [
+ ['sin(','sin','seno'],['cos(','cos','coseno'],['tan(','tan','tangente'],['deg','','cambiar grados o radianes'],
+ ['ln(','ln','logaritmo natural'],['log(','log','logaritmo decimal'],['π','π','pi'],['e','e','número e'],
+ ['²','x²','al cuadrado'],['^','xʸ','elevado a'],['√(','√','raíz cuadrada'],['!','n!','factorial'],
+ ['(','(','abrir paréntesis'],[')',')','cerrar paréntesis'],['⁻¹','1/x','inverso'],['last','Ans','último resultado'],
+ ['mc','MC','borrar memoria'],['mr','MR','leer memoria'],['m-','M−','restar de memoria'],['m+','M+','sumar a memoria']];
+const NUM = [
+ ['clear','C','borrar todo','f'],['back','⌫','borrar último','f'],['%','%','por ciento','f'],['÷','÷','dividir','o'],
+ ['7'],['8'],['9'],['×','×','multiplicar','o'],['4'],['5'],['6'],['−','−','restar','o'],
+ ['1'],['2'],['3'],['+','+','sumar','o'],['sign','±','cambiar signo'],['0'],['.',',','coma decimal'],['=','=','igual','e']];
+const draw = (el, keys, d) => el.innerHTML = keys.map(([a, t = a, n = t, c = d]) =>
+ `<button data-a="${a}" class="${c}" aria-label="${n}">${t}</button>`).join('');
+draw($('sci'), SCI, 'f'); draw($('num'), NUM, '');
+
+const say = t => { $('msg').textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => $('msg').textContent = '', 3000); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const value = () => evaluate(s.expr, s.deg);
+
+function show() {
+ $('expr').textContent = s.done ? format(+s.expr.replace('−', '-')) : pretty(s.expr) || '0';
+ let r = '';
+ if (!s.done && /[^\d.]/.test(s.expr.replace(/^−/, ''))) try { r = '= ' + format(value()); } catch {}
+ $('res').textContent = r;
+ $('angle').textContent = s.deg ? 'Grados' : 'Radianes';
+ document.querySelector('[data-a=deg]').textContent = s.deg ? 'Rad' : 'Grad';
+ $('mem').textContent = s.mem ? 'M ' + format(s.mem) : '';
+ $('expr').scrollLeft = 1e6;
+ save();
+}
+function tape() {
+ $('hint').hidden = s.hist.length > 0;
+ $('clear').disabled = !s.hist.length;
+ $('list').replaceChildren(...s.hist.map(h => {
+  const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('b');
+  x.textContent = pretty(h.x); y.textContent = '= ' + format(h.y);
+  b.title = 'Usar este resultado'; b.append(x, y); b.onclick = () => { insertValue(h.y); show(); };
+  li.append(b); return li;
+ }));
+ $('tape').scrollTop = 1e6;
+}
+const raw = v => String(+v.toPrecision(15)).replace('e', 'E').replace(/^-/, '−');
+const endsValue = () => /[\d.πe)%!²¹]$/.test(s.expr);
+
+function insertValue(v) {
+ if (s.done) s.expr = '';
+ s.done = false;
+ if (endsValue()) s.expr += '×';
+ s.expr += raw(v);
+}
+function press(a) {
+ if (a === 'deg') s.deg = !s.deg;
+ else if (a === 'mc') s.mem = 0;
+ else if (a === 'mr') insertValue(s.mem);
+ else if (a === 'last') { const h = s.hist.at(-1); h ? insertValue(h.y) : say('Aún no hay resultado'); }
+ else if (a === 'm+' || a === 'm-') {
+  try { const v = value(); s.mem = +(s.mem + (a === 'm+' ? v : -v)).toPrecision(15); } catch (e) { say(e.message); }
+ }
+ else if (a === 'clear') { s.expr = ''; s.done = false; }
+ else if (a === 'back') { s.expr = s.done ? '' : s.expr.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|√\(|⁻¹|E[+-]?\d+|.)$/, ''); s.done = false; }
+ else if (a === '=') {
+  if (!s.expr || s.done) return;
+  try {
+   const y = value();
+   s.hist.push({ x: s.expr, y }); s.hist = s.hist.slice(-100);
+   s.expr = raw(y); s.done = true; tape();
+  } catch (e) { say(e.message); }
+ }
+ else if (a === 'sign') {
+  s.done = false;
+  const m = s.expr.match(/^(.*?)(\d+\.?\d*(?:E[+-]?\d+)?)$/);
+  if (m) s.expr = /(^|[+−×÷(^])−$/.test(m[1]) ? m[1].slice(0, -1) + m[2] : m[1] + '−' + m[2];
+  else if (!s.expr) s.expr = '−';
+ }
+ else if ('+−×÷^'.includes(a)) {
+  if (s.done && a === '^' && s.expr[0] === '−') s.expr = `(${s.expr})`;
+  s.done = false;
+  if (a === '−' && /(^|[×÷(^])$/.test(s.expr)) s.expr += a;
+  else { const base = s.expr.replace(/[+−×÷^]+$/, ''); if (base && !base.endsWith('(')) s.expr = base + a; }
+ }
+ else if (['²', '!', '%', '⁻¹'].includes(a)) {
+  if (!endsValue()) return;
+  if (s.done && s.expr[0] === '−') s.expr = `(${s.expr})`;
+  s.done = false; s.expr += a;
+ }
+ else if (a === ')') {
+  const open = s.expr.split('(').length - s.expr.split(')').length;
+  if (open > 0 && endsValue()) s.expr += a;
+ }
+ else { // cifras, coma, constantes, funciones y "("
+  if (s.done) { s.expr = ''; s.done = false; }
+  const n = s.expr.match(/[\d.]*$/)[0];
+  if (a === '.') { if (n.includes('.') || /E[+-]?\d+$/.test(s.expr)) return; s.expr += n ? '.' : (endsValue() ? '×0.' : '0.'); }
+  else if (/\d/.test(a)) {
+   if (n.replace('.', '').length >= 15) return say('Máximo 15 cifras');
+   if (n === '0') s.expr = s.expr.slice(0, -1);
+   s.expr += (!n && endsValue() ? '×' : '') + a;
+  } else s.expr += a;
+ }
+ show();
+}
+
+document.addEventListener('mousedown', e => { if (e.target.closest('.pad')) e.preventDefault(); });
+$('pads').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) press(b.dataset.a); });
+$('more').onclick = () => { $('more').setAttribute('aria-expanded', $('sci').classList.toggle('open')); $('tape').scrollTop = 1e6; };
+$('clear').onclick = () => { s.hist = []; tape(); save(); };
+$('copy').onclick = async () => {
+ try { const v = value(); await navigator.clipboard.writeText(String(+v.toPrecision(12)).replace('.', ',')); say('Copiado'); }
+ catch (e) { say(e.name === 'Error' ? e.message : 'No se pudo copiar'); }
+};
+const MAP = { '*': '×', x: '×', '/': '÷', '-': '−', ',': '.', Enter: '=', Backspace: 'back', Escape: 'clear', Delete: 'clear', p: 'π', r: '√(', s: 'sin(', c: 'cos(', t: 'tan(', l: 'ln(', Dead: '^' };
+document.addEventListener('keydown', e => {
+ if (e.ctrlKey || e.metaKey || e.altKey) return;
+ if (e.key === 'Enter' && document.activeElement?.tagName === 'BUTTON') return;
+ const a = MAP[e.key] || e.key, b = document.querySelector(`[data-a="${CSS.escape(a)}"]`);
+ if (!b || (a.length > 1 && !MAP[e.key])) return;
+ e.preventDefault(); press(a);
+ b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 110);
+});
+document.addEventListener('paste', e => {
+ let t = e.clipboardData.getData('text').trim().replace(/\s/g, '').replace('−', '-');
+ if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+ if (t && isFinite(t)) { insertValue(+t); show(); } else say('Pega solo un número');
+});
+
+function start(d) {
+ let old; try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+ s = { ...s, ...old, ...d }; tape(); show();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => s);
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

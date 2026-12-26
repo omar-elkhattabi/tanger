@@ -13,3 +13,6 @@ Ground heights: Esri World Elevation (Terrain 3D) as measuring reference; far ho
 
 ## New York
 `ny/` shows "Ride a bike through New York" by Anmol Tukrel, from its own address, https://bikenyc.netlify.app/. None of its files are kept here.
+
+## Calculadora
+`calculadora/` is a Spanish-language calculator with basic and scientific keys, memory, keyboard input and a paper tape that keeps the history. Tests: `node --test calculadora/motor.test.js`.
