@@ -388,3 +388,4 @@ body.menu #toast:not(#_a):not(#_b){bottom:auto!important;top:calc(14px + env(saf
 .fork .main:not(#_a):not(#_b):not(#_c):not(#_d) :is(b,span){color:#1b150a!important;text-shadow:none!important}.ml .main small,.ml .main span,.ml .main b,button.main small{text-shadow:none!important}
 .ans:not(#_a){border-left:2px solid #d8bd86;padding:4px 0 4px 14px!important;color:#efe9dc!important;margin:12px 0!important;font-size:17px}
 body:has(#cards) #toast:not(#_a):not(#_b){bottom:auto!important;top:calc(68px + env(safe-area-inset-top))!important}
+#hint.gone{opacity:0;transition:opacity .4s;pointer-events:none}#hint b:not(#_a){margin-bottom:0}
