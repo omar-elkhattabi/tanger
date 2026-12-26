@@ -345,7 +345,7 @@ button:not(#_a):not(#_b):not(#_c):not(#_d):not(.fc):is(.main,#go),#knav #endt:no
 .bgs button.lr:not(#_a):not(#_b):not(#_c):not(#_d):not(.ec){display:grid;grid-template-columns:78px 1fr;column-gap:16px;align-content:start;text-align:left}.lr>img,.lr>i{grid-row:1/6;width:78px;height:92px;object-fit:cover;object-position:50% 20%;border-radius:2px;background:#1a1b1d center/cover no-repeat;display:block}.lr>*:not(img):not(i){grid-column:2;display:block}.lr em{color:var(--ac)!important}
 .chron>.seg2 button:not(#_a):not(#_b):not(#_c):not(#_d){background:none;border:0;border-bottom:2px solid rgba(222,200,158,.18);border-radius:0;color:var(--dm)}.chron>.seg2 button.on:not(#_a):not(#_b):not(#_c):not(#_d){border-bottom-color:#d8bd86;color:#f6e7c2}
 .chs button span:not(#_a){color:var(--dm)}.chs .bat svg{color:var(--ac)}
-#bt:not(.x)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(6,7,9,.42) 100%),linear-gradient(rgba(6,7,9,.34),transparent 22%)}
+#bt:not(.x)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(6,7,9,.34) 100%),linear-gradient(rgba(6,7,9,.22),transparent 16%)}
 #mini{filter:saturate(.62) brightness(.82) contrast(1.06)}
 #bt:has(#mrc):not(#_a) #news{top:calc(108px + env(safe-area-inset-top))}@media(max-height:480px){#bt:has(#mrc):not(#_a) #news{top:calc(62px + env(safe-area-inset-top))}}
 #hint b{color:#f6e7c2;display:inline-block;margin-bottom:6px}
@@ -365,7 +365,7 @@ button:not(#_a):not(#_b):not(#_c):not(#_d):not(.fc):is(.main,#go),#knav #endt:no
 .ag:not(#_a) input[type=range]::-webkit-slider-runnable-track{height:3px;background:rgba(222,200,158,.35);box-shadow:none;border-radius:2px}.ag:not(#_a) input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:#e6cf9c;border:0;box-shadow:0 0 0 5px rgba(230,207,156,.18)}.ag:not(#_a) input[type=range]::-moz-range-track{height:3px;background:rgba(222,200,158,.35)}.ag:not(#_a) input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e6cf9c;border:0}
 .seg:not(#_a){background:rgba(14,15,17,.88);border:1px solid var(--hl);border-image:none;border-radius:2px}.seg button.on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){background:var(--gd);color:#1b150a}
 .real:not(#_a){background:none;box-shadow:none;border-left:2px solid #d8bd86;padding:2px 0 2px 18px;border-radius:0}
-.title .tart+.tt .ml button span:not(#_a){text-shadow:0 1px 6px #0b0c0d,0 0 12px #0b0c0d}
+.title .tart+.tt .ml button:not(.on) span:not(#_a){text-shadow:0 1px 6px #0b0c0d,0 0 12px #0b0c0d}
 .uc:not(#_a),.ku:not(#_a){box-shadow:0 0 0 1px var(--hl);border-radius:2px;overflow:hidden}.uc span:not(#_a){background:linear-gradient(transparent,rgba(8,9,10,.9) 60%)}
 .sheet .acts:not(#_a){box-shadow:none!important;border-top:1px solid var(--hl)}.modal .acts button:focus:not(:focus-visible){outline:0}
 @media(max-width:700px){.pg nav:not(#_a){display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg nav button:nth-child(2):not(#_a){grid-column:1/3;grid-row:2}}
@@ -383,3 +383,6 @@ button:not(#_a):not(#_b):not(#_c):not(#_d):not(.fc):is(.main,#go),#knav #endt:no
 .bst{display:flex;gap:14px;align-items:center;margin:0 0 12px}.bst img{width:72px;height:84px;object-fit:cover;object-position:50% 12%;border-radius:3px;background:#17181a}.bst b{display:block;font:400 19px/1.2 Marcellus,serif;color:#efe9dc}.bst span{color:#b9b2a4;font-size:15.5px}
 body.menu #toast:not(#_a):not(#_b){bottom:auto!important;top:calc(14px + env(safe-area-inset-top))!important}
 .pg .nt:not(#_a):not(#_b):not(#_c){background:none;border:0;box-shadow:none;border-radius:0;padding:0;color:#b9b2a4;font-size:16px}
+@media(min-width:1201px){#cards button:not(#_a){width:78px!important;height:132px!important}#cards span:not(#_a){white-space:normal!important;text-overflow:clip;line-height:1.1;padding:3px 3px 9px!important;height:auto!important}}
+.real .shw{display:none}.real.wait>*{display:none}.real.wait .shw{display:block;width:100%}
+.fork .main:not(#_a):not(#_b):not(#_c):not(#_d) :is(b,span){color:#1b150a!important;text-shadow:none!important}.ml .main small,.ml .main span,.ml .main b,button.main small{text-shadow:none!important}

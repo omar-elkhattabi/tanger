@@ -34,13 +34,13 @@ Object.assign(Field.prototype,{
    const lm=wind(new THREE.MeshStandardMaterial({map:lt,alphaTest:.42,side:THREE.DoubleSide,roughness:.85,color:new THREE.Color().setRGB(...LEAF[kind])}),1),bm=wind(new THREE.MeshStandardMaterial({map:bt,roughness:.95,color:new THREE.Color().setRGB(.75,.68,.6)}),0);const g=pl[kind].v[v];s.near.push({P,rad,l:mk(g[1],lm),b:g[0].index.count<13000?mk(g[0],bm):null,cap})}},
  pickTrees(c){const o=this._o||(this._o=new THREE.Object3D());for(const n of this.near||[]){let k=0;const r=n.rad*n.rad*1.05;for(const p of n.P){const dx=p[0]-c.x,dz=p[2]-c.z;if(dx*dx+dz*dz>r)continue;if(k>=n.cap)break;o.position.set(p[0],p[1],p[2]);o.rotation.y=p[4];o.scale.setScalar(p[3]);o.updateMatrix();n.l.setMatrixAt(k,o.matrix);if(n.b)n.b.setMatrixAt(k,o.matrix);k++}n.l.count=k;n.l.instanceMatrix.needsUpdate=true;if(n.b){n.b.count=k;n.b.instanceMatrix.needsUpdate=true}}},
  sprites(P,I,big,rad){const s=this,g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('normal',q.attributes.normal);const a=new Float32Array(P.length*4),b=new Float32Array(P.length*2);P.forEach((p,i)=>{a.set([p[0],p[1],p[2],p[3]*I.S],i*4);b[i*2]=p[4];b[i*2+1]=p[5]});g.setAttribute('ip',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('ir',new THREE.InstancedBufferAttribute(b,2));g.instanceCount=P.length;
-  const VS=sh=>`attribute vec4 ip;attribute vec2 ir;uniform vec3 eye;uniform float T;varying vec2 vU;varying float vR;varying vec3 bx,by,bz,vO;
+  const VS=sh=>`attribute vec4 ip;attribute vec2 ir;uniform vec3 eye,sun;uniform float T;varying vec2 vU;varying float vR;varying vec3 bx,by,bz,vO;
    #include <common>
    ${sh?'':'#include <fog_pars_vertex>\n#include <shadowmap_pars_vertex>'}
    void main(){vec3 o=ip.xyz;vec3 v=${sh?'eye':'eye-o'};${sh?'':`if(dot(v.xz,v.xz)<${(rad*rad).toFixed(1)}){gl_Position=vec4(2.,2.,2.,1.);return;}`}float az=atan(v.x,v.z);vec3 f=normalize(vec3(v.x,0.,v.z)),r=vec3(f.z,0.,-f.x);float el=clamp(atan(v.y,length(v.xz)),0.,1.1),tl=el*.6;vec3 up=normalize(vec3(-f.x*sin(tl),cos(tl),-f.z*sin(tl)));
     float k=mod(floor((az-ir.x)/6.2831853*8.+.5),8.);vU=(vec2(mod(k,4.),1.-floor(k/4.))+clamp(uv,.012,.985))/vec2(4.,2.);vR=ir.y;bx=r;by=up;bz=cross(r,up);
     vec3 wp=o+r*(position.x*ip.w+sin(T*1.1+o.x*.05)*.010*ip.w*uv.y*uv.y)+up*((uv.y-.01)*ip.w);vO=o;vec4 worldPosition=vec4(wp,1.);vec4 mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;
-    ${sh?'':`vec3 transformedNormal=normalize(cameraPosition-o);
+    ${sh?'':`worldPosition.xyz+=normalize(sun)*ip.w*.75;vec3 transformedNormal=normalize(cameraPosition-o);
     #include <shadowmap_vertex>
     #include <fog_vertex>`}
    }`;

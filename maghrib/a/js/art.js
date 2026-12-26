@@ -2,6 +2,10 @@
 const P='public domain',S4='CC BY-SA 4.0',S3='CC BY-SA 3.0',S2='CC BY-SA 2.0';
 const E=[['e0','Rock engraving, Yagour plateau',"Hamza M'hilla, "+S4,'50% 40%'],['e1','Lixus, near Larache','Ideophagous, '+S4,'50% 45%'],['e2','The basilica of Volubilis','Sambasoccer27, '+S4,'60% 45%'],['e3','The Qarawiyyin, Fez','Ahmed.magdy, '+S4,'60% 55%'],['e4','Almoravid dome, Marrakesh','Mike Prince, CC BY 2.0','50% 30%'],['e5','The mosque of Tinmel','Acoilier, '+S4,'50% 48%'],['e6','Bou Inania Madrasa, Fez','Timothy A. Gonsalves, '+S4,'50% 34%'],['e7','The Saadian Tombs, Marrakesh','Jakub Hałun, CC BY 4.0','50% 42%'],['e8','Bab Mansour, Meknes','Jerzy Strzelecki, CC BY 3.0','50% 50%'],['e9','Mariano Fortuny, The Battle of Tetouan, detail',P,'45% 50%'],['e10','The Rif mountains','Hamza.hayoun, '+S4,'50% 60%'],['e11','Mausoleum of Mohammed V, Rabat','Petar Milošević, '+S4,'50% 50%']];
 const A={
+irhoud:['g_r_irh','A cast of the Jebel Irhoud skull. Smithsonian','Jonathan Chen, '+S4,'50% 45%'],
+empire1:['g_r_qub','The Almoravid qubba, Marrakesh, early 12th century','R Prazeres, '+S4,'50% 30%'],
+tumart:['g_r_tin','The mosque of Tinmel','Zoubeir2008, '+P,'50% 40%'],
+marinids:['g_r_bou','The Bou Inania madrasa, Fez, built by the Marinids, 1350 to 1355','Petar Milošević, '+S4,'50% 75%'],
 title:['title','Eugène Delacroix, The Sultan of Morocco, 1845',P,'45% 20%'],
 cirta:['b_cirta','Jugurtha in chains. Tiepolo, The Triumph of Marius, 1729',P,'50% 70%'],
 tingis:['b_tingis','Sertorius. Gerard van Kuijl, 1638',P,'55% 35%'],
@@ -63,6 +67,13 @@ export const art=c=>typeof c==='number'?E[c]:A[c.id]||E[c.age]||E[8];
 // more pictures for each chapter, after the first one
 const T='Jean du Taillis, Agence Rol, '+P,M='Agence Rol, '+P,U0='unknown photographer, '+P,RG='Alfredo Roque Gameiro, ';
 const G={
+aedemon:[['r_car','The arch of Volubilis, built almost two centuries later','Prioryman, '+S3]],
+late:[['r_car','The arch of Volubilis, AD 217','Prioryman, '+S3]],
+tahuda:[['r_okb','The mosque of Sidi Okba, where Uqba is buried','Bernard Gagnon, CC BY 4.0']],
+herri:[['r_cmp','A French column camped in Zaian country, January 1916','F. Maier, '+S4],['r_oum','A town on the Oum er-Rbia, January 1916','F. Maier, '+S4]],
+sand:[['r_fig','The oasis of Figuig, on the border, early 20th century',T]],
+tumart:[['r_tin2','The arches of Tinmel','R Prazeres, '+S4]],
+yasin:[['r_qub','The Almoravid qubba, Marrakesh, early 12th century','R Prazeres, '+S4]],
 tingis:[['h_tan','Tangier fifteen centuries later. Braun and Hogenberg, 1572',P]],
 nobles:[['b_ecija','Moroccan horsemen. Delacroix, 1833',P]],
 bagdoura:[['p_ha','Horsemen at an encampment. Delacroix, about 1832','CC0']],

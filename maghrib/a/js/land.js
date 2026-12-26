@@ -83,7 +83,7 @@ export class Field{
  addCover(x,z,r,v){this.covG=this.covG||new Map();for(let i=(x-r)/14|0;i<=((x+r)/14|0);i++)for(let j=(z-r)/14|0;j<=((z+r)/14|0);j++){const k=i*9973+j;if(!this.covG.has(k))this.covG.set(k,[]);this.covG.get(k).push([x,z,r,v])}}
  makeSky(S){const s=this,sc=s.scene,P=s.P,L=s.light=new THREE.DirectionalLight(P[1],P[0]);L.position.copy(s.sun).multiplyScalar(400);sc.add(L,L.target);if(Q.shadow){L.castShadow=true;L.shadow.mapSize.set(Q.shadow,Q.shadow);const c=L.shadow.camera;c.near=50;c.far=900;L.shadow.bias=-.0006;L.shadow.normalBias=.05;c.layers.enable(1)}
   s.hemi=new THREE.HemisphereLight(s.skyKey==='over'||s.skyKey==='misty'?new THREE.Color().setRGB(.92,.93,.95):new THREE.Color().setRGB(.70,.80,1),new THREE.Color().setRGB(.52,.43,.33),P[2]*2);sc.add(s.hemi);
-  s.skyU={t:{value:null},turn:{value:s.turn},hz:{value:s.hz},gain:{value:({late:1.0,dawn:1,over:1,misty:.95}[s.skyKey]||1)}};
+  s.skyU={t:{value:null},turn:{value:s.turn},hz:{value:s.hz},gain:{value:({late:1.0,dawn:1.55,over:1,misty:.95}[s.skyKey]||1)}};
   s.skyP=tex(`sky/${s.skyKey}${isTouch?'_m':''}.jpg`,1,0).then(t=>{t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.needsUpdate=true;s.skyU.t.value=t;
    const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:s.skyU,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:SKYF+`varying vec3 d;void main(){vec3 n=normalize(d);gl_FragColor=vec4(skyAt(n),1.);
    #include <tonemapping_fragment>
