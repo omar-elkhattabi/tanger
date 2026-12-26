@@ -32,7 +32,7 @@ export class Sim{
   u.men.forEach((i,k)=>this.slot[i]=k)}
  setForm(u,f){u.form=f;u.files=this.defFiles(u);this.reslot(u)}
  // orders ---------------------------------------------------------------
- order(u,o,add){if(u.rout||u.gone)return;if(!add&&o.k==='mv')u.hunt=0;if(!add&&(o.k==='mv'&&!o.lie||o.k==='atk'))u.wait=false;if(!add){u.late=o.k==='atk'&&o.late?this.t+110:0;u.gw=0}u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
+ order(u,o,add){if(u.rout||u.gone)return;if(!add&&o.k==='mv')u.hunt=0;if(!add&&(o.k==='mv'&&!o.lie||o.k==='atk'))u.wait=false;if(!add){u.late=o.k==='atk'&&o.late?this.t+70:0;u.gw=0;u.gh=null}u.oT=this.t;u.hold=false;if(!add){u.q=[];u.cur=null}u.q.push(o);if(!u.cur)this.next(u)}
  next(u){const o=u.q.shift();u.cur=o||null;u.atk=null;if(!o)return;u.run=!!o.run;if(o.k==='atk'){u.atk=o.u;return}
   const back=o.yaw!==undefined&&Math.cos(o.yaw-u.yaw)<-.3;if(o.files&&!u.d.guns)u.files=clamp(o.files,1,u.men.length);
   let yaw=o.yaw;if(yaw===undefined)yaw=Math.hypot(o.x-u.x,o.z-u.z)>12?Math.atan2(o.x-u.x,o.z-u.z):u.yaw;u.tyaw=yaw;u.tx=clamp(o.x,-745,745);u.tz=clamp(o.z,-745,745);
@@ -56,13 +56,15 @@ export class Sim{
    const dx=e.cx-u.x,dz=e.cz-u.z,D=Math.hypot(dx,dz);yaw=Math.atan2(dx,dz);const rg=ranged(d)&&u.ammo>0&&u.fire&&!u.melee;
    if(rg){const R=d.R*(d.k==='skirm'?.8:.82);if(D<R&&s.los(u,e)){tx=u.x;tz=u.z;go=false}else{tx=e.cx;tz=e.cz}}
    else{const stand=(u.h*2+(mounted(d)?1:.4));tx=e.cx-Math.sin(yaw)*Math.min(stand,D);tz=e.cz-Math.cos(yaw)*Math.min(stand,D);if(!u.run&&D<(mounted(d)?95:38)&&u.eng<.1)u.run=true;if(D<(mounted(d)?90:40)&&u.eng<.1&&!u.chgT){u.chgT=9;s.fx.push({k:'charge',u})}}
+   // horse cannot fight a wall: it waits out of bowshot until a way in is open
+   if(s.walls&&mounted(d)&&u.side!==s.walls.side){if(u.gh===null||(s.tick+u.i)%30===0){u.gh=0;if(s.walls.inside(u.cx,u.cz)!==s.walls.inside(e.cx,e.cz)){const a=u.tx,b=u.tz;u.tx=e.cx;u.tz=e.cz;const r=s.path(u),w=u.gw;u.gw=0;u.tx=a;u.tz=b;if(w){const g=s.walls.segs.find(g=>g.gate);u.gh=[g.cx+g.nx*125+(u.i%5-2)*34*g.tx,g.cz+g.nz*125+(u.i%5-2)*34*g.tz];u.route=null}else if(r&&!(u.route&&u.route.length))u.route=r}}if(u.gh){[tx,tz]=u.gh;go=true;if(u.chgT)u.chgT=0;yaw=Math.atan2(e.cx-u.x,e.cz-u.z)}}
    if(Math.cos(yaw-u.yaw)<.2&&u.eng<.2){u.yaw=yaw;u.x=u.cx;u.z=u.cz;s.reslot(u)}}
   if(u.chgT)u.chgT=Math.max(0,u.chgT-dt);
   if(u.route&&u.route.length){[tx,tz]=u.route[0];if(Math.hypot(tx-u.x,tz-u.z)<6){u.route.shift()}yaw=Math.atan2(tx-u.x,tz-u.z)}
   // horse and guns cannot climb: they wait before the gate and go in when it falls
   let hold=false;if(u.gw&&!(u.route&&u.route.length)){if((s.tick+u.i)%30===0){const r=s.path(u);if(!u.gw)u.route=r}if(u.gw){tx=u.x;tz=u.z;hold=true}}
   // horse sent in with the foot stays level with it until the lines meet
-  if(u.late&&u.atk){const F=s.units.filter(q=>q.side===u.side&&!q.gone&&!q.rout&&!mounted(q.d)&&!q.guns.length&&!q.gen&&q.atk);if(!F.length||s.t>u.late||u.eng>.05||F.some(q=>q.eng>.1&&!ranged(q.d)))u.late=0;else{const f=Math.min(...F.map(q=>Math.hypot(q.cx-q.atk.cx,q.cz-q.atk.cz)));if(Math.hypot(u.cx-u.atk.cx,u.cz-u.atk.cz)<f+14)go=false}}
+  if(u.late&&u.atk){const F=s.units.filter(q=>q.side===u.side&&!q.gone&&!q.rout&&!mounted(q.d)&&!q.guns.length&&!q.gen&&q.atk);if(!F.length||s.t>u.late||u.eng>.05||F.some(q=>q.eng>.1||q.men.length<q.n0*.86||ranged(q.d)&&q.d.R>60&&Math.hypot(q.cx-q.atk.cx,q.cz-q.atk.cz)<q.d.R*.9)||s.units.some(q=>q.side===u.side&&q.rout&&!mounted(q.d)))u.late=0;else{const f=Math.min(...F.map(q=>Math.hypot(q.cx-q.atk.cx,q.cz-q.atk.cz)));if(Math.hypot(u.cx-u.atk.cx,u.cz-u.atk.cz)<f+14)go=false}}
   const dx=tx-u.x,dz=tz-u.z,D=Math.hypot(dx,dz);let mv=D>.6&&go;
   // a crowd stuck at the wall looks for another way
   if(s.walls&&u.cur&&!hold&&(s.tick+u.i*7)%360===0){const p=u.lp;u.lp=[u.cx,u.cz];if(p&&mv&&D>14&&u.eng<.1&&Math.hypot(p[0]-u.cx,p[1]-u.cz)<4){u.x=u.cx;u.z=u.cz;const g=s.walls.near(u.cx,u.cz).g,b=s.walls.segs.find(q=>q.broken);u.route=b?[[b.cx+b.nx*10,b.cz+b.nz*10],[b.cx-b.nx*10,b.cz-b.nz*10]]:[[u.cx+g.tx*26*(s.R()<.5?1:-1)+g.nx*8*(s.walls.inside(u.cx,u.cz)?-1:1),u.cz+g.nz*8*(s.walls.inside(u.cx,u.cz)?-1:1)]]}}
@@ -115,7 +117,7 @@ export class Sim{
    if(u.rout){gx=s.px[i]+(u.fx_||0)*9+(s.rnd[i]-.5)*7;gz=s.pz[i]+(u.fz_||0)*9+(s.rnd[i]*7%1-.5)*4;gy=Math.atan2(gx-s.px[i],gz-s.pz[i])}
    const x=s.px[i],z=s.pz[i];
    // find a man to fight
-   if(!u.rout&&(s.tick+i)%6===0){const seek=u.eng>.02||u.atk?(mt?5.5:4.6):3.4;let b=-1,bd=seek*seek;const ca=(x+OFF)/CELL|0,cb=(z+OFF)/CELL|0;for(let a=ca-2;a<=ca+2;a++)for(let c=cb-2;c<=cb+2;c++){if(a<0||c<0||a>=GN||c>=GN)continue;for(let j=s.head[c*GN+a];j>=0;j=s.nxt[j]){const e=s.units[s.u[j]];if(e.side===u.side||s.st[j])continue;const X=s.px[j]-x,Z=s.pz[j]-z,D=X*X+Z*Z+(e.rout?6:0);if(D<bd&&Math.abs(s.y[j]-s.y[i])<2.2){bd=D;b=j}}}s.tg[i]=b}
+   if(!u.rout&&s.clip[i]!==12&&(s.tick+i)%6===0){const seek=u.eng>.02||u.atk?(mt?5.5:4.6):3.4;let b=-1,bd=seek*seek;const ca=(x+OFF)/CELL|0,cb=(z+OFF)/CELL|0;for(let a=ca-2;a<=ca+2;a++)for(let c=cb-2;c<=cb+2;c++){if(a<0||c<0||a>=GN||c>=GN)continue;for(let j=s.head[c*GN+a];j>=0;j=s.nxt[j]){const e=s.units[s.u[j]];if(e.side===u.side||s.st[j])continue;const X=s.px[j]-x,Z=s.pz[j]-z,D=X*X+Z*Z+(e.rout?6:0);if(D<bd&&Math.abs(s.y[j]-s.y[i])<2.2){bd=D;b=j}}}s.tg[i]=b}
    let j=s.tg[i];if(j>=0&&(s.st[j]||u.rout)){j=s.tg[i]=-1}
    let sp=vmax;if(j>=0){eng++;const X=s.px[j]-x,Z=s.pz[j]-z,D=Math.hypot(X,Z),R=reach*.8;if(!free){gx=s.px[j]-X/D*R;gz=s.pz[j]-Z/D*R;if(!aggr&&D>reach*1.6){s.slotPos(u,s.slot[i],o);gx=o[0];gz=o[1]}}gy=Math.atan2(X,Z);if(!ranged(d)||d.k==='skirm'||D<4)s.cd[i]-=dt;else if(ranged(d))s.cd[i]-=dt*.2;
      if(D<reach&&s.cd[i]<=0){s.strike(u,i,j,D);s.cd[i]=(mt?1.5:1.35)*(.75+s.R()*.55)*(1+u.fat*.004)}
@@ -128,7 +130,7 @@ export class Sim{
    const ca=(x+OFF)/CELL|0,cb=(z+OFF)/CELL|0,fx=(x+OFF)/CELL-ca>.5?1:-1,fz=(z+OFF)/CELL-cb>.5?1:-1;let sx=0,sz=0;for(let a=0;a<2;a++)for(let c=0;c<2;c++){const q=(cb+c*fz)*GN+ca+a*fx;if(q<0||q>=GN*GN)continue;for(let m=s.head[q];m>=0;m=s.nxt[m]){if(m===i)continue;const X=x-s.px[m],Z=z-s.pz[m],e=s.units[s.u[m]],rr=rad+(mounted(e.d)?.95:.42);const D2=X*X+Z*Z;if(D2<rr*rr&&D2>1e-6){const D=Math.sqrt(D2),en=e.side!==u.side,f=(rr-D)/rr*(en?9:4.5)*(mounted(e.d)&&!mt?1.7:mt&&!mounted(e.d)?.45:1);sx+=X/D*f;sz+=Z/D*f}}}
    const ac=mt?4.2:9;s.vx[i]+=clamp(ax+sx-s.vx[i],-ac*dt*(mt?2.2:1.8),ac*dt*(mt?2.2:1.8));s.vz[i]+=clamp(az+sz-s.vz[i],-ac*dt*(mt?2.2:1.8),ac*dt*(mt?2.2:1.8));
    let nx=x+s.vx[i]*dt,nz=z+s.vz[i]*dt,lift=0;
-   if(s.walls){s.gx_=gx;s.gz_=gz;const r=s.walls.move(s,u,i,x,z,nx,nz,dt);nx=r[0];nz=r[1];lift=r[2]}
+   if(s.walls){s.gx_=gx;s.gz_=gz;const r=s.walls.move(s,u,i,x,z,nx,nz,dt);nx=r[0];nz=r[1];lift=r[2];if(r[3]){s.px[i]=nx;s.pz[i]=nz;s.vx[i]=s.vz[i]=0;s.yaw[i]=r[4];s.tg[i]=-1;s.y[i]=s.f.h(nx,nz)+lift;s.clip[i]=CLIP.climb;s.at[i]=lift/.98*LEN[12];continue}}
    if((s.tick+i)%2===0){const bl=s.f.blockG?.get((nx/10|0)*9973+(nz/10|0));if(bl)for(const b of bl){const X=nx-b[0],Z=nz-b[1],D=Math.hypot(X,Z),q=b[2]+rad*.7;if(D<q&&D>.01){nx=b[0]+X/D*q;nz=b[1]+Z/D*q}}}
    if(s.f.hasSea&&!lift){const a=s.f.sea-s.f.h(nx,nz);if(a>.9&&a>s.f.sea-s.f.h(x,z)){nx=x;nz=z;s.vx[i]*=.2;s.vz[i]*=.2}}
    s.px[i]=nx;s.pz[i]=nz;const v=Math.hypot(s.vx[i],s.vz[i]);s.chg[i]=Math.max(v,s.chg[i]-dt*3);const gyv=v>.7&&(j<0||v>2.6)&&!(D<1.2&&v<1.2)?Math.atan2(s.vx[i],s.vz[i]):gy;let dy=Math.atan2(Math.sin(gyv-s.yaw[i]),Math.cos(gyv-s.yaw[i]));if(s.clip[i]!==CLIP.shoot||s.at[i]>.9)s.yaw[i]+=clamp(dy,-(mt?3.4:7)*dt,(mt?3.4:7)*dt);
@@ -170,7 +172,16 @@ export class Walls{
   if(g.gate&&own&&mid&&!u.rout)return[nx,nz,0];
   const s0=(x-g.ax)*g.nx+(z-g.az)*g.nz,lift0=Math.max(0,sim.y[i]-sim.f.h(x,z)),edge=T+.45;
   if(g.gate&&!own&&mid&&q.d<edge+1.4&&!mt){if((sim.tick+i)%14===0){g.hp-=3.4;sim.fx.push({k:'clash',x:nx,z:nz,y:sim.y[i]+1});sim.wallCheck(g);sim.setClip(i,4)}if(q.s>0&&q.s<edge){nx=x;nz=z}return[nx,nz,0]}
+  if(!own&&!mt){const sg=s0>=0?1:-1,away=((sim.gx_-g.ax)*g.nx+(sim.gz_-g.az)*g.nz)*sg>T+.3,l0=(x-g.ax)*g.tx+(z-g.az)*g.tz,A=Math.abs(s0),yaw=Math.atan2(-g.nx*sg,-g.nz*sg),oc=g.oc||(g.oc={}),W=(l,h,y,c)=>[g.ax+g.tx*l+g.nx*h*sg,g.az+g.tz*l+g.nz*h*sg,y,c,yaw];
+   if(lift0>.25&&A>=T-.05&&A<5&&!u.rout){const up=lift0+(away?-3:1.5)*dt;if(!away&&up>=this.H)return W(l0,T-.3,this.H);if(away&&up<.3)return W(l0,4.6,0);const si=Math.round(l0/2.2),o=oc[si]||(oc[si]={t:-9,v:9,p:9});if(o.t!==sim.tick){o.p=o.t===sim.tick-1?o.v:9;o.t=sim.tick;o.v=9}o.v=Math.min(o.v,up);return W(l0+clamp(si*2.2-l0,-.1,.1),4.4-.16*up,up,1)}
+   if(!away&&A<4.9&&lift0<=.25&&!u.rout){let b=null,bc=99;for(let k=-6;k<=6;k++){const si=Math.round(l0/2.2)+k,l=si*2.2;if(l<4.6||l>g.L-4.6||g.gate&&!g.broken&&Math.abs(l-g.L/2)<9.2)continue;const o=oc[si],busy=o&&sim.tick-o.t<2&&Math.min(o.v,o.p)<1.4,c=Math.abs(l-l0)+(busy?2.4:0);if(c<bc){bc=c;b=[si,l,busy]}}
+    if(b){const d=b[1]-l0;if(Math.abs(d)<.5&&!b[2]&&A<4.75){const o=oc[b[0]]||(oc[b[0]]={});o.t=sim.tick;o.v=o.p=.3;if((sim.R()<.2)||!o.f){o.f=1;sim.fx.push({k:'ladder',g,l:b[1],x:g.ax+g.tx*b[1]+g.nx*(T+1.1)*sg,z:g.az+g.tz*b[1]+g.nz*(T+1.1)*sg,s:sg})}return W(b[1],4.35,.3,1)}const L=l0+clamp(d,-1.8*dt,1.8*dt),n=(nx-g.ax)*g.nx+(nz-g.az)*g.nz,h=Math.max(b[2]?4.8:4.6,Math.abs(n));return W(Math.abs(d)<.5?(nx-g.ax)*g.tx+(nz-g.az)*g.tz:L,h,0)}
+    const h=Math.max(4.6,A);return W(l0+(l0<g.L/2?1:-1)*1.8*dt,h,0)}
+   if(Math.abs(q.s)<T&&lift0>this.H-1.2)return[nx,nz,this.H];
+   if(away&&lift0<=.25){const tw=q.l<4||q.l>g.L-4||g.gate&&!g.broken&&Math.abs(q.l-g.L/2)<8.6,e=tw?4.2:edge;if(Math.abs(q.s)<e){const k=e*sg-q.s;return[nx+g.nx*k,nz+g.nz*k,0]}return[nx,nz,0]}}
   if(Math.abs(q.s)>edge)return[nx,nz,0];
+  // defenders do not jump over their own wall: they hold the parapet
+  if(own&&!mt&&!u.rout&&lift0>this.H-1&&q.s>T-.5){const k=T-.5-q.s;return[nx+g.nx*k,nz+g.nz*k,this.H]}
   if(mt){const k=edge*(s0>=0?1:-1)-q.s;return[nx+g.nx*k,nz+g.nz*k,0]}
   // climbing: rise first, then cross; defenders use stairs
   const rate=own?4.2:1.25,on=Math.abs(q.s)<T,sg=s0>=0?1:-1,away=((sim.gx_-g.ax)*g.nx+(sim.gz_-g.az)*g.nz)*sg>T+.3;if(!away&&lift0>=this.H-.12&&Math.abs(s0)>=T-.05){const k=(T-.2)*sg-s0;return[x+g.nx*k,z+g.nz*k,this.H]}if(!(away&&lift0>=.5&&Math.abs(s0)>=T-.05)&&lift0<this.H-.05&&(Math.abs(s0)>=T-.05||lift0<.5)){const up=Math.min(this.H,lift0+rate*dt);if(!own&&(sim.tick+i)%30===0)sim.fx.push({k:'ladder',g,l:q.l,x:g.ax+g.tx*q.l+g.nx*(T+1.1)*(s0>0?1:-1),z:g.az+g.tz*q.l+g.nz*(T+1.1)*(s0>0?1:-1),s:s0>0?1:-1});const hold=(edge-.1)*(s0>=0?1:-1),k=hold-s0;return[x+g.nx*clamp(k,-.1,.1)+g.tx*0,z+g.nz*clamp(k,-.1,.1),up]}

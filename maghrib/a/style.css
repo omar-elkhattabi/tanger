@@ -389,3 +389,6 @@ body.menu #toast:not(#_a):not(#_b){bottom:auto!important;top:calc(14px + env(saf
 .ans:not(#_a){border-left:2px solid #d8bd86;padding:4px 0 4px 14px!important;color:#efe9dc!important;margin:12px 0!important;font-size:17px}
 body:has(#cards) #toast:not(#_a):not(#_b){bottom:auto!important;top:calc(68px + env(safe-area-inset-top))!important}
 #hint.gone{opacity:0;transition:opacity .4s;pointer-events:none}#hint b:not(#_a){margin-bottom:0}
+#cards button em:not(#_a):not(#_b){position:absolute;left:auto!important;width:auto!important;min-width:0!important;height:auto;right:3px;top:3px;font:700 13px/15px "Alegreya Sans",sans-serif;color:#e8cf9a;background:rgba(14,15,17,.78);padding:0 4px;border-radius:2px;font-style:normal}
+#mrc:empty{display:none!important}
+body:has(#cards) #toast:not(#_a):not(#_b){top:auto!important;bottom:calc(var(--ft,240px) + 14px)!important}

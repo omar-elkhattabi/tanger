@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import {pixels,Q} from './gfx.js';
 let MAT=null;const matTex=()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const n=512,c=document.createElement('canvas');c.width=n;c.height=n*8;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const t=new THREE.DataArrayTexture(new Uint8Array(g.getImageData(0,0,n,n*8).data.buffer),n,n,8);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;ok(MAT=t)};i.onerror=()=>no(new Error('mat.jpg'));i.src='assets/mat.jpg'});
-export const CLIP={idle:0,walk:1,run:2,guard:3,hitA:4,hitB:5,shoot:6,load:7,dieA:8,dieB:9,cheer:10,charge:11};
-export const LEN=[3.2,1.09,.75,1.6,1.05,1.0,1.5,2.6,1.25,1.4,1.1,.72]; // seconds per clip
-const LOOP=[1,1,1,1,0,0,0,0,0,0,1,1],N=16,NC=12;
+export const CLIP={idle:0,walk:1,run:2,guard:3,hitA:4,hitB:5,shoot:6,load:7,dieA:8,dieB:9,cheer:10,charge:11,climb:12};
+export const LEN=[3.2,1.09,.75,1.6,1.05,1.0,1.5,2.6,1.25,1.4,1.1,.72,.8]; // seconds per clip
+const LOOP=[1,1,1,1,0,0,0,0,0,0,1,1,1],N=16,NC=12;
 export const HORSE=9,STATIC=10;
 const HLEN=[4,1.1,.56,3,1.2,1.2,2,2,1.3,1.3,1.4,.5];
 let H=null,anim=null;const geos={};
@@ -106,5 +106,5 @@ export class Batch{
 }
 export const clipLen=(cls,c)=>cls===HORSE?HLEN[c]:LEN[c],loops=c=>LOOP[c];
 // row pair for a clip at time t; out=[rowA,rowB,mix]
-export function rows(cls,c,t,out){const L=clipLen(cls,c),b=(cls*NC+c)*N;let f=t/L*N;if(LOOP[c]){f=((f%N)+N)%N;const i=Math.floor(f);out[0]=b+i;out[1]=b+(i+1)%N;out[2]=f-i}else{f=Math.min(Math.max(f,0)*(N-1)/N,N-1.001);const i=Math.floor(f);out[0]=b+i;out[1]=b+i+1;out[2]=f-i}return out}
+export function rows(cls,c,t,out){const L=clipLen(cls,c),b=c===12?2112+Math.min(cls,8)*N:(cls*NC+c)*N;let f=t/L*N;if(LOOP[c]){f=((f%N)+N)%N;const i=Math.floor(f);out[0]=b+i;out[1]=b+(i+1)%N;out[2]=f-i}else{f=Math.min(Math.max(f,0)*(N-1)/N,N-1.001);const i=Math.floor(f);out[0]=b+i;out[1]=b+i+1;out[2]=f-i}return out}
 export const meshCls=k=>geos[k].cls;
