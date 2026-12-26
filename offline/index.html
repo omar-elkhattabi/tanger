@@ -7,5 +7,5 @@ const m=document.getElementById('m'),i=document.querySelector('#b i'),r=document
 if(!('serviceWorker'in navigator)||!window.caches)m.textContent='Open this link in Safari or Chrome.';else try{
  await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;navigator.storage?.persist?.();let lock=null;const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};awake();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
  const{fill}=await import('./up.js');await fill((h,a)=>{i.style.width=h/a*100+'%';m.textContent='Saving to your phone, '+Math.round(h/1e6)+' of '+Math.round(a/1e6)+' MB'},6);location.reload()
-}catch(e){m.textContent=e?.name==='QuotaExceededError'?'Not enough free space on this phone.':'The connection dropped. What is saved stays saved.';r.hidden=false}
+}catch(e){m.textContent=e?.name==='QuotaExceededError'?'Not enough free space on this phone.':'The connection dropped. Trying again by itself.';r.hidden=false;if(e?.name!=='QuotaExceededError')setTimeout(()=>location.reload(),4000)}
 </script></body></html>
