@@ -38,7 +38,7 @@ window.WARP={get up(){return up},
  async in(c,min,ride){if(up)return;up=true;B.classList.remove('go');
   if(c){const k=document.createElement('canvas'),s=Math.min(1,1400/Math.max(c.width,c.height));k.width=Math.round(c.width*s);k.height=Math.round(c.height*s);k.getContext('2d').drawImage(c,0,0,k.width,k.height);show(k)}
   else{const i=new Image();i.alt='';i.decoding='sync';i.src=(NYC?new URL('../'+(E55||'ny')+'/a/',SRC).href:A)+(innerWidth<innerHeight?'openp':'open')+'.webp'+V;show(i)}
-  if(ride&&(!still||ride==='test')){const H=lobby();B.append(H.cv);const ok=await Promise.race([H.ready,W(6000)]);if(ok){H.size();void H.cv.offsetWidth;H.cv.classList.add('on');WK=walk(H,ride);await W(1150)}else{H.end();H.cv.remove();HALL=null}}
+  if(ride&&(!still||ride==='test')){for(let n=0;n<3&&!WK;n++){if(n)await W(700*n);const H=lobby();B.append(H.cv);const ok=await Promise.race([H.ready,W(60000)]);if(ok){H.size();void H.cv.offsetWidth;H.cv.classList.add('on');WK=walk(H,ride);await W(1150)}else{H.end();removeEventListener('resize',H.size);H.cv.remove();HALL=null}}}
   await W(c?40:0)},
  async out(){if(!up)return;
   if(WK){await WK.go();WK.end();WK=null}
