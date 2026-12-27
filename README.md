@@ -13,3 +13,6 @@ Ground heights: Esri World Elevation (Terrain 3D) as measuring reference; far ho
 
 ## New York
 `ny/` shows "Ride a bike through New York" by Anmol Tukrel, from its own address, https://bikenyc.netlify.app/. None of its files are kept here.
+
+## Chrysler Building lobby
+Ceiling after Edward Trumbull's mural (1930), pieced together from photographs by conallob, mutbka, Mairwen, Andrew Middleton, massmatt (CC BY-NC-SA 2.0), Justin Masterson, Keith Ewing (CC BY-NC), PunkToad, happyskrappy (CC BY 2.0) on Flickr, and from photographs of the lobby on Wikimedia Commons (CC BY, CC BY-SA). Marble after a photograph of the clock wall, Wikimedia Commons (CC BY-SA 4.0). Changed: flattened, relit and blended.
