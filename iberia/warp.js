@@ -1,5 +1,5 @@
 // from one place to another: the last picture stays, softens, and the next place comes up through it. Between Tangier and New York, the hall of the Chrysler Building.
-(()=>{const SRC=document.currentScript.src,A=new URL('a/',SRC).href,V=new URL(SRC).search,E55=/\/e55/.test(location.pathname),NYC=E55||/\/ny\/|(offline|app)\/ny/.test(location.pathname)||/offline\/?\??.*ny/.test(location.search);
+(()=>{const SRC=document.currentScript.src,A=new URL('a/',SRC).href,V=new URL(SRC).search,E55=(/\/(e55|chu)\b/.exec(location.pathname)||[])[1],NYC=!!E55||/\/ny\/|(offline|app)\/ny/.test(location.pathname)||/offline\/?\??.*ny/.test(location.search);
 const st=document.createElement('style');st.textContent=`#warp{position:fixed;inset:0;z-index:9;display:none;overflow:hidden;background:#8fa3ae;touch-action:none;opacity:1}#warp>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 #warp .p{transform:scale(1.001);transition:transform 14s linear}#warp.go .p{transform:scale(1.035)}#warp .hall{opacity:0;transition:opacity 1.1s ease-in-out}#warp .hall.on{opacity:1}#warp .ui{pointer-events:none;color:#fff;font:400 15px/1.42 -apple-system,"SF Pro Text",Inter,Roboto,sans-serif}
 #warp .st{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(20,28,36,.18);border:1.5px solid rgba(255,255,255,.55);left:calc(24px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));box-sizing:border-box}#warp .st i{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.25)}@media(hover:hover) and (pointer:fine){#warp .st{display:none}}
@@ -33,7 +33,7 @@ window.WARP={get up(){return up},
  // c: the canvas that shows the scene just drawn, or nothing when there is none yet; ride: through the building
  async in(c,min,ride){if(up)return;up=true;B.classList.remove('go');
   if(c){const k=document.createElement('canvas'),s=Math.min(1,1400/Math.max(c.width,c.height));k.width=Math.round(c.width*s);k.height=Math.round(c.height*s);k.getContext('2d').drawImage(c,0,0,k.width,k.height);show(k)}
-  else{const i=new Image();i.alt='';i.decoding='sync';i.src=(NYC?new URL(E55?'../e55/a/':'../ny/a/',SRC).href:A)+(innerWidth<innerHeight?'openp':'open')+'.webp'+V;show(i)}
+  else{const i=new Image();i.alt='';i.decoding='sync';i.src=(NYC?new URL('../'+(E55||'ny')+'/a/',SRC).href:A)+(innerWidth<innerHeight?'openp':'open')+'.webp'+V;show(i)}
   if(ride&&(!still||ride==='test')){const H=lobby();B.append(H.cv);const ok=await Promise.race([H.ready,W(6000)]);if(ok){H.size();void H.cv.offsetWidth;H.cv.classList.add('on');WK=walk(H,ride);await W(1150)}else{H.end();H.cv.remove();HALL=null}}
   await W(c?40:0)},
  async out(){if(!up)return;

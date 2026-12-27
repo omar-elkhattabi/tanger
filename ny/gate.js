@@ -19,8 +19,8 @@ i.addEventListener('input',()=>{if(right())go()});
 f.addEventListener('submit',e=>{e.preventDefault();if(right())return go();f.classList.remove('no');void f.offsetWidth;f.classList.add('no');i.select()});
 setInterval(()=>{const G=window.G;if(!window.READY||!G||gone)return;if(!window.CITYF&&Math.hypot(G.wx(G.pos.x)-LIZ[0],G.wz(G.pos.z)-LIZ[1])<14)window.WARP?.ready();const n=!G.BIG.open&&!window.CITYF&&Math.hypot(G.wx(G.pos.x)-LIZ[0],G.wz(G.pos.z)-LIZ[1])<NEAR;if(n===on)return;on=n;f.classList.toggle('on',n);i.tabIndex=n?0:-1;if(!n){i.blur();i.value=''}},200);
 
-// The second way over: the doors of the Cinéma Rif open on East 55th Street, between Lexington and Third.
-const RIF=[499.5,495.2],d55=document.createElement('button');d55.id='d55';d55.type='button';d55.textContent='55th Street';d55.tabIndex=-1;document.body.append(d55);let dn=false;
+// The doors: the Cinéma Rif opens on East 55th Street, the gate of the International Cemetery on Church Avenue in Brooklyn.
+const DOORS=[[499.5,495.2,'55th Street','e55/a/',4],[-2195.6,834.4,'Church Avenue','chu/a/',5]],d55=document.createElement('button');d55.id='d55';d55.type='button';d55.tabIndex=-1;document.body.append(d55);let dn=null;
 for(const e of['pointerdown','touchstart','keydown'])d55.addEventListener(e,q=>q.stopPropagation());
-d55.addEventListener('click',async e=>{e.stopPropagation();if(gone||!dn)return;gone=true;d55.classList.remove('on');dn=false;await window.G.travel('e55/a/');gone=false});
-setInterval(()=>{const G=window.G;if(!window.READY||!G||gone)return;const d=window.CITYF?1e9:Math.hypot(G.wx(G.pos.x)-RIF[0],G.wz(G.pos.z)-RIF[1]);if(d<16)window.WARP?.ready();const n=!G.BIG.open&&d<4;if(n===dn)return;dn=n;d55.classList.toggle('on',n);d55.tabIndex=n?0:-1},200);
+d55.addEventListener('click',async e=>{e.stopPropagation();if(gone||!dn)return;gone=true;const to=dn[3];d55.classList.remove('on');dn=null;await window.G.travel(to);gone=false});
+setInterval(()=>{const G=window.G;if(!window.READY||!G||gone)return;let n=null;if(!window.CITYF)for(const o of DOORS){const d=Math.hypot(G.wx(G.pos.x)-o[0],G.wz(G.pos.z)-o[1]);if(d<16)window.WARP?.ready();if(d<o[4]&&!G.BIG.open)n=o}if(n===dn)return;dn=n;if(n)d55.textContent=n[2];d55.classList.toggle('on',!!n);d55.tabIndex=n?0:-1},200);
