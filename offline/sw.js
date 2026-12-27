@@ -14,5 +14,5 @@ self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('a
 self.addEventListener('message',e=>{if(e.data==='map')MAP=null});
 const give=async(n,q)=>{const m=await map(),v=m&&m[n];if(!v)return fetch(q);return await(await caches.open(C)).match(key(v[0]))||fetch(q)};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;
- if(q.mode==='navigate'){if(!q.url.startsWith(H))return;e.respondWith((async()=>{try{await turn()}catch(x){}try{if(!q.url.includes('?later')&&q.url.split(/[?#]/)[0]===H&&await missing()>3e6)return new Response(PAGE,{headers:{'content-type':'text/html; charset=utf-8'}})}catch(x){}return give(q.url.split(/[?#]/)[0]===H+'ny'?'ny/index.html':'ville/index.html',q)})());return}
+ if(q.mode==='navigate'){if(!q.url.startsWith(H))return;e.respondWith((async()=>{try{await turn()}catch(x){}try{if(!q.url.includes('?later')&&q.url.split(/[?#]/)[0]===H&&await missing()>3e6)return new Response(PAGE,{headers:{'content-type':'text/html; charset=utf-8'}})}catch(x){}return give({[H+'ny']:'ny/index.html',[H+'e55']:'e55/index.html'}[q.url.split(/[?#]/)[0]]||'ville/index.html',q)})());return}
  const u=q.url.split(/[?#]/)[0];if(/[?&]h=/.test(q.url)||u.startsWith(H)&&!u.endsWith('up.js'))return;if(u.startsWith(B)||u.startsWith('https://cdn.jsdelivr.net/'))e.respondWith(give(u.startsWith(B)?u.slice(B.length):u,q))});
