@@ -525,7 +525,10 @@ export class Pose {
 
 const BEARD = "uniform vec4 bd;varying vec3 vF;\nfloat h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}";
 
-const GROW = "#include <map_fragment>\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.34,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
+
+// hair keeps its own colour whatever the skin is, and never shines like glass
+const HAIR = "uniform vec4 hr;varying vec3 vF;\n", HAIRMASK = "float hl=dot(texelT,vec3(.3,.59,.11)),hd=vF.y-1.665,hm=smoothstep(.62*hr.w,.30*hr.w,hl)*smoothstep(-.045,-.015,hd)*max(smoothstep(.066,.045,vF.z),smoothstep(.052,.070,hd));\n";
+const GROW = "vec3 texelT=texture2D(map,vMapUv).rgb;\n#include <map_fragment>\n" + HAIRMASK + "diffuseColor.rgb=mix(diffuseColor.rgb,hr.rgb*clamp(hl/(.19*hr.w)+.25,.35,3.2),hm*.9);\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.34,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
 
 const HAIRC = {
  k: [ .016, .012, .01 ],
@@ -578,7 +581,8 @@ export function faceOf(p) {
    roughness: .58
   }));
   this.hair = this.mesh(geo("h1o"), this.mo = new T.MeshStandardMaterial({
-   roughness: .75,
+   roughness: 1,
+   envMapIntensity: .55,
    alphaTest: .45,
    side: T.DoubleSide
   }));
@@ -593,6 +597,9 @@ export function faceOf(p) {
   this.bd = {
    value: new T.Vector4
   };
+  this.hr = {
+   value: new T.Vector4
+  };
   this.mh.onBeforeCompile = s => {
    Object.assign(s.uniforms, {
     fa: this.fa,
@@ -600,14 +607,17 @@ export function faceOf(p) {
     bd: this.bd
    });
    s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);");
-   s.fragmentShader = BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW);
+   s.uniforms.hr = this.hr;
+   s.fragmentShader = "uniform vec4 hr;\n" + BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.92,hm);");
   };
   this.mo.onBeforeCompile = s => {
    Object.assign(s.uniforms, {
     fa: this.fa,
-    fb: this.fb
+    fb: this.fb,
+    hr: this.hr
    });
-   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);");
+   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 objectNormal=normalize(mix(position-vec3(0.,1.70,-.012),normal,.18));").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);");
+   s.fragmentShader = HAIR + s.fragmentShader.replace("#include <map_fragment>", "vec4 hx=texture2D(map,vMapUv);diffuseColor=vec4(hr.rgb*clamp(dot(hx.rgb,vec3(.3,.59,.11))/(.19*hr.w)+.25,.35,3.2),hx.a);").replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif(!gl_FrontFacing)normal=-normal;").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor=vec3(0.);material.specularF90=0.;");
   };
  }
  mesh(g, m) {
@@ -627,7 +637,7 @@ export function faceOf(p) {
   this.mb.map?.dispose();
   this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024, team), 1, 8);
   this.mb.needsUpdate = true;
-  const k = headOf(p), o = `h${k}o` in PP.parts, [m, n, op] = await Promise.all([ img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null ]);
+  const k = headOf(p), o = [ 1, 5, 6 ].includes(k), [m, n, op] = await Promise.all([ img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null ]);
   if (this.key !== key) return;
   const share = (i, s) => {
    if (!lite) return i._t || (i._t = tex(i, s));
@@ -663,6 +673,7 @@ export function faceOf(p) {
   this.fa.value.set(F[0], F[1], F[2], F[3]);
   this.fb.value.set(F[4], F[5], F[6], F[7]);
   this.bd.value.set(...HAIRC[p.hair] || HAIRC.k, clamp01((p.beard || 0) / 70));
+  this.hr.value.set(...(HAIRC[p.hair] || HAIRC.k).map(v => v * 1.25 + .009), REF[k].reduce((a, v, i) => a + lin(v) * [ .3, .59, .11 ][i], 0));
   this.g.scale.setScalar(p.h / 181 * 1);
  }
  shade(k) {

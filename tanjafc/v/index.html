@@ -82,6 +82,10 @@ body.arun #bS{display:none!important}#hud.kick #bS,#hud.kick #rst,#hud.keep #bS,
 @media (hover:hover) and (pointer:fine){.touch{display:none!important}}
 @media (prefers-reduced-motion:reduce){#call.on{animation-duration:1.25s;animation-timing-function:linear}}
 @media (max-height:400px) and (orientation:landscape){#end>div{gap:5px}#end h2{font-size:46px}#final{font-size:34px}#final img{height:40px;width:40px}#stats{font-size:14px;line-height:1.2;gap:1px 12px}#end .go,#end .opt{min-height:50px}}
+.fb{opacity:.5;transition:opacity .15s}.fb.down{opacity:1}#face.thin .fb:not(.down){opacity:.2}
+body.arun:not(.x) #face{right:max(12px,env(safe-area-inset-right))}body.arun:not(.x) #rst{right:calc(max(12px,env(safe-area-inset-right)) + 200px)}
+@media (max-height:360px) and (orientation:landscape){body.arun:not(.x) #rst{right:calc(max(12px,env(safe-area-inset-right)) + 164px)}}
+@media (orientation:portrait){body.arun:not(.x) #face{right:8px}body.arun:not(.x) #rst{right:112px}}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="fade"></div>

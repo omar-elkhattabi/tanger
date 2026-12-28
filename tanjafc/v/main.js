@@ -672,6 +672,25 @@ function mini() {
  x.fill();
 }
 
+let cvT = 0, cvR = null;
+
+function clearView(dt) {
+ if (!touch || padOn || (cvT -= dt) > 0) return;
+ cvT = .1;
+ const f = $("#face"), hit = v => {
+  v.project(cam);
+  const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+  return x > cvR.left - 6 && x < cvR.right && y > cvR.top - 6 && y < cvR.bottom;
+ };
+ if (!cvR || cvR.w !== W || cvR.h !== H) {
+  const b = f.getBoundingClientRect();
+  if (!b.width) return;
+  cvR = { left: b.left, right: b.right, top: b.top, bottom: b.bottom, w: W, h: H };
+ }
+ const c = g.pl[g.ctl], b = g.b;
+ f.classList.toggle("thin", hit(V.set(b.x, .3, b.z)) || !!c && hit(V.set(c.x, .9, c.z)));
+}
+
 let kitDot = [ "#fff", "#000" ];
 
 function hud() {
@@ -1595,25 +1614,29 @@ function legend(s) {
 }
 
 function record(dt) {
- rec.t = (rec.t || 0) + dt;
- if (rec.t < 1 / 40) return;
- rec.t = 0;
+ /* every picture keeps its own time; it stops soon after the goal so the move is still there */ rec.t = (rec.t || 0) + dt;
+ if (g.ph === "goal") {
+  rec.goal ??= rec.t;
+  if (rec.t - rec.goal > .95) return;
+ }
+ if (rec.length && rec.t - rec[rec.length - 1].at < 1 / 46) return;
  rec.push({
+  at: rec.t,
   b: [ g.b.x, g.b.y, g.b.z ],
   p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ p.x, p.z, p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
  });
- rec.length > 200 && rec.shift();
+ for (;rec.length > 60 && rec[0].at < rec.t - 4.2; ) rec.shift();
 }
 
 function startReplay() {
- const n = rec.length, back = Math.round((g.gt ?? g.pt) * 40);
- if (n < 50) {
+ const n = rec.length, at = rec.goal ?? rec.t;
+ if (n < 30 || at - rec[0].at < .6) {
   replay = {
    hold: 1
   };
   return fade(async () => next());
  }
- const cut = Math.max(0, n - back - 124), end = Math.min(n - 1, n - back + 28);
+ const cut = Math.max(rec[0].at, at - 3), end = Math.min(rec[n - 1].at, at + .85);
  replay = {
   hold: 1
  };
@@ -1623,7 +1646,11 @@ function startReplay() {
    end: end,
    side: g.goalT ? -1 : 1,
    z: Math.random() < .5 ? 1 : -1,
-   look: null
+   look: null,
+   goal: at,
+   from: cut,
+   take: 0,
+   who: g.scorer
   };
   show("rep");
   ring.visible = mark.visible = false;
@@ -1667,12 +1694,19 @@ function next() {
 function playReplay(dt) {
  const r = replay;
  if (r.hold || r.done) return;
- r.f += dt * 40 * (r.end - r.f < 46 ? .42 : .8);
- if (r.f >= r.end - 1) {
-  endReplay();
-  r.f = r.end - 1.01;
+ r.f += dt * (r.take ? r.f > r.goal + .15 ? .7 : .36 : r.goal - r.f < .5 ? .55 : .95);
+ if (!r.take && r.f >= r.goal + .16) {
+  /* and once more from behind the goal */ r.take = 1;
+  r.f = Math.max(r.from, r.goal - .8);
+  r.look = null;
  }
- const i = Math.floor(r.f), k = r.f - i, a = rec[i], b = rec[i + 1], L = (x, y) => x + (y - x) * k;
+ if (r.f >= r.end - .01) {
+  endReplay();
+  r.f = r.end - .011;
+ }
+ let i = 0;
+ while (i < rec.length - 2 && rec[i + 1].at <= r.f) i++;
+ const a = rec[i], b = rec[i + 1], k = clamp((r.f - a.at) / (b.at - a.at || 1), 0, 1), L = (x, y) => x + (y - x) * k;
  world.ball.position.set(L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2], b.b[2]));
  a.p.forEach((p, n) => {
   const q = b.p[n], h = humans[n];
@@ -1691,15 +1725,23 @@ function playReplay(dt) {
   h.write(P);
  });
  const bx = world.ball.position.x, bz = world.ball.position.z, by = world.ball.position.y, hl = S.HL, hw = S.HW, B = 1;
- cam.position.set(clamp(bx - r.side * 3.6 * B, 1 - hl, hl - 1), 1.2 * B, clamp(bz + r.z * 5 * B, .4 - hw, hw - .4));
+ const near = r.take ? 1.2 : 2.2;
+ if (r.take) {
+  /* inside the net, the shot comes at you */ cam.position.set(r.side * (hl + .62), 1.05, (rec[rec.length - 1].b[2] > 0 ? -1 : 1) * 1.05);
+ } else {
+  /* alongside the move, always from the same side, far enough to see who is free */ const q = rec[Math.min(rec.length - 1, i + 16)].b, X = clamp((bx + q[0]) / 2 - r.side * 2.6, 2 - hl, hl - 3), Z = clamp(bz * .35 + r.z * 6.6, -hw + .5, hw - .5);
+  r.px = r.px == null ? X : r.px + (X - r.px) * Math.min(1, dt * 2.6);
+  r.pz = r.pz == null ? Z : r.pz + (Z - r.pz) * Math.min(1, dt * 2);
+  cam.position.set(r.px, 1.65, r.pz);
+ }
  for (let n = 0; n < humans.length; n++) {
   const h = humans[n];
-  h.g.visible && hyp(h.g.position.x - cam.position.x, h.g.position.z - cam.position.z) < 2 && (h.g.visible = false);
+  h.g.visible && hyp(h.g.position.x - cam.position.x, h.g.position.z - cam.position.z) < near && (h.g.visible = false);
  }
  r.look ||= new T.Vector3(bx, .8, bz);
- r.look.lerp(wl.set(bx + r.side * 1.4, .55 + by * .45, bz), Math.min(1, dt * 9));
+ r.look.lerp(r.take ? wl.set(bx * .75 + r.side * (hl - 5) * .25, .5 + by * .5, bz * .8) : wl.set(bx + r.side * 1.2, .7 + by * .35, bz), Math.min(1, dt * 8));
  cam.lookAt(r.look);
- cam.fov = tall ? 58 : 38;
+ cam.fov = tall ? r.take ? 54 : 50 : r.take ? 46 : 38;
  cam.updateProjectionMatrix();
  follow(bx, bz);
 }
@@ -2015,7 +2057,8 @@ export function frame(dt) {
     }
     g.b.own >= 0 && (g.wantShot = null);
    }
-   held.o && now() - held.o > .95 && press("o", false);
+     clearView(dt);
+ held.o && now() - held.o > .95 && press("o", false);
    for (const k of [ "x", "o", "q", "t" ]) $("#b" + k).style.setProperty("--p", held[k] ? clamp((now() - held[k] - .05) / .65, 0, 1) : 0);
    ON.tick();
    events();
@@ -2377,6 +2420,9 @@ ON = makeOnline({
   $("#load").style.opacity = 0;
   setTimeout(() => $("#load").remove(), 500);
   window.TEST ? window.API = {
+   get mvs() {
+    return movers;
+   },
    FP: FP,
    get intro() {
     return intro;
