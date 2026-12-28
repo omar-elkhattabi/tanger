@@ -1914,6 +1914,17 @@ function camera(dt) {
    ex = g.ex;
    fz += clamp(dz * .46, B ? -7 : -3, B ? 7 : 3) + clamp(vz * .24, B ? -3 : -1.2, B ? 3 : 1.2);
   }
+  if (g.ph !== "goal" && g.ph !== "goalx") {
+   /* a calm operator: small movements of the ball leave the picture still, bigger ones move it once, smoothly */ const f = camSnap || !g.fc ? g.fc = { x: fx, z: fz, X: fx, Z: fz, u: 0, w: 0 } : g.fc, dx = tall ? .8 : 1.7, dz = tall ? .7 : 1.5, e = Math.min(.05, dt), W0 = 3.6;
+   f.X = clamp(f.X, fx - dx, fx + dx);
+   f.Z = clamp(f.Z, fz - dz, fz + dz);
+   f.u += (W0 * W0 * (f.X - f.x) - 2 * W0 * f.u) * e;
+   f.w += (W0 * W0 * (f.Z - f.z) - 2 * W0 * f.w) * e;
+   f.x += f.u * e;
+   f.z += f.w * e;
+   fx = f.x;
+   fz = f.z;
+  } else g.fc = null;
   if (g.ph === "goal") {
    const s = Math.sign(b.x || 1), H = S.HL;
    g.shown || (g.shown = true);
@@ -1962,7 +1973,7 @@ function camera(dt) {
   follow(0, 0);
  }
  for (const m of world.back || []) m.visible = !(g && tall);
- const k = camSnap ? 1 : 1 - Math.exp(-dt * (g && g.ph === "goal" ? 3.2 : 5.2));
+ const k = camSnap ? 1 : 1 - Math.exp(-dt * (g && g.ph === "goal" ? 3.2 : 14));
  cp.lerp(wp, k);
  cl.lerp(wl, k);
  camSnap = false;
