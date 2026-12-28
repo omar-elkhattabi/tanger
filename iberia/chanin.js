@@ -34,7 +34,8 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  if(own>2.5&&dist<4.2&&lin<.5){float d_=1.-smoothstep(1.,4.,dist);vec3 t=texture2D(map,vU*4.7+.13).rgb;float v=texture2D(map,vU.yx*13.1).g;a*=mix(1.,clamp(pow(t.g/.68,1.5),.6,1.4)*(.72+.42*v),d_*.75);}
  if(own>.5&&own<1.5){vec3 t=texture2D(terr,vU).rgb;a*=.62+.95*t.r*mix(vec3(.92,.96,1.05),vec3(1.12,.98,.86),t.g);}
  if(own>1.5&&own<2.5){vec3 t=texture2D(terr,vU*2.3).rgb,u=texture2D(terr,vU*.31+.4).rgb;a=mix(a,col2,smoothstep(.60,.95,t.r)*step(.5,u.g)*.7);}
- c=a*L;if(refl>.5&&f0>0.){vec3 r=reflect(-V,N);float F=f0+(1.-f0)*fr;float k_=smoothstep(f0*1.12,f0*1.7,F);vec3 R=L*.30*(1.-k_)+lamps(vW,r,rough*.07);if(k_>0.)R+=box(r,rough*6.)*k_;c=mix(c,R,F);}
+ float gm=0.;if(own>2.5&&vW.y>3.44&&vW.y<6.25&&abs(N.y)<.2){float u_=(vW.z-9.2)/.4,e_=abs(fract(u_+.5)-.5)*.4,fw=fwidth(vW.z)+1e-5,w_=.012;gm=(1.-smoothstep(max(0.,w_-fw*.5),w_+fw*.5,e_))*min(1.,w_*2.4/max(fw,w_))*step(.9,abs(N.x))*step(1.8,vW.z);}
+ c=a*L;if(refl>.5&&f0>0.){vec3 r=reflect(-V,N);float F=f0+(1.-f0)*fr;float k_=smoothstep(f0*1.12,f0*1.7,F);vec3 R=L*.30*(1.-k_)+lamps(vW,r,rough*.07);if(k_>0.)R+=box(r,rough*6.)*k_;c=mix(c,R,F);if(gm>0.){vec3 n2=normalize(N+cross(N,vec3(0.,1.,0.))*.55),n3=normalize(N-cross(N,vec3(0.,1.,0.))*.55);vec3 g=vec3(.50,.36,.20)*(L*.42+lamps(vW,reflect(-V,n2),.16)*.75+lamps(vW,reflect(-V,n3),.16)*.75);c=mix(c,g,gm*.92);}}
 #endif
 #ifdef FLOOR
  vec2 u=vU;if(own<.5)u=vec2(abs(vU.x)/2.85,vU.y);vec3 a=L3(texture2D(map,u).rgb);vec2 q=vW.xz/(own>1.5?.92:.62);vec3 t=dist<10.5?texture2D(terr,q).rgb:vec3(.4);float fd=1.-smoothstep(3.5,10.,dist),lt=smoothstep(.30,.55,a.r);float cw=own>1.5?1.:.55;vec3 k=mix(vec3(1.),vec3(.20+1.95*t.r),cw)*mix(vec3(.90,.97,1.06),vec3(1.14,.98,.84),t.g);k=mix(vec3(1.02),k,fd*mix(1.,.45,lt));a*=k;c=a*L*col;
@@ -104,7 +105,11 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #ifdef STREET
  float x=abs(vW.x)>16.?vW.z:vW.x,y=vW.y,b=h1(vec2(floor(x*3.1),2.)),d=h1(vec2(floor(x*6.3),5.));c=mix(vec3(.34,.36,.38),vec3(.86,.98,1.12),smoothstep(.7,2.,y));c*=.5+.6*b;c=mix(c,vec3(.95,.62,.10),step(.86,d)*slab(y,.45,1.15,.12)*.8);c=mix(c,vec3(.10,.12,.14),step(d,.3)*slab(y,.2,1.5,.2)*.7);c*=1.1;
 #endif
- if(lin<.5){vec2 q=gl_FragCoord.xy/res-.5;c=film(c*ex*(1.-.26*dot(q,q)));c=pow(c,vec3(.4545));c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
+ if(lin<.5){vec2 q=gl_FragCoord.xy/res-.5;c=film(c*ex*(1.-.26*dot(q,q)));c=pow(c,vec3(.4545));if(vW.y>-.1){float g_=dot(c,vec3(.3,.6,.1)),k0=.96;
+#ifdef STONE
+ k0=.82;
+#endif
+ c=mix(vec3(g_),c,mix(k0,.98,smoothstep(.0,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))-.28)));c=mix(c,c*c*(3.-2.*c),.42)*mix(.93,1.,smoothstep(.6,.95,g_));}c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
 // a little light spreading in the air round each lamp
 const HV=`attribute vec4 p;attribute vec3 c;varying vec2 u;varying vec3 k;void main(){u=position.xy;k=c;vec4 v=viewMatrix*vec4(p.xyz,1.);v.xyz*=1.-min(.45,p.w*.5)/max(length(v.xyz),.6);v.xy+=position.xy*p.w;gl_Position=projectionMatrix*v;}`,HF=`precision highp float;varying vec2 u;varying vec3 k;void main(){float r=length(u);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(k*a*a*a,1.);}`;
 // kind, sheet, and how it takes the light
