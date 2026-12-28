@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=114';
+import {Post} from './post.js?v=115';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
