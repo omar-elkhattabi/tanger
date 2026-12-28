@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=86';
+import {Post} from './post.js?v=87';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
@@ -395,7 +395,7 @@ wall=o;}
    li*=smoothstep(.35,.75,N0.y);lo_*=smoothstep(.35,.75,N0.y);c=mix(c,vec3(.60,.59,.54)*mix(.75,1.12,m5),li*.62*(1.-cv*.8));c=mix(c,vec3(.52,.285,.045)*mix(.7,1.2,m5),lo_*.75*(1.-cv*.8));
    float dk=smoothstep(.52,.98,cv);c=mix(c,vec3(.125,.108,.060)*mix(.6,1.35,m3)*g,dk*.80);c=mix(c,vec3(.085,.105,.032)*mix(.6,1.3,m4),smoothstep(.74,1.,cv+.25*(m3-.5))*.5);
    float st=smoothstep(.80,.35,N0.y),vs=vn(vec2((q.x+q.z)*1.3,q.y*.12)),vb=vn(vec2(q.y*1.1+m2,(q.x-q.z)*.05));c=mix(c,c*mix(vec3(.62,.56,.50),vec3(1.22,1.08,.92),vs)*mix(.82,1.12,vb),st);
-   o=mix(c,vec3(dot(c,L3)),.18)*.33;fR=mix(.93,.70,dk);rkN=normalize(N0+TB(3.,.62)*mix(.35,1.25,fr)+TB(3.,.17)*.75);rkF=1.;}
+   o=mix(c,vec3(dot(c,L3)),.40)*.29;fR=mix(.93,.70,dk);rkN=normalize(N0+TB(3.,.62)*mix(.35,1.25,fr)+TB(3.,.17)*.75);rkF=1.;}
   else{  vec3 B=pow(TR(2.,.52),vec3(2.2)),M2=pow(TR(2.,.093),vec3(2.2));vec3 c=B*mix(.72,1.25,mx)*(.45+1.9*dot(M2,vec3(.333)));
   c*=vec3(1.06,.98,.88)*mix(.93,1.05,la);c=mix(c,c*vec3(1.02,.84,.66),smoothstep(.55,.85,a2)*.5);
   if(vF.y<108.)c*=vec3(.33,.31,.32);
@@ -894,13 +894,15 @@ async function build(cf,at){const from=window.CITYF||'',nc=fetch(BASE+(cf||'iber
   const L=LOTC[cf||''];if(L&&L.v.length){for(const e of L.v){e.v.C.x=lx(e.x);e.v.C.z=lz(e.z);e.v.C.y=e.y-CUR.OFF[1];e.v.C.b[0]=e.v.C.x;e.v.C.b[1]=e.v.C.z;VEH.push(e.v);WORLD.add(e.v.o.r)}const v=VEH[Math.max(0,L.m)];mine=v.o;C=v.C;mySummon=L.s}
   else{mine=carObj(0x7d1a1c);WORLD.add(mine.r);mine.r.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(!m.userData.h)hookG(m,{key:'std'})});C=fresh(lx(CITY.car[0]),lz(CITY.car[1]),CITY.car[2]);C.y=gy(C.x,C.z);VEH.push({o:mine,C})}
   me.g.visible=true;window.G.places?.();await CUR.settle(pos.x,pos.z,TOUCH?130:220);nearT=0}
+// before the hall opens the city gives back its near detail, so that both fit in a phone
+const slim=()=>{if(!TOUCH)return;for(const a of LIVE()){for(const k of a.CHK)if(k.st===2)a.chDrop(k);a.furn(1e6,1e6)}R.setPixelRatio(1);POST.size()};
 async function travel(cf,at,auto){if(TRAV||cf!=null&&(window.CITYF||'')===cf)return;TRAV=1;const from=window.CITYF||'';let ch=cf??null,tap=!!auto;
  if(!from){const d=h=>Math.hypot(h[0]-wx(pos.x),h[1]-wz(pos.z));LEFT=HOMES.slice().sort((a,b)=>d(a)-d(b))[0]}
- try{draw();await WARP.in(R.domElement,2600,PLC,cf);
+ try{draw();{const w=WARP.in(R.domElement,2600,PLC,cf);slim();await w}
   for(;;){if(ch==null){ch=WARP.walking?await WARP.pick():'ny/a/';tap=true}
    WARP.mark(ch,1);if(ch!==(window.CITYF||''))await build(ch,ch?null:at||LEFT||(/^e55/.test(from)?HOMES[1]:/^chu/.test(from)?HOMES[2]:HOMES[0]));
    const nx=WARP.take();if(nx!=null&&nx!==ch){ch=nx;tap=true;continue}if(tap||nx===ch||!WARP.walking)break;
    WARP.mark(ch,2);const p=await WARP.pick();if(p===ch)break;ch=p;tap=true}
-  await arrive()}
+  R.setPixelRatio(PR);POST.size();if(ch===from)await CUR.settle(pos.x,pos.z,TOUCH?130:220);await arrive()}
  catch(e){console.error('travel',e);location.href=BASE+(ch?ch.slice(0,-2):'ville/')+(at?'#at='+at.join():'')}TRAV=0}
 window.G.travel=travel;window.G.hookG=hookG;Object.defineProperty(window.G,"yaw",{get:()=>yaw});/*HOOKX*/$('#back')?.addEventListener('click',e=>{e.preventDefault();travel('',null,true)});{const b=$('#back');if(b){const h=b.cloneNode();h.id='hall';h.removeAttribute('href');h.textContent='Lobby';b.after(h);h.addEventListener('click',e=>{e.preventDefault();travel(null)});const f=()=>{for(const q of[b,h])q.classList.toggle('on',!!window.CITYF)};f();window.G.places=f}}

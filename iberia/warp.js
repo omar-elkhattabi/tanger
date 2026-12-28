@@ -12,7 +12,7 @@ let up=false,pic=null;const W=t=>new Promise(r=>setTimeout(r,t)),still=/still/.t
 // ---- the Chrysler Building's hall, to walk in while the next place is built
 let HALL=null;const mkc=()=>{const c=document.createElement('canvas');c.className='hall';return c};
 const lobby=(file='lobby.js')=>{if(HALL&&HALL.file===file)return HALL;const H=HALL={file,near:null,cv:mkc(),send:()=>0,end:()=>0},DP=Math.min(devicePixelRatio||1,2),dim=()=>({w:innerWidth,h:FH()});
- H.ready=new Promise(res=>{const o={k:'cv',base:A,v:V,q:Math.min(devicePixelRatio||1,2.4),still,...dim()},got=x=>{if(x==='ready')res(true);else if(x&&x.k==='near')H.near=x.id};
+ H.ready=new Promise(res=>{const o={k:'cv',base:A,v:V,q:Math.min(devicePixelRatio||1,2),still,...dim()},got=x=>{if(x==='ready')res(true);else if(x&&x.k==='near')H.near=x.id};
   const here=async()=>{try{const f=await(await import(new URL(file,SRC).href+V)).open(H.cv,o,got);H.send=f;H.end=()=>f({k:'end'})}catch(e){console.warn('hall',e);res(false)}};
   try{if(!H.cv.transferControlToOffscreen||/hallmain/.test(location.hash))throw 0;const w=new Worker(new URL(file,SRC).href+V,{type:'module'});let ok=false;w.onerror=e=>{if(!ok){ok=true;w.terminate();const n=mkc();H.cv.replaceWith(n);H.cv=n;here()}};const c=H.cv.transferControlToOffscreen();w.onmessage=e=>{if(e.data==='ready'){ok=true;got('ready')}else if(e.data&&e.data.k)got(e.data);else w.onerror(e)};w.postMessage({...o,cv:c},[c]);H.send=m=>w.postMessage(m);H.end=()=>{w.postMessage({k:'end'});setTimeout(()=>w.terminate(),200)}}catch(e){here()}});
  H.size=()=>H.send({k:'size',...dim()});addEventListener('resize',H.size);return H};
@@ -35,7 +35,7 @@ const walk=(H,places,first)=>{                                  // the stick, lo
 let WK=null;
 const show=el=>{B.replaceChildren(el);pic=el;el.className='p';B.style.transition='none';B.style.opacity=1;B.style.display='block';void B.offsetWidth;B.classList.add('go')};
 window.WARP={get up(){return up},
- ready(){if(!still){lobby();for(const n of['lobby-open','lobby-openp']){const i=new Image();i.src=A+n+'.webp'+V}}},
+ ready(){if(!still){if(!matchMedia('(pointer:coarse)').matches)lobby();/* a phone has no room for the city and the hall at once: there only the picture waits */for(const n of['lobby-open','lobby-openp']){const i=new Image();i.src=A+n+'.webp'+V}}},
  get walking(){return !!WK},pick(){return WK.pick()},take(){return WK?WK.take():null},mark(id,k){WK&&WK.mark(id,k)},
  get hall(){return HALL},
  // c: the canvas that shows the scene just drawn, or nothing when there is none yet; ride: through the building
