@@ -71,6 +71,11 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  R=R*.45+L*(1.9*exp(-(r.y-.52)*(r.y-.52)*60.)+1.2*exp(-(dot(r,T0)+.62)*(dot(r,T0)+.62)*44.)+.35*exp(-(r.y+.35)*(r.y+.35)*30.));
  #endif
  c+=b*cav*(R*(.62+.38*fr)*mir2_+L*pow(clamp(dot(N,h),0.,1.),mix(60.,9.,rough))*1.7);}
+ #ifdef RELIEF
+ if(vW.y>6.2&&abs(vW.x)<3.&&own<1.05){                 // the ceiling's edge: gold leaf worked in relief, every ridge drawn by the lamps
+  vec3 q=vec3(-vW.x*.9,-1.2,2.4-abs(mod(vW.z-6.,6.4)-3.2)*.6),l1=normalize(q),l2=normalize(vec3(q.xy,-q.z)),r=reflect(-V,N);float A=max(dot(N,l1),0.),B2=max(dot(N,l2),0.),k1=pow(max(dot(r,l1),0.),9.)+pow(max(dot(r,l2),0.),9.);float sf_=step(vN.y,-.5);vec3 Lm=max(L,vec3(.085,.075,.055)*(1.+sf_));
+  c=vec3(.56,.40,.20)*Lm*(mix(.10,.42,sf_)+.62*A+.62*B2)*mix(mix(.22,.42,sf_),1.25,smoothstep(.12,.92,s.b))*mix(1.,1.7,sf_)+vec3(.95,.80,.55)*Lm*k1*1.3*smoothstep(.35,.85,s.b);}
+ #endif
  c*=1.-hole;
  #ifdef RELIEF
  if(tex>.5&&hole>.5)discard;
@@ -115,7 +120,7 @@ const HV=`attribute vec4 p;attribute vec3 c;varying vec2 u;varying vec3 k;void m
 // kind, sheet, and how it takes the light
 const M={marble:{s:'STONE',m:'marble',c:0xfaf6f0,own:3,f0:.085,rough:.09},rosso:{s:'STONE',m:'rosso',f0:.05,rough:.12},dado:{s:'STONE',m:'dado',c:0xdccabc,f0:.05,rough:.10},black:{s:'STONE',c:0x15161a,c2:0x3c4440,own:2,f0:.05,rough:.10},blackm:{s:'STONE',m:'marble',tex:2,c:0x1c2826,c2:0x0c0f10,f0:.05,rough:.08},plaster:{s:'STONE',c:0xe2dccd},step:{s:'STONE',c:0x8a7e70,own:1,f0:.03,rough:.5},tilew:{s:'STONE',m:'tile',c:0xf0eee0,f0:.05,rough:.25},tiler:{s:'STONE',m:'tile',c:0x9a5638,f0:.04,rough:.4},tilec:{s:'STONE',m:'tile',c:0xf6f6f2},tileg:{s:'STONE',m:'tile',c:0xe2e0d8,f0:.04,rough:.35},tileb:{s:'STONE',m:'tile',c:0x62666c,f0:.04,rough:.4},mat:{s:'STONE',c:0x54392c,own:1},
  floorl:{s:'FLOOR',m:'fl_l',own:0,lv:0},floorp:{s:'FLOOR',m:'fl_p',own:1,lv:0},floora:{s:'FLOOR',m:'fl_a',own:2,lv:1},floorh:{s:'FLOOR',m:'fl_h',own:3,lv:1},
- bronze:{s:'METAL',c:0xab8f64,rough:.42},iron:{s:'METAL',c:0x2c2620,rough:.35},gilt:{s:'METAL',c:0xb79a66,rough:.6},gilt2:{s:'METAL',c:0xb8985c,rough:.5,d:.95,g:.8},gold:{s:'METAL',own:5,c:0xb8935a,rough:.7,d:1.22,g:.55},mirror:{s:'METAL',c:0xf0f0f0,rough:-.3,d:0,g:1.5},
+ bronze:{s:'METAL',c:0xab8f64,rough:.42},iron:{s:'METAL',c:0x2c2620,rough:.35},gilt:{s:'METAL',c:0xb79a66,rough:.6},gilt2:{s:'METAL',c:0xb8985c,rough:.5,d:.95,g:.8},gold:{s:'METAL',own:5,c:0xac9264,rough:.7,d:1.22,g:.55},mirror:{s:'METAL',c:0xf0f0f0,rough:-.3,d:0,g:1.5},
  brz:{s:'RELIEF',m:'bronze',atl:1,c:0xae9268,rough:.45,own:1},brzg:{s:'RELIEF',m:'bronze',atl:1,c:0xb29263,rough:.28,own:1.1},grl:{s:'RELIEF',m:'grille',atl:1,c:0xb29263,rough:.27,own:1.05,def:'PAT'},fig:{s:'RELIEF',m:'figs',atl:1,c:0xb29263,rough:.33,own:1.,def:'FIG'},brzd:{s:'RELIEF',m:'bronze',atl:1,c:0x5e4526,rough:.5,own:1,d:.8,g:.5},brzs:{s:'RELIEF',m:'bronze',atl:1,c:0x9a7434,rough:.4,own:1,tex:1,two:1},
  paint:{s:'PAINT',cod:1,m:'mats'},emis:{s:'EMIS',cod:1,own:.12},sign:{s:'SIGN',m:'signs',atl:1,e:0},signe:{s:'SIGN',m:'signs',atl:1,e:1.5},signb:{s:'SIGN',m:'signs',atl:1,e:.35,two:1},sign2:{s:'SIGN',m:'signs',atl:1,tex:1,two:1},case:{s:'SIGN',m:'signs',atl:1,def:'CASE'},glass:{s:'GLASS',m:'signs',atl:1,tex:1,tr:1,two:1},glaze:{s:'GLASS',atl:1,tr:1,two:1},film:{s:'GLASS',m:'mats',atl:1,tr:1,two:1,own:1},street:{s:'STREET',atl:1}};
 const B=-4.2,DX=-2.9,NR={film:1,glaze:1,glass:1,bronze:1,iron:1,brz:1,brzs:1,brzd:1,brzg:1,grl:1,fig:1,mat:1,step:1,sign:1,dado:1};
