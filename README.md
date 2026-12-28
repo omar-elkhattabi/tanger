@@ -19,4 +19,6 @@ Ceiling after Edward Trumbull's mural (1930), pieced together from photographs b
 
 East 55th Street, New York: building shapes, heights, kerbs and trees from NYC Open Data and OpenStreetMap (ODbL).
 
+Parts of the Chrysler ceiling (the two aeroplanes on the left arm, strips by the desk) come from photographs by Axel Tschentscher (CC BY-SA 4.0), Tony Hisgett (CC BY 2.0) and kmf164 (CC BY-SA 2.0), straightened and recoloured; the ceiling picture is shared under CC BY-SA 4.0 where it uses them.
+
 The marble in the Chrysler hall is drawn by program after photographs of the real stone.
