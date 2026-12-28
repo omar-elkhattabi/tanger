@@ -38,7 +38,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  c=a*L;if(refl>.5&&f0>0.){vec3 r=reflect(-V,N);float F=f0+(1.-f0)*fr;float k_=smoothstep(f0*1.12,f0*1.7,F);vec3 R=L*.30*(1.-k_)+lamps(vW,r,rough*.07);if(k_>0.)R+=box(r,rough*6.)*k_;c=mix(c,R,F);if(gm>0.){vec3 n2=normalize(N+cross(N,vec3(0.,1.,0.))*.55),n3=normalize(N-cross(N,vec3(0.,1.,0.))*.55);vec3 g=vec3(.50,.36,.20)*(L*.42+lamps(vW,reflect(-V,n2),.16)*.75+lamps(vW,reflect(-V,n3),.16)*.75);c=mix(c,g,gm*.92);}}
 #endif
 #ifdef FLOOR
- vec2 u=vU;if(own<.5)u=vec2(abs(vU.x)/2.85,vU.y);vec3 a=L3(texture2D(map,u).rgb);vec2 q=vW.xz/(own>1.5?.92:.62);vec3 t=dist<10.5?texture2D(terr,q).rgb:vec3(.4);float fd=1.-smoothstep(3.5,10.,dist),lt=smoothstep(.30,.55,a.r);float cw=own>1.5?1.:.55;vec3 k=mix(vec3(1.),vec3(.20+1.95*t.r),cw)*mix(vec3(.90,.97,1.06),vec3(1.14,.98,.84),t.g);k=mix(vec3(1.02),k,fd*mix(1.,.45,lt));a*=k;c=a*L*col;
+ vec2 u=vU;if(own<.5)u=vec2(abs(vU.x)/2.85,vU.y);vec3 a=L3(texture2D(map,u).rgb);vec2 q=vW.xz/(own>1.5?.92:.62);vec3 t=dist<10.5?texture2D(terr,q).rgb:vec3(.4);float fd=1.-smoothstep(3.5,10.,dist),lt=smoothstep(.30,.55,a.r);float cw=own>1.5?1.:.55;vec3 k=mix(vec3(1.),vec3(.20+1.95*t.r),cw)*mix(vec3(.90,.97,1.06),vec3(1.14,.98,.84),t.g);k=mix(vec3(1.02),k,fd*mix(1.,.45,lt));a*=k;if(own>1.5){float g_=dot(a,vec3(.3,.6,.1)),s1=texture2D(terr,vW.xz/.31).r,s2=texture2D(terr,vW.zx/.47+.3).b;a=mix(vec3(g_),a,mix(.25,.55,lt))*mix(vec3(.96,1.10,1.34),vec3(1.0,.96,1.12),lt)*mix(1.,.80,lt);float ch_=smoothstep(.50,.72,s1)*(.55+.9*s2)*(1.-smoothstep(2.5,8.,dist));a=a*mix(1.,.86,ch_*0.+fd*(1.-lt))+vec3(.11,.115,.108)*ch_*(1.-.55*lt);}c=a*L*col;
  if(refl>.5){float F=.055+.945*pow(1.-nv,4.4);vec3 R=vec3(0.);
   if(own<8.){vec4 h_=mVP*vec4(vW,1.);vec2 s=h_.xy/h_.w*.5+.5;s+=(t.rb-.4)*vec2(.0016,.0030)*fd;float sp=mix(.034,.040,nv),w=0.;for(int i=0;i<3;i++){float f=float(i)-1.,g=1.-.45*f*f;R+=g*min(textureLod(mir,vec2(s.x,s.y+f*sp*.8),1.6+abs(f)*1.2+1.2*smoothstep(8.,24.,dist)).rgb,vec3(10.));w+=g;}R/=w;}
   c=mix(c,R,clamp(F*(.86+.3*t.r),0.,1.));}
@@ -95,7 +95,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  c=a*l;if(refl>.5&&g>.12){float F=(.04+.96*fr)*g;vec3 r=reflect(-V,N);c=c*(1.-F*.5)+(box(r,(1.-g)*7.+.6)*.8+l*pow(clamp(dot(N,normalize(V+vec3(.1,.9,.3))),0.,1.),20.+g*180.)*(1.2+5.*g))*F;}
 #endif
 #ifdef EMIS
- c=vC.rgb*vC.a/16.*(.62+.38*nv);c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);
+ c=vC.rgb*vC.a/16.*(.62+.38*nv);c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);if(vW.y<-1.3){float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),h_=smoothstep(.35,.7,sa);float rd=step(c.g,c.r);c=mix(c,c*mix(2.4,1.9,rd)+mix(vec3(.45,.5,.35),vec3(.5,.20,.07),rd)*mx*smoothstep(.6,1.,nv),h_);if(vW.x>9.2&&vW.x<11.5&&vW.z>-8.9)c*=mix(mix(vec3(.34,.62,1.15),vec3(1.),smoothstep(.25,.85,nv)),vec3(1.),h_);}
 #endif
 #ifdef SIGN
  vec4 s=texture2D(map,vU);if(tex>.5&&s.a<.5)discard;vec3 a=L3(s.rgb);c=a*L+a*col;
@@ -115,8 +115,13 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  k0=.82;
 #endif
  c=mix(vec3(g_),c,mix(k0,.98,smoothstep(.0,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))-.28)));c=mix(c,c*c*(3.-2.*c),.42)*mix(.93,1.,smoothstep(.6,.95,g_));}
+ else if(vW.y>=-1.3&&vW.x<-4.5&&vW.z>-8.3&&vW.y<-.5)c=mix(c,c*c*vec3(.92,.80,.56),.75);
+
+#ifndef EMIS
  else if(vW.y<-1.3){float hl=smoothstep(-8.36,-8.26,vW.z),g_=dot(c,vec3(.3,.6,.1));                 // the arcade in amber lamplight, the shops behind the glass in cool tube light, as photographed
- vec3 w_=c*mix(vec3(1.04,.92,.69),vec3(1.05,.97,.80),smoothstep(.55,1.,g_));w_=mix(w_,w_*w_*(3.-2.*w_),.45)*.97;vec3 k_=mix(vec3(g_),c,1.06)*vec3(.93,.985,1.04);k_=mix(k_,k_*k_*(3.-2.*k_),.42)*mix(.95,1.03,smoothstep(.62,.95,g_));c=mix(k_,w_,hl);}
+ vec3 w_=c*mix(vec3(1.04,.92,.69),vec3(1.05,.97,.80),smoothstep(.55,1.,g_));w_=mix(w_,w_*w_*(3.-2.*w_),.45)*.97;vec3 k_=mix(vec3(g_),c,.90)*vec3(.95,.985,1.02);k_*=mix(.80,1.,smoothstep(.90,1.,g_));k_=mix(k_,k_*k_*(3.-2.*k_),.42)*mix(.95,1.03,smoothstep(.62,.95,g_));c=mix(k_,w_,hl);}
+#endif
+
  c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
 // a little light spreading in the air round each lamp
 const HV=`attribute vec4 p;attribute vec3 c;varying vec2 u;varying vec3 k;void main(){u=position.xy;k=c;vec4 v=viewMatrix*vec4(p.xyz,1.);v.xyz*=1.-min(.45,p.w*.5)/max(length(v.xyz),.6);v.xy+=position.xy*p.w;gl_Position=projectionMatrix*v;}`,HF=`precision highp float;varying vec2 u;varying vec3 k;void main(){float r=length(u);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(k*a*a*a,1.);}`;
