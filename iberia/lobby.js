@@ -83,9 +83,9 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
  vec3 L=texture2D(lmap,vL).rgb;L=L*L*K*(.86+.14*L);float ll=dot(L,vec3(.36,.52,.12));L=mix(vec3(ll),L,.62)*vec3(1.03,1.,.94);
  float inn=(1.-smoothstep(-.75,-.12,vW.x))*step(az,9.3);L*=1.+inn*LIFT;
 #if KIND==1
- a=pow(a,vec3(1.05))*vec3(1.04,1.34,1.25);a=mix(a,mix(vec3(dot(a,vec3(.33))),a,.9)*vec3(1.15,.86,.62),out_*.75);L*=mix(vec3(1.),vec3(.62,.36,.38),inn)*(1.+.7*inn*smoothstep(-8.7,-9.1,vW.x))*mix(vec3(1.),vec3(1.05,.84,.42)*.72,out_);if(inn>.5&&vW.y<1.01&&vW.x>-2.1&&vW.x<-.6)a*=vec3(.34,.30,.27);
+ a=pow(a,vec3(1.05))*mix(vec3(1.0,1.20,1.42),vec3(1.04,1.34,1.25),max(out_,inn));if(vW.x>-.1&&out_<.5){float hi=max(0.,ll-.38);L*=mix(vec3(1.),vec3(1.05,.93,1.0),min(1.,hi*3.))/(1.+hi*.42);}a=mix(a,mix(vec3(dot(a,vec3(.33))),a,.9)*vec3(1.15,.86,.62),out_*.75);L*=mix(vec3(1.),vec3(.62,.36,.38),inn)*(1.+.7*inn*smoothstep(-8.7,-9.1,vW.x))*mix(vec3(1.),vec3(1.05,.84,.42)*.72,out_);if(inn>.5&&vW.y<1.01&&vW.x>-2.1&&vW.x<-.6)a*=vec3(.34,.30,.27);
 #elif KIND==2
- a=pow(a,vec3(1.10))*vec3(.96,.86,.70);a*=mix(vec3(1.),vec3(1.34,1.10,.62),out_);L*=mix(vec3(1.),vec3(.92,.95,.86),out_)*mix(vec3(1.),vec3(.70,.56,.55),inn);
+ a=pow(a,vec3(1.10))*vec3(.86,.84,.60);a*=mix(vec3(1.),vec3(1.34,1.10,.62),out_);L*=mix(vec3(1.),vec3(.92,.95,.86),out_)*mix(vec3(1.),vec3(.70,.56,.55),inn);
 #elif KIND==3
  L=mix(vec3(dot(L,vec3(.33))),L,.15)*1.62/(.62+ll)*vec3(.96,1.03,1.28);
 #elif KIND==4
@@ -99,11 +99,15 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
  #if KIND==5
  float yy=vW.y+.022*sin(vW.z*13.+2.*sin(vW.y*7.))+.014*sin(vW.z*29.-vW.y*21.)+.007*sin(vW.z*71.+vW.y*33.),t=smoothstep(4.93,5.12,yy);a=mix(vec3(1.,.93,.80),vec3(.86,.52,.13)*(.88+.10*sin(yy*19.)),t);float fl=1.-smoothstep(3.94,3.965,vW.y);hot=mix(1.,.55,t)*mix(1.,.62,fl)*(.80+.20*smoothstep(5.0,4.3,vW.y));if(lin)hot*=3.6;
  #elif KIND==8
- a=wares(vU);
+ a=mix(wares(vU),vec3(.62,.72,.84),.30);
  #elif KIND==9
  a=street();
  #elif MAP&&KIND!=14
  float u4=fract(vU.x*4.);a=mix(a,mix(a*a,vec3(1.,.86,.56)*.62,.22)*mix(vec3(1.25,1.12,.72),vec3(.50,.27,.06),smoothstep(.10,.84,u4)),out_);hot=mix(1.,.92,out_);
+ #endif
+ 
+ #if MAP&&KIND==0
+ a=mix(mix(vec3(dot(a,vec3(.36,.52,.12))),a,.55)*vec3(1.,1.015,.88),a,out_);
  #endif
  c=a*EK*hot;
  #if KIND!=9
@@ -158,7 +162,7 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
 const BF=`precision mediump float;varying highp vec2 u;uniform sampler2D b;uniform highp vec2 px;vec3 q(highp vec2 p,float l){return min(textureLod(b,p,l).rgb,vec3(12.));}
 void main(){highp vec2 o=px*26.;vec3 w=q(u+o,3.6)+q(u-o,3.6)+q(u+vec2(o.x,-o.y),3.6)+q(u+vec2(-o.x,o.y),3.6);vec3 g=q(u,1.)*.42+q(u,2.4)*.30+w*.07;gl_FragColor=vec4(max(g-.25,0.)*vec3(.110,.084,.052),1.);}`;
 const PF=`precision mediump float;varying highp vec2 u;uniform sampler2D b;void main(){vec2 e=u-.5;gl_FragColor=vec4(texture2D(b,u).rgb,1.-.15*dot(e,e));}`;
-const M={marble:{map:1,f0:.055,kind:1},floor:{map:1,kind:2},mural:{map:1,f0:.035,kind:3},onyx:{map:1,E:1.95},milk:{c:0xffffff,E:.98,kind:5},lamp:{c:0xffe2b0,E:7.},glow:{c:0xffd48a,E:2.2},steel:{map:1,metal:1,f0:.6,rough:.36,kind:6},door:{map:1,f0:.05,rough:.35},wood:{c:0x9a6a34,f0:.10,rough:.4,kind:4},black:{c:0x141211,f0:.05,rough:.3},gilt:{c:0xb8893c,metal:1,rough:.5},bronze:{c:0x8a6a44,metal:1,f0:.5,rough:.7},flag:{map:1,f0:.02,rough:.8},shop:{c:0x0c0a08,f0:.08,kind:7},dir:{c:0x5f86a8,E:1.5,kind:8},day:{map:1,E:1.45,kind:9},mat:{c:0x15120f,f0:.001},brass:{c:0xb8965a,metal:1,f0:.6,rough:.55,kind:13},sign:{map:1,E:2.5,kind:14},mural2:{map:1,f0:.035,kind:3},tri:{c:0xf4f1ea,E:.95},bowl:{c:0x7a5a38,metal:1,kind:10},pole:{c:0xa09a90,metal:1,kind:11},grille:{map:1,E:0,metal:0,f0:.12,rough:.5}};
+const M={marble:{map:1,f0:.055,kind:1},floor:{map:1,kind:2},mural:{map:1,f0:.035,kind:3},onyx:{map:1,E:2.12},milk:{c:0xffffff,E:.98,kind:5},lamp:{c:0xffe2b0,E:7.},glow:{c:0xffd48a,E:2.2},steel:{map:1,metal:1,f0:.6,rough:.36,kind:6},door:{map:1,f0:.05,rough:.35},wood:{c:0x9a6a34,f0:.10,rough:.4,kind:4},black:{c:0x141211,f0:.05,rough:.3},gilt:{c:0xb8893c,metal:1,rough:.5},bronze:{c:0x8a6a44,metal:1,f0:.5,rough:.7},flag:{map:1,f0:.02,rough:.8},shop:{c:0x0c0a08,f0:.08,kind:7},dir:{c:0x5f86a8,E:1.15,kind:8},day:{map:1,E:1.45,kind:9},mat:{c:0x15120f,f0:.001},brass:{c:0xb8965a,metal:1,f0:.6,rough:.55,kind:13},sign:{map:1,E:2.5,kind:14},mural2:{map:1,f0:.035,kind:3},tri:{c:0xf4f1ea,E:.95},bowl:{c:0x7a5a38,metal:1,kind:10},pole:{c:0xa09a90,metal:1,kind:11},grille:{map:1,E:0,metal:0,f0:.12,rough:.5}};
 const TN=['marble','floor','mural','onyx','steel','door','flag','grille','street','sign','mural2'],F1=x=>{x=String(+x);return /[.e]/.test(x)?x:x+'.'};
 export async function open(cv,o,say){const A=o.base,q=o.v||'';const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.autoClear=true;
  const tex=async(n,rep)=>{const b=await(await fetch(A+'lobby-'+n+'.webp'+q)).blob(),i=await createImageBitmap(b,{imageOrientation:'flipY',colorSpaceConversion:'none'}).catch(()=>createImageBitmap(b)),t=new T.Texture(i);t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=rep===2?T.MirroredRepeatWrapping:rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;if(n[6]){t.format=T.RedFormat;t.unpackAlignment=1}return t};
