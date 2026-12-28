@@ -114,7 +114,10 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #ifdef STONE
  k0=.82;
 #endif
- c=mix(vec3(g_),c,mix(k0,.98,smoothstep(.0,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))-.28)));c=mix(c,c*c*(3.-2.*c),.42)*mix(.93,1.,smoothstep(.6,.95,g_));}c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
+ c=mix(vec3(g_),c,mix(k0,.98,smoothstep(.0,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))-.28)));c=mix(c,c*c*(3.-2.*c),.42)*mix(.93,1.,smoothstep(.6,.95,g_));}
+ else if(vW.y<-1.3){float hl=smoothstep(-8.36,-8.26,vW.z),g_=dot(c,vec3(.3,.6,.1));                 // the arcade in amber lamplight, the shops behind the glass in cool tube light, as photographed
+ vec3 w_=c*mix(vec3(1.04,.92,.69),vec3(1.05,.97,.80),smoothstep(.55,1.,g_));w_=mix(w_,w_*w_*(3.-2.*w_),.45)*.97;vec3 k_=mix(vec3(g_),c,1.06)*vec3(.93,.985,1.04);k_=mix(k_,k_*k_*(3.-2.*k_),.42)*mix(.95,1.03,smoothstep(.62,.95,g_));c=mix(k_,w_,hl);}
+ c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
 // a little light spreading in the air round each lamp
 const HV=`attribute vec4 p;attribute vec3 c;varying vec2 u;varying vec3 k;void main(){u=position.xy;k=c;vec4 v=viewMatrix*vec4(p.xyz,1.);v.xyz*=1.-min(.45,p.w*.5)/max(length(v.xyz),.6);v.xy+=position.xy*p.w;gl_Position=projectionMatrix*v;}`,HF=`precision highp float;varying vec2 u;varying vec3 k;void main(){float r=length(u);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(k*a*a*a,1.);}`;
 // kind, sheet, and how it takes the light
