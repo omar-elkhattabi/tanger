@@ -2,10 +2,11 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=112';
+import {Post} from './post.js?v=113';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
+if(/[?&]hall\b/.test(location.search))await new Promise(()=>0);   // this page is the lobby alone: no city is built in it
 const unz=async b=>{if(b.byteLength<2)return b;const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;if(window.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const z=await import('../lib/fflate.js');return z.gunzipSync(new Uint8Array(b)).slice().buffer};
 const F=Float32Array,U=Uint32Array;let CRASH=0;try{CRASH=TOUCH?+(sessionStorage.getItem('boot')||0):0;sessionStorage.setItem('boot',CRASH+1)}catch(e){}const LITE=CRASH>0;
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio,LITE?1.25:TOUCH?1.75:2);R.setPixelRatio(PR);R.setSize(innerWidth,FH());R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;$('#g').appendChild(R.domElement);
@@ -899,6 +900,9 @@ async function build(cf,at){const from=window.CITYF||'',nc=fetch(BASE+(cf||'iber
 const slim=()=>{if(!TOUCH)return;for(const a of LIVE()){for(const k of a.CHK)if(k.st===2)a.chDrop(k);a.furn(1e6,1e6)}R.setPixelRatio(1);POST.size()};
 async function travel(cf,at,auto){if(TRAV||cf!=null&&(window.CITYF||'')===cf)return;TRAV=1;const from=window.CITYF||'';let ch=cf??null,tap=!!auto;
  if(!from){const d=h=>Math.hypot(h[0]-wx(pos.x),h[1]-wz(pos.z));LEFT=HOMES.slice().sort((a,b)=>d(a)-d(b))[0]}
+ if(TOUCH&&!/still|onepage/.test(location.hash)){// one page, one place: the phone keeps no city while the lobby is up, and no lobby while a city is
+  if(driving){driving=false;C.on=0;unride(me)}stow();const s={from,at:from?null:LEFT,w:NET.S.code||''};if(from){try{s.at=JSON.parse(sessionStorage.getItem('hall')||'{}').at||null}catch(e){}}s.at??=/^e55/.test(from)?HOMES[1]:/^chu/.test(from)?HOMES[2]:HOMES[0];
+  const free=()=>{TRAV=2;R.setAnimationLoop(null);R.dispose();R.forceContextLoss()};draw();if(auto||cf!=null&&cf!=='')return WARP.far(ch,s,free);return WARP.hall1(R.domElement,s,free)}
  try{draw();{const w=WARP.in(R.domElement,2600,PLC,cf);slim();await w}
   for(;;){if(ch==null){ch=WARP.walking?await WARP.pick():'ny/a/';tap=true}
    WARP.mark(ch,1);if(ch!==(window.CITYF||''))await build(ch,ch?null:at||LEFT||(/^e55/.test(from)?HOMES[1]:/^chu/.test(from)?HOMES[2]:HOMES[0]));
