@@ -141,10 +141,23 @@ function size() {
  R.setSize(W, H, false);
  cam.aspect = W / H;
  cam.updateProjectionMatrix();
- camSnap = true;
 }
 
-addEventListener("resize", size);
+addEventListener("resize", () => {
+ size();
+ camSnap = true;
+ R.render(scene, cam);
+});
+
+// what this phone can hold: remembered, and only changed between two plays
+const Q = { low: 0, high: 0 }, setQ = () => {
+ const d = +opt.dpr || 0;
+ if (d && Math.abs(d - dpr) > .01) {
+  dpr = Math.min(d, devicePixelRatio || 1);
+  size();
+ }
+ opt.flat && R.shadowMap.enabled && noShadow();
+};
 
 const humans = [], movers = [], mv = () => movers;
 
@@ -449,6 +462,7 @@ async function begin(o = {}) {
  mode() !== "cup" || c || (opt.cup[opt.sport] = draw());
  foe = ON.on ? ON.peer.club : cup() ? cup().foes[cup().r] : opt.foe;
  screen = "wait";
+ setQ();
  sides = [ "home", kitFor(opt.club, foe) ];
  homeJob++;
  S = Street;
@@ -490,6 +504,9 @@ async function begin(o = {}) {
   const im = $("#score").querySelectorAll("img");
   im[0].src = crest(opt.club);
   im[1].src = crest(foe);
+  const cd = $("#score").querySelectorAll(".code");
+  cd[0].textContent = TEAMS[opt.club].code;
+  cd[1].textContent = TEAMS[foe].code;
   const mi = $("#score").querySelectorAll(".m i");
   mi[0].style.background = tone(TEAMS[opt.club].home.c);
   mi[1].style.background = tone(TEAMS[foe][sides[1]].c);
@@ -578,8 +595,6 @@ function events() {
    if (e.shot) {
     joy(0);
     if (e.hot) {
-     slow = .4;
-     slowT = .35;
      shake = .25;
     }
     if (e.k === "bicycle") {
@@ -588,10 +603,10 @@ function events() {
     }
    }
   } else if (e.e === "post") shake = .2; else if (e.e === "panna") {
-   slow = .3;
-   slowT = .55;
+   slow = .5;
+   slowT = .35;
    joy(1.2);
-  } else if (e.e === "style") NAME[e.k] && (e.t === 0 || e.k === "panna") && e.v >= 14 && callout(NAME[e.k]); else if (e.e === "full" && e.t === 0) setTimeout(() => g && callout("Power shot", "Your next shot is a rocket"), 700); else if (e.e === "save") {
+  } else if (e.e === "style") [ "panna", "sombrero" ].includes(e.k) && e.t === 0 && callout(NAME[e.k]); else if (e.e === "full" && e.t === 0) setTimeout(() => g && callout("Power shot", "Your next shot is a rocket"), 700); else if (e.e === "save") {
    au.kick(9);
    if (e.pen) {
     callout("Saved");
@@ -626,7 +641,7 @@ function events() {
    au.net();
    au.clip("cheer", e.t === 0 ? 1 : .55);
    joy(6);
-   slow = .35;
+   slow = .45;
    slowT = .5;
    shake = .3;
    const s = g.pl[e.p];
@@ -672,24 +687,7 @@ function mini() {
  x.fill();
 }
 
-let cvT = 0, cvR = null;
-
-function clearView(dt) {
- if (!touch || padOn || (cvT -= dt) > 0) return;
- cvT = .1;
- const f = $("#face"), hit = v => {
-  v.project(cam);
-  const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
-  return x > cvR.left - 6 && x < cvR.right && y > cvR.top - 6 && y < cvR.bottom;
- };
- if (!cvR || cvR.w !== W || cvR.h !== H) {
-  const b = f.getBoundingClientRect();
-  if (!b.width) return;
-  cvR = { left: b.left, right: b.right, top: b.top, bottom: b.bottom, w: W, h: H };
- }
- const c = g.pl[g.ctl], b = g.b;
- f.classList.toggle("thin", hit(V.set(b.x, .3, b.z)) || !!c && hit(V.set(c.x, .9, c.z)));
-}
+let pace = 1;
 
 let kitDot = [ "#fff", "#000" ];
 
@@ -713,7 +711,6 @@ function hud() {
  $("#clock").textContent = g.gold ? "Gold" : `${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`;
  g.ph;
  $("#who").textContent = c ? c.s.n : "";
- context(att ? g.lock >= 0 && g.ph === "play" && g.b.own !== g.lock ? "call" : "atk" : g.lock >= 0 ? "def1" : "def");
  $("#bo").classList.toggle("full", g.style[0] >= 1);
  const sp = g.sport;
  $("#tip").innerHTML = sym((opt.played[sp] || 0) <= 4 && (g.ph === "ready" || (sp === "street" ? g.clock > 172 : g.clock < 9) || g.half === 2 && g.clock < g.len / 2 + 8) ? TIPS[sp][(tipN + Math.max(0, (opt.played[sp] || 0) - 1)) % TIPS[sp].length] : "");
@@ -1046,12 +1043,24 @@ CTX.def1 = {
  l: ""
 };
 
+let ctxT = 0, ctxW = "";
+
 function context(c) {
- if (c === ctxNow) return;
+ if (c === ctxNow) {
+  ctxW = "";
+  return;
+ }
+ if (ctxNow && c !== ctxW) {
+  ctxW = c;
+  ctxT = T0;
+  return;
+ }
+ if (ctxNow && T0 - ctxT < .35) return;
+ ctxW = "";
  ctxNow = c;
  for (const k of [ "x", "o", "q", "t" ]) $("#b" + k + " span").textContent = CTX[c][k];
- $("#bl").textContent = CTX[c].l;
- $("#bl").hidden = !CTX[c].l;
+ $("#bl").textContent = "Switch";
+ $("#bl").classList.toggle("off", !CTX[c].l);
 }
 
 const taps = {}, tapN = k => {
@@ -1233,6 +1242,7 @@ addEventListener("pointerdown", e => {
   endReplay();
   return;
  }
+ if (e.pointerType !== "mouse" && e.clientX > W * .5 && nearest(e)) return;
  if (e.pointerType === "mouse" || stick.id !== null || e.clientX > W * (tall ? .52 : .5)) return;
  fl.on = 0;
  Object.assign(stick, {
@@ -1272,6 +1282,37 @@ for (const n of [ "pointerup", "pointercancel" ]) addEventListener(n, e => {
  }
 });
 
+// a thumb that lands beside a button still means that button
+function nearest(e) {
+ let b = null, d = tall ? 70 : 84;
+ for (const id of [ "bx", "bo", "bq", "bt", "bl", "rst" ]) {
+  const n = $("#" + id), r = n.getBoundingClientRect();
+  if (!r.width) continue;
+  const q = hyp(Math.max(0, Math.abs(e.clientX - r.left - r.width / 2) - r.width / 2), Math.max(0, Math.abs(e.clientY - r.top - r.height / 2) - r.height / 2)) + (id === "rst" ? 14 : 0);
+  if (q < d) {
+   d = q;
+   b = n;
+  }
+ }
+ if (!b) return false;
+ e.snapped = true;
+ const E = (t, v) => b.dispatchEvent(new PointerEvent(t, { pointerId: v.pointerId, pointerType: "touch", clientX: v.clientX, clientY: v.clientY, cancelable: true, bubbles: false }));
+ E("pointerdown", e);
+ if (!b.hasPointerCapture?.(e.pointerId)) {
+  const mv = v => v.pointerId === e.pointerId && E("pointermove", v), up = v => {
+   if (v.pointerId !== e.pointerId) return;
+   E("pointerup", v);
+   removeEventListener("pointermove", mv);
+   removeEventListener("pointerup", up);
+   removeEventListener("pointercancel", up);
+  };
+  addEventListener("pointermove", mv);
+  addEventListener("pointerup", up);
+  addEventListener("pointercancel", up);
+ }
+ return true;
+}
+
 const fl = {
  t: -9,
  on: 0,
@@ -1300,13 +1341,15 @@ function twice(l, x, y) {
 }
 
  // the move stick flicked twice the same way is a skill too
+const insetL = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sl")) || 0;
+
 function drawStick() {
  if (!touch) return;
  const s = $("#stick"), on = stick.id !== null;
  s.hidden = false;
- s.style.opacity = on ? 1 : .45;
- s.style.left = (on ? stick.ox : 92) + "px";
- s.style.top = (on ? stick.oy : H - 92) + "px";
+ s.style.opacity = on ? 1 : .7;
+ s.style.left = (on ? stick.ox : tall ? 82 : 104 + insetL) + "px";
+ s.style.top = (on ? stick.oy : H - 96) + "px";
  s.firstElementChild.style.transform = `translate(${stick.x * 38}px,${stick.y * 38}px)`;
  s.classList.toggle("run", hyp(stick.x, stick.y) > .92);
 }
@@ -1364,7 +1407,7 @@ const zoom = z => {
 
 addEventListener("pointerdown", e => {
  if (screen === "game" && e.target === canvas || e.target.id === "hud") {
-  e.pointerId !== stick.id && pts.set(e.pointerId, [ e.clientX, e.clientY ]);
+  e.pointerId !== stick.id && !e.snapped && pts.set(e.pointerId, [ e.clientX, e.clientY ]);
   pd = 0;
  }
 });
@@ -1653,7 +1696,7 @@ function startReplay() {
    who: g.scorer
   };
   show("rep");
-  ring.visible = mark.visible = false;
+  ring.visible = mark.visible = trail.mesh.visible = false;
  });
 }
 
@@ -1673,6 +1716,7 @@ function endReplay() {
 function next() {
  replay = null;
  if (!g) return;
+ setQ();
  $("#call").className = "big";
  S.next(g, true);
  g.view && (g.wait = 1);
@@ -1898,8 +1942,9 @@ function camera(dt) {
    wl.set(clamp(fx + 2.4 - ex * .15, -S.HL, S.HL - .5), .3, side(.74, 1.3));
    fov = 52;
   } else {
-   wp.set(clamp(fx * .86, -8.4, 8.4), 5.1, 17 + 3 * (1 - wide) + fz * .14);
-   wl.set(clamp(fx * .92, -9.4, 9.4), 1.1, fz * .28 - 1);
+   const R1 = touch && !padOn ? 2.7 : 0; /* at that end he looks a little further, so the goal is clear of the buttons */
+   wp.set(clamp(fx * .86 + R1 * clamp((fx - 4) / 5, 0, 1), -8.4, 8.4 + R1), 5.1, 17 + 3 * (1 - wide) + fz * .14);
+   wl.set(clamp(fx * .92 + R1 * clamp((fx - 4) / 5, 0, 1), -9.4, 9.4 + R1), 1.1, fz * .28 - 1);
    fov = 32;
   }
   follow(b.x, b.z);
@@ -1911,7 +1956,7 @@ function camera(dt) {
    fov = clamp(2 * Math.atan(2.45 / 9.1 / cam.aspect) * 57.3, 30, 62);
   } else {
    wp.set(-1.12 + s, 1.12, 7.4);
-   wl.set(-1.12, .86, 0);
+   wl.set(-1.12, .70, 0);
    fov = 25;
   }
   follow(0, 0);
@@ -1923,16 +1968,52 @@ function camera(dt) {
  camSnap = false;
  cam.position.copy(cp);
  if (shake > 0) {
-  shake -= dt;
-  const q = .1;
-  cam.position.x += (Math.random() - .5) * q * shake / .3;
-  cam.position.y += (Math.random() - .5) * q * shake / .3;
+  shake = Math.max(0, shake - dt);
+  const q = .045 * (shake / .3) ** 2;
+  cam.position.x += Math.sin(T0 * 41) * q;
+  cam.position.y += Math.sin(T0 * 53 + 1) * q * .7;
  }
  cam.lookAt(cl);
  g && ![ "goal", "pen" ].includes(g.ph) && (fov = 2 * Math.atan(Math.tan(fov / 114.6) / (opt.zoom || 1)) * 57.3);
  cam.fov = cam.fov < 1 ? fov : cam.fov + (fov - cam.fov) * k;
  cam.updateProjectionMatrix();
 }
+
+/* ---------- the trace of a hard shot ---------- */ const trail = (() => {
+ const N = 12, P = [], pos = new Float32Array(N * 6), col = new Float32Array(N * 8).fill(1), geo = new T.BufferGeometry, I = [];
+ for (let i = 0; i < N - 1; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+ geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+ geo.setAttribute("color", new T.BufferAttribute(col, 4));
+ geo.setIndex(I);
+ const m = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+ m.frustumCulled = false;
+ m.renderOrder = 5;
+ m.visible = false;
+ scene.add(m);
+ let k = 0;
+ const a = new T.Vector3, c = new T.Vector3, u = new T.Vector3;
+ return {
+  mesh: m,
+  step(b, dt) {
+   const v = hyp(b.vx, b.vz), on = b.own < 0 && v > 14 && g.ph === "play";
+   k += ((on ? Math.min(1, (v - 14) / 9 + .35) : 0) - k) * Math.min(1, dt * (on ? 20 : 9));
+   P.unshift([ b.x, b.y + .012, b.z ]);
+   P.length > N && P.pop();
+   if (b.own >= 0 || hyp(P[0][0] - (P[1]?.[0] ?? P[0][0]), P[0][2] - (P[1]?.[2] ?? P[0][2])) > 2) P.length = 1;
+   m.visible = k > .02 && P.length > 3;
+   if (!m.visible) return;
+   for (let i = 0; i < N; i++) {
+    const p = P[Math.min(i, P.length - 1)], q = P[Math.min(i + 1, P.length - 1)], o = P[Math.max(0, Math.min(i, P.length - 1) - 1)], w = .085 * (1 - i / (N - 1));
+    a.set(o[0] - q[0], o[1] - q[1], o[2] - q[2]);
+    c.set(cam.position.x - p[0], cam.position.y - p[1], cam.position.z - p[2]);
+    u.crossVectors(a, c).normalize().multiplyScalar(w);
+    pos.set([ p[0] + u.x, p[1] + u.y, p[2] + u.z, p[0] - u.x, p[1] - u.y, p[2] - u.z ], i * 6);
+    col[i * 8 + 3] = col[i * 8 + 7] = .34 * k * (1 - i / (N - 1));
+   }
+   geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+  }
+ };
+})();
 
 /* ---------- the loop ---------- */ const M4 = new T.Matrix4, V3 = new T.Vector3, V = new T.Vector3, QI = new T.Quaternion, bq = new T.Quaternion, ax = new T.Vector3, pv = new T.Vector3;
 
@@ -1957,7 +2038,7 @@ function project() {
   if (!Q) continue;
   pv.set(Q[0], -.12, Q[1] + .3).project(cam);
   s[i].style.left = (pv.x + 1) / 2 * W + "px";
-  s[i].style.top = Math.min(H - (tall ? 270 : 98), (1 - pv.y) / 2 * H) + "px";
+  s[i].style.top = Math.min(H - (tall ? 270 : 118), (1 - pv.y) / 2 * H) + "px";
  }
 }
 
@@ -2038,7 +2119,8 @@ export function frame(dt) {
     slowT -= dt;
     slowT <= 0 && (slow = 1);
    }
-   let left = Math.min(g.duo ? .1 : .05, dt) * slow, i = null;
+   pace += (slow - pace) * Math.min(1, dt * (slow < pace ? 16 : 7));
+   let left = Math.min(g.duo ? .1 : .05, dt) * pace, i = null;
    if (g.ph === "intro" && g.pt > .7) {
     g.ph = "ready";
     g.pt = 0;
@@ -2057,13 +2139,12 @@ export function frame(dt) {
     }
     g.b.own >= 0 && (g.wantShot = null);
    }
-     clearView(dt);
- held.o && now() - held.o > .95 && press("o", false);
+   held.o && now() - held.o > .95 && press("o", false);
    for (const k of [ "x", "o", "q", "t" ]) $("#b" + k).style.setProperty("--p", held[k] ? clamp((now() - held[k] - .05) / .65, 0, 1) : 0);
    ON.tick();
    events();
    if (!g) return;
-   const d = Math.min(.05, dt) * slow;
+   const d = Math.min(.05, dt) * pace;
    g.pl.forEach((p, n) => {
     const h = humans[n];
     h.g.visible = !p.out;
@@ -2085,16 +2166,25 @@ export function frame(dt) {
    const mx = b.x - bx0, mz = b.z - bz0, l = hyp(mx, mz);
    if (l > 1e-4 && l < 2) {
     ax.set(mz / l, 0, -mx / l);
-    B.quaternion.premultiply(bq.setFromAxisAngle(ax, l / .11));
+    B.quaternion.premultiply(bq.setFromAxisAngle(ax, Math.min(b.y > .3 || b.shot ? 13 * d : .5, l / .11)));
    }
    bx0 = b.x;
    bz0 = b.z;
+   trail.step(b, d);
    const sz = 1;
    B.scale.setScalar(sz);
    const c = g.pl[g.ctl], live = [ "play", "ready", "set" ].includes(g.ph) && screen === "game", on = c && live, rs = 1;
    ring.visible = on;
    if (on) {
-    ring.position.set(c.x, .025, c.z);
+    if (ring.who !== c.id) {
+     ring.dx = ring.who == null ? 0 : ring.position.x - c.x;
+     ring.dz = ring.who == null ? 0 : ring.position.z - c.z;
+     ring.who = c.id;
+    }
+    const e = Math.exp(-dt * 15);
+    ring.dx *= e;
+    ring.dz *= e;
+    ring.position.set(c.x + ring.dx, .025, c.z + ring.dz);
     ring.scale.setScalar(rs);
    }
    const q = b.to >= 0 && g.pl[b.to].t === 0 ? g.pl[b.to] : on && (b.own === g.ctl || g.ph === "set" && g.set.t === 0) && hyp(i?.x || 0, i?.z || 0) > .3 ? S.target(g, c, i.x, i.z) : null;
@@ -2103,7 +2193,10 @@ export function frame(dt) {
     mark.position.set(q.x, .025, q.z);
     mark.scale.setScalar(rs);
    }
-   screen === "game" && hud();
+   if (screen === "game") {
+    hud();
+    context(attacking() ? "atk" : "def");
+   }
    if (g.ph === "goal" && screen === "game") if ($("#legend").hidden) {
     if (g.pt > 3.5 && !replay && !g.wait) {
      g.gt = g.pt;
@@ -2165,6 +2258,7 @@ const noShadow = () => {
  if (dpr > 1.5) {
   dpr = 1.5;
   size();
+  R.render(scene, cam);
  }
 };
 
@@ -2183,21 +2277,25 @@ function loop(t) {
  if (screen === "game") {
   perf.t += dt;
   perf.n++;
-  if (perf.t > .9) {
+  if (perf.t > 1.5) {
    const f = perf.n / perf.t;
    perf.f = f;
    perf.t = perf.n = 0;
-   if (--perf.cool < 0) if (f < 46 && R.shadowMap.enabled) {
-    noShadow();
-    perf.cool = 1;
-   } else if (f < 52 && dpr > .6) {
-    dpr = Math.max(.6, dpr * (f < 35 ? .7 : .84));
-    perf.cool = 1;
-    size();
-   } else if (f < 40 && R.shadowMap.enabled) {
-    R.shadowMap.enabled = false;
-    world.sun.castShadow = false;
-    perf.cool = 2;
+   if (f < 50) {
+    Q.high = 0;
+    if (++Q.low > 1) {
+     Q.low = 0;
+     opt.flat ? opt.dpr = Math.max(.75, dpr * (f < 36 ? .75 : .87)) : opt.flat = true;
+     save();
+     f < 26 && setQ();
+    }
+   } else {
+    Q.low = 0;
+    if (f > 57 && ++Q.high > 60) {
+     Q.high = 0;
+     opt.dpr = Math.min(2, dpr * 1.12);
+     save();
+    }
    }
   }
  }
