@@ -97,7 +97,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
   else if(mt<3.5){q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float t=texture2D(map,q*9.1).g,b=texture2D(map,q*1.9+.7).b;a=mix(a,a*(.84+.24*t)*(.80+.45*b),fd);g*=.80+.36*b;H=t*.00035+b*.0022;if(refl>.5){vec3 hr=reflect(-V,N);l+=0.*hr;a+=vec3(.055,.056,.058)*smoothstep(.35,.95,hr.y)*(.6+.8*b)+vec3(.22,.225,.23)*smoothstep(.80,.97,hr.y)*(.45+.8*b*b);}}
   else if(mt<4.5){float t=texture2D(map,vec2(dot(vW.xz,vec2(1.7,1.3)),vW.y*.22)).r,w=texture2D(map,q*23.).b;if(up)t=texture2D(map,vec2(vW.x*1.6+vW.z*.5,vW.z*.4)).r;a*=mix(1.,(.62+.72*t)*(.86+.28*w),fd);H=t*.004;g=0.;}
   else if(mt<5.5){float b=texture2D(map,q*.83).b,s=texture2D(map,q*5.1+.4).b;a=mix(a,a*(.76+.44*b)*mix(vec3(1.03,1.,.95),vec3(1.),b),fd)*(.94+.12*s);}
-  else if(mt<6.5){q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float b=texture2D(map,q*1.3).b,s=texture2D(map,q*7.+.2).b;float r=smoothstep(.50,1.,b*.70+s*.42);a=mix(a*(.80+.34*s),mix(a*.78,vec3(.17,.12,.075),.42),r*fd*.6);g=g*(.70+.5*b);H=s*.0004;}
+  else if(mt<6.5){q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float b=texture2D(map,q*1.3).b,s=texture2D(map,q*7.+.2).b;float r=smoothstep(.50,1.,b*.70+s*.42);a=mix(a*(.80+.34*s),mix(a*.78,vec3(.17,.12,.075),.42),r*fd*.6);g=g*(.70+.5*b);H=s*.0004;if(refl>.5&&vW.y<-1.3&&vW.z<-9.&&vW.x<7.2){vec3 hr=reflect(-V,N);a+=(a*1.6+vec3(.035,.032,.026))*(smoothstep(.0,.9,hr.y)*.55+smoothstep(.72,.97,hr.y)*1.5)*(.35+.9*b*s)*g;}}
   else{q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float b=texture2D(map,q*3.1).b,s=texture2D(map,q*9.7+.6).b;H=b*.018+s*.004;a*=.80+.36*s;}
   if(lin<.5&&H>0.){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(dFdx(H)*r1+dFdy(H)*r2);N=normalize(mix(N,normalize(abs(dt)*N-gr*fd),.85));l*=.62+.38*clamp(dot(N,vec3(.15,.85,.35))*.6+.62,0.,1.25)/.85;}
   nv=clamp(dot(N,V),0.,1.);fr=pow(1.-nv,5.);}
@@ -128,7 +128,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 
 #ifndef EMIS
  else if(vW.y<-1.3){float hl=smoothstep(-8.36,-8.26,vW.z),g_=dot(c,vec3(.3,.6,.1));                 // the arcade in amber lamplight, the shops behind the glass in cool tube light, as photographed
- vec3 w_=c*mix(vec3(1.04,.92,.69),vec3(1.05,.97,.80),smoothstep(.55,1.,g_));w_=mix(w_,w_*w_*(3.-2.*w_),.45)*.97;vec3 k_=mix(vec3(g_),c,.90)*vec3(.95,.985,1.02);k_*=mix(vW.x>3.2?1.02:.80,1.,smoothstep(.90,1.,g_));k_=mix(k_,k_*k_*(3.-2.*k_),.42)*mix(.95,1.03,smoothstep(.62,.95,g_));c=mix(k_,w_,hl);}
+ vec3 w_=c*mix(vec3(1.04,.92,.69),vec3(1.05,.97,.80),smoothstep(.55,1.,g_));w_=mix(w_,w_*w_*(3.-2.*w_),.45)*.97;vec3 k_=mix(vec3(g_),c,.90)*vec3(.95,.985,1.02);k_*=mix(vW.x>3.2?1.02:.80,1.,smoothstep(.90,1.,g_));k_=mix(k_,k_*k_*(3.-2.*k_),.42)*mix(.95,1.03,smoothstep(.62,.95,g_));float ws=(1.-smoothstep(6.55,7.3,vW.x))*step(3.,vW.x)*smoothstep(8.9,9.5,-vW.z)*step(-13.,vW.z);vec3 kc=min(k_,vec3(1.));k_=mix(k_,mix(kc,kc*kc,.30)*vec3(1.,.96,.88),ws);c=mix(k_,w_,hl);}   // ws: the workshop under its old tubes, dimmer and yellower
 #endif
 
  c+=(h1(gl_FragCoord.xy)-.5)*.006;}gl_FragColor=vec4(c,al);}`;
