@@ -1348,8 +1348,8 @@ function drawStick() {
  const s = $("#stick"), on = stick.id !== null;
  s.hidden = false;
  s.style.opacity = on ? 1 : .7;
- s.style.left = (on ? stick.ox : tall ? 82 : 104 + insetL) + "px";
- s.style.top = (on ? stick.oy : H - 96) + "px";
+ s.style.left = (on ? stick.ox : tall ? 72 : 106 + insetL) + "px";
+ s.style.top = (on ? stick.oy : H - (tall ? 88 : 98)) + "px";
  s.firstElementChild.style.transform = `translate(${stick.x * 38}px,${stick.y * 38}px)`;
  s.classList.toggle("run", hyp(stick.x, stick.y) > .92);
 }
@@ -1954,8 +1954,8 @@ function camera(dt) {
    fov = 52;
   } else {
    const R1 = touch && !padOn ? 2.7 : 0; /* at that end he looks a little further, so the goal is clear of the buttons */
-   wp.set(clamp(fx * .86 + R1 * clamp((fx - 4) / 5, 0, 1), -8.4, 8.4 + R1), 5.1, 17 + 3 * (1 - wide) + fz * .14);
-   wl.set(clamp(fx * .92 + R1 * clamp((fx - 4) / 5, 0, 1), -9.4, 9.4 + R1), 1.1, fz * .28 - 1);
+   wp.set(clamp(fx * .86 + (R1 * clamp((fx - 4) / 5, 0, 1) + (R1 ? 1.2 * clamp((fx + 5) / 5, 0, 1) : 0)), -8.4, 8.4 + R1 * 1.3), 5.1, 17 + 3 * (1 - wide) + fz * .14);
+   wl.set(clamp(fx * .92 + (R1 * clamp((fx - 4) / 5, 0, 1) + (R1 ? 1.2 * clamp((fx + 5) / 5, 0, 1) : 0)), -9.4, 9.4 + R1 * 1.3), 1.1, fz * .28 - 1);
    fov = 32;
   }
   follow(b.x, b.z);

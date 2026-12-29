@@ -122,6 +122,16 @@ body #face,body.arun:not(.x) #face{right:max(8px,env(safe-area-inset-right));bot
 body #face,body.arun:not(.x) #face{right:6px;bottom:calc(14px + env(safe-area-inset-bottom))}#rst,body.arun:not(.x) #rst{width:92px;height:92px;right:8px;bottom:calc(250px + env(safe-area-inset-bottom))}#bl{right:auto;left:12px;bottom:calc(186px + env(safe-area-inset-bottom));min-width:112px}#stick{width:128px;height:128px}
 #home::before{background:linear-gradient(180deg,#0b0c10c4 0,#0b0c1000 30%),linear-gradient(0deg,#0b0c10e6 0,#0b0c1000 44%)}#club{right:calc(var(--r) + 96px);max-width:none}#club h1{font-size:clamp(28px,8.6vw,44px)}#club img{height:60px;width:60px}
 #bar{border-radius:20px}#bar .opt{flex:1 1 42%}#bar .opt:nth-child(3)::before{display:none}#bar .go{flex:1 1 100%;margin-top:6px}#tip{top:calc(var(--t) + 60px)}#call{top:24%}}
+/* bigger again */
+.fb{width:111px;height:111px}.fb u{width:44px;height:44px;top:22px;margin:0 0 0 -22px}.fb span{bottom:18px;font-size:13.5px}
+#face{width:289px;height:289px}#bt{left:89px}#bq{top:89px}#bo{top:89px}#bx{left:89px}
+#rst,body.arun:not(.x) #rst{width:106px;height:106px;right:calc(max(8px,env(safe-area-inset-right)) + 252px)}
+#bl{right:auto;left:max(14px,env(safe-area-inset-left));bottom:196px;height:60px;min-width:122px;font-size:17px}
+#stick{width:156px;height:156px}#stick i{width:70px;height:70px;margin:-35px}
+@media (max-height:372px) and (orientation:landscape){#face{transform:scale(.92)}#rst,body.arun:not(.x) #rst{transform:scale(.9);right:calc(max(8px,env(safe-area-inset-right)) + 232px)}#bl{bottom:188px}}
+@media (orientation:portrait){.fb{width:104px;height:104px}.fb u{width:41px;height:41px;top:21px;margin:0 0 0 -20.5px}.fb span{bottom:16px;font-size:13px}#face{width:264px;height:264px}#bt{left:80px}#bq{top:80px}#bo{top:80px}#bx{left:80px}
+body #face,body.arun:not(.x) #face{right:4px;bottom:calc(12px + env(safe-area-inset-bottom))}#rst,body.arun:not(.x) #rst{width:100px;height:100px;right:8px;bottom:calc(286px + env(safe-area-inset-bottom))}#bl{bottom:calc(190px + env(safe-area-inset-bottom));left:10px}#stick{width:134px;height:134px}#stick i{width:62px;height:62px;margin:-31px}}
+@media (orientation:portrait){#score{left:12px;right:auto;transform:none}#score #clock{min-width:48px}}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="fade"></div>
