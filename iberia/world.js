@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=182';
-import {fz} from './tz.js?v=182';
+import {Post} from './post.js?v=183';
+import {fz} from './tz.js?v=183';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -329,7 +329,7 @@ const LEAFY=`   vec3 N0=normalize(vN0),V_=normalize(cameraPosition-vW);vec2 t_=n
      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 e=c+vec2(i,j);float h0=h12(e+dl*31.),h1_=h12(e+dl*17.+5.),a_=h0*6.283;vec2 d=q-e-.5-(vec2(h1_,h12(e+3.))-.5)*.8;d=mat2(cos(a_),-sin(a_),sin(a_),cos(a_))*d;float le=1.-length(d*vec2(1.25,2.3+.8*abs(d.x)));if(le>.0&&h1_+.01>bz&&h12(e+77.+dl)>.18){bz=h1_+.01;float ti=dot(vec3(cos(a_)*.55,.62,sin(a_)*.55),vec3(-.384,.743,.548));bc=mix(vec3(.050,.105,.026),vec3(.135,.215,.050),h0)*(.50+.95*max(ti,0.)+.25*h1_)*(1.-.22*smoothstep(.05,.0,abs(d.y)))*(1.-dl*.24);}}
      lf=bc;}
    o=mix(vec3(.052,.092,.026)*(.75+.5*vn(u*5.)),lf,nr)*vec3(.84,.78,.88);`;
-const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,h===0x31443a?9:h===0x35502a||h===0x4f6b35?12:h===0x8f8b82?13:h===0xd3c7b4?14:h===0xb5694c?15:M.id==='medina'&&(h===0x6d8f86||h===0xd9ddd8)?11:PLS[M.id]&&[0x4a7fc0,0x5b92bb,0x26b0aa,0x37a3c4,0x2f97b4,0x3fa9d0].includes(h)?10:f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,h===0x31443a?9:h===0x35502a||h===0x4f6b35?12:h===0x8f8b82?13:h===0xd3c7b4?14:h===0xb5694c?15:h===0x7d8f7a?17:h===0x4a5a2c?18:M.id==='medina'&&(h===0x6d8f86||h===0xd9ddd8)?11:PLS[M.id]&&[0x4a7fc0,0x5b92bb,0x26b0aa,0x37a3c4,0x2f97b4,0x3fa9d0].includes(h)?10:f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 const ROOMS=[],v1h=new T.Vector3();let heroM;{
  for(const t of[orn_||orn,ornn_||ornn]){t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;if(t.userData.late){R.initTexture(t);t.userData.late=0;t.image.close?.()}}
  const NYT=(()=>{const s=D.ny?.st||[[0]],d=new Float32Array(20*s.length);s.forEach((q,i)=>d.set(q.slice(0,20),i*20));const x=new T.DataTexture(d,5,s.length,T.RGBAFormat,T.FloatType);x.minFilter=x.magFilter=T.NearestFilter;x.needsUpdate=true;return x})();
@@ -472,6 +472,10 @@ wall=o;}
    vec2 tl=abs(fract(fl/.30)-.5);float gt=smoothstep(.455,.49,max(tl.x,tl.y))*nr*(1.-smoothstep(6.,20.,ds));
    o=mix(vec3(.045,.27,.37),vec3(.075,.36,.45),vn(fl*.35))*(1.-.16*gt)*(.82+.75*ca*nr+.25*(1.-nr))*(1.-fz*.9);
    vec3 sk=mix(vec3(.80,.86,.92),vec3(.26,.45,.74),smoothstep(.02,.75,r_.y));fEm=sk*.80*fz+vec3(1.,.95,.86)*2.*pow(max(dot(r_,normalize(vec3(-.384,.743,.548))),0.),420.);fGl=0.;fMi=0.;fR=1.;rkN=vec3(0.,1.,0.);rkF=1.;}
+ else if(k>49.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>16.5){   // the bed on Place Nejma: soft grey-green hedge, red flowers in dark leaves
+   float fl=step(17.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a),ds=distance(vW,cameraPosition),nr=1.-smoothstep(6.,30.,ds);vec2 p=abs(vN0.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y*.6);float a1=vn(p*vec2(95.,95.)),a2=vn(p*41.+4.),a3=vn(p*5.),a4=vn(p*1.3);
+   vec3 h=mix(vec3(.090,.105,.066),vec3(.195,.215,.148),mix(.55,smoothstep(.25,.8,a1*.6+a2*.4),nr))*mix(.8,1.15,a3);h*=abs(vN0.y)>.6?1.:mix(.35,1.,smoothstep(0.,.5,fract(vF.y)+.2*a2));
+   vec3 g=mix(vec3(.022,.038,.012),vec3(.075,.115,.030),a2)*mix(.75,1.2,a3);vec2 q=p*7.5,c=floor(q),e=fract(q)-.5-(vec2(h12(c),h12(c+9.))-.5)*.6;float r=smoothstep(.34,.20,length(e))*step(.55,h12(c+3.)+.35*(a4-.4));g=mix(g,mix(vec3(.42,.035,.02),vec3(.55,.10,.03),h12(c+5.)),r*mix(.5,1.,nr));o=mix(h,g,fl);fR=.9;}
  else if(k>49.5&&vN0.y>.8&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>12.5){   // park paving: grey setts, and the pale bands of small square tiles
    float tl=step(13.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a),lt=step(14.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a);vec2 p=vW.xz,cs=mix(vec2(.215,.145),vec2(.20),tl);p=mat2(.964,.267,-.267,.964)*p;vec2 q=p/cs;float rw=floor(q.y);q.x+=(1.-tl)*(.5*mod(rw,2.)+(h12(vec2(rw,3.))-.5)*.3);vec2 id=floor(q),e=(.5-abs(fract(q)-.5))*cs;float px=max(fwidth(p.x),fwidth(p.y)),fw=1.-smoothstep(.02,.07,px),h0=h12(id),wj=mix(.0065,.0035,tl)*mix(1.,.6+.8*vn(p*9.),1.-tl),j=mix(mix(.86,.95,tl),smoothstep(wj-.5*px,wj+.004+.5*px,min(e.x,e.y)),fw);
    float n2=vn(p*.31),n1=vn(p*2.1),n3=vn(p*31.);vec3 st=mix(mix(vec3(.112,.105,.092),vec3(.168,.160,.142),h0),vec3(.355,.338,.308)*mix(.93,1.05,h0),tl)*mix(.84,1.12,n2)*mix(.93,1.05,n1)*(.88+.24*n3);
@@ -677,9 +681,6 @@ if(IB){const c=document.createElement('canvas');c.width=384;c.height=256;const g
  const sm=hook(new T.MeshStandardMaterial({roughness:.92}),{key:'stone',uni:{uSt:{value:stone}},head:'uniform sampler2D uSt;\n'+PLAIN,frag:{'#include <map_fragment>':'vec3 wn=abs(normalize(cross(dFdx(vW),dFdy(vW))));diffuseColor.rgb=wn.y>.6?vec3(.36,.34,.30)*(.6+.5*vn(vW.xz*3.)+.3*vn(vW.xz*21.)):rubble(vec2(wn.x>wn.z?vW.z/max(.6,wn.x):vW.x/max(.6,wn.z),vW.y));'}});if(IB)add(cg(st),sm,true);if(IB)add(cg(ir),new T.MeshStandardMaterial({color:0x111213,roughness:.55}),true)}
 
 // the star of clipped hedge that Place Nejma is named for, read off the aerial picture
-if(M.id==='boulevard'){const o={v:[],n:[],c:[]},w=new T.Color(1,1,1),X=1652.4-OFF[0],Z=1431.2-OFF[2],P=[];for(let i=0;i<10;i++){const a=-1.625+i*.62832,r=i%2?2.95:7.6;P.push([X+Math.cos(a)*r,Z+Math.sin(a)*r])}
- for(let i=0;i<10;i++){const a=P[i],b=P[(i+1)%10],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1])+.3,y=hy(mx,mz)+.14+.32*(1-(Math.hypot(mx-X,mz-Z)/11.5)**2);box(o,-l/2,l/2,y-.35,y+.46,-.21,.21,w,Math.atan2(-(b[1]-a[1]),b[0]-a[0]),mx,mz)}
- add(cg(o),hook(new T.MeshStandardMaterial({roughness:.7}),{key:'leafy',head:PLAIN,frag:{'#include <map_fragment>':'{vec3 o,vN0=normalize(cross(dFdx(vW),dFdy(vW)));'+LEAFY+'diffuseColor.rgb=o;}'}}),true)}
 
 // the painted rows of the Socco Alto car park, read off the aerial picture (14 px to the metre, turned 33 degrees)
 if(M.id==='boubana'){const o={v:[],n:[],c:[]},k=new T.Color(0xd6d6d0),cs=Math.cos(.57596),sn=Math.sin(.57596),W=(x,y)=>{const u=x/14-65,v=y/14-42;return[-46+u*cs-v*sn,325.65+u*sn+v*cs]};
