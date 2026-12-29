@@ -47,8 +47,9 @@ vec3 wares(h2 u){h2 q=u*3.;hf X=(q.x+6.95)/3.28*3.;float P=floor(X),x=fract(X),y
   c+=vec3(.75,.80,.82)*t*step(.18,y)*step(y,.84)*(pic?0.:.75);if(pic){float k=(y-.16)/.36;c=mix(vec3(.30,.26,.20),vec3(.62,.66,.66),k)*(.75+.35*sin(x*9.)*sin(x*23.+2.));c=mix(c,vec3(.10,.10,.10),step(k,.18+.45*h1(vec2(floor(x*16.),3.)))*.8);}return c;}
 #endif
 #if KIND==9
-vec3 street(){h3 r=vW-cam;hf t;h2 h;if(abs(vW.z)>16.5){hf sg=sign(vW.z);t=(sg*34.-vW.z)/(abs(r.z)<.01?.01*sg:r.z);h=vec2((vW.x+r.x*t-.665)*-sg,vW.y+r.y*t);}else{t=(38.-vW.x)/max(.01,r.x);h=vec2(vW.z+r.z*t,vW.y+r.y*t);}
- vec3 c=texture2D(map,vec2(clamp(h.x/18.+.5,.002,.998),clamp((h.y+2.4)/9.,.002,.998))).rgb;float l=dot(c*c,vec3(.33));return mix(vec3(l),c*c,.72)*vec3(.58,.80,1.12);}
+vec3 street(){h3 r=normalize(vW-cam),q=vec3(vW.x-.665,vW.y-1.65,0.),o;hf k;if(abs(vW.z)>16.5){hf sg=sign(vW.z);k=sg>0.?0.:1.;q=vec3(-sg*q.x,q.y,0.);o=vec3(-sg*r.x,r.y,r.z*sg);}else{k=2.;q=vec3(vW.z,q.y,0.);o=vec3(r.z,r.y,r.x);}
+ o=normalize(q+o*22.);h2 h=vec2(atan(o.x,max(o.z,.001))/3.14159+.5,clamp((asin(o.y)*57.2958+16.)/50.,.003,.997));
+ vec3 c=texture2D(map,vec2(clamp(h.x,.002,.998),(k+h.y)/3.)).rgb;c=mix(c,texture2D(map,vec2(.43,(k+.045)/3.)).rgb,smoothstep(-12.5,-15.,asin(o.y)*57.2958));float l=dot(c*c,vec3(.33));return mix(vec3(l),c*c,.85)*vec3(.80,.92,1.06);}
 #endif
 vec3 film(vec3 c){vec3 a=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return clamp(a,0.,1.);}
 highp float oh(highp vec2 q){highp vec3 k=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973));k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}
@@ -153,9 +154,11 @@ h3 V=cam-vW;hf dist=length(V);V/=dist;
  #elif KIND==3
   R=lamps(vW,r,.12)*vec3(1.68,1.93,2.27)*mix(.35,1.,smoothstep(3.5,8.,vW.x));
  #elif KIND==4
-  float cor=step(17.,az)*step(4.2,vW.y);
-  if(cor>.5){h3 n=normalize(N+vec3(.006*sin(vW.x*6.+sin(vW.z*2.)*2.)+.004*sin(vW.x*17.+vW.z*3.),0.,.010*sin(vW.x*3.+vW.z*5.)+.006*sin(vW.z*13.+vW.x*4.)));r=reflect(-V,n);F=.10+.90*pow(1.-nv,2.2);
-   vec3 g=vec3(.74,.40,.060);hf wv=sin(vW.x*3.1+sin(vW.z*.9+vW.x*.7)*2.1)*.5+sin(vW.x*7.7+vW.z*.55+sin(vW.z*1.9)*1.3)*.3+sin(vW.x*17.+vW.z*1.3+sin(vW.x*3.)*2.)*.2;hf up=clamp((abs(vW.z)-17.)/10.,0.,1.);R=(lamps(vW,normalize(r+vec3(.05,0.,.0)),.055)+lamps(vW,normalize(r-vec3(.05,0.,.0)),.055)+lamps(vW,r,.030)*.8)*.92*vec3(1.,.70,.27)*(.88+.24*wv)+g*(.24+.80*up*up)*(.72+.62*wv)*(.75+.25*sin(vW.x*2.3+sin(vW.z*1.1)*1.5));c=g*.050+c*.22;}
+  float cor=max(step(17.,az)*step(4.2,vW.y),step(14.05,az)*step(4.2,vW.y)*step(vW.y,4.5)*step(N.y,-.5));
+  if(cor>.5){       // one sheet of polished gold: the lamps stand in it upside down, a little uneven, as in the photograph
+   hf gx=ox(vec2(vW.x*2.3+3.,vW.z*1.1))-.5,gz=ox(vec2(vW.x*5.1,vW.z*2.6+9.))-.5,gr=ox(vec2(vW.x*7.,vW.z*46.))-.5,gs=ox(vec2(vW.x*1.7+5.,vW.z*14.))-.5;h3 n=normalize(N+vec3(.0035*gx+.0025*gr,0.,.006*gz+.004*gr));r=reflect(-V,n);F=.30+.70*pow(1.-nv,2.0);
+   vec3 g=vec3(.95,.50,.075),l_=lamps(vW,r,.010)*.5+(lamps(vW,normalize(r+vec3(.006,0.,.016)),.016)+lamps(vW,normalize(r-vec3(.006,0.,.016)),.016))*.25;hf up=clamp((az-14.)/13.,0.,1.),ed=min(vW.x+2.4,3.73-vW.x);
+   l_=mix(l_,vec3(l_.r)*vec3(1.,.74,.26)*.45,step(l_.r,l_.b));R=l_*3.4*vec3(1.,.90,.68)+g*.38*up*up*up;c=g*(.145+.23*up*up)*(1.+.10*gr+.12*gs+.10*gx)*(.86+.14*smoothstep(.0,.9,ed));c+=g*.30*smoothstep(.075,.055,ed)*smoothstep(.0,.02,ed);R*=1.-.6*smoothstep(.075,.055,ed);}
   else if(vW.x<-.2){h3 n=normalize(N+vec3(.010*sin(vW.x*5.+vW.z*2.),0.,.012*sin(vW.z*7.+vW.x)));r=reflect(-V,n);F=.16+.84*pow(1.-nv,2.2);float hx=abs(fract((vW.x+2.)/2.3)-.5);R=mix(vec3(.86,.36,.17),vec3(1.12,.53,.26),smoothstep(-9.,-3.,vW.x))*(.17+.10*exp(-hx*hx*9.)+.05*sin(vW.x*1.3+vW.z*.9));c*=vec3(1.02,.66,.47)*(.92+.05*sin(vW.x*31.+sin(vW.z*2.2)*1.7)+.04*sin(vW.x*83.+vW.z*1.6)+.03*sin(vW.x*11.+vW.z*.7));c=mix(c,vec3(1.,.385,.150)*dot(c,vec3(.45,.40,.15))*mix(1.9,1.25,abs(N.y)),.85);}
   else if(vW.x<4.3&&out_<.4){c*=.30;R=lamps(vW,r,.035)*1.6*vec3(1.,.8,.55);}else R=lamps(vW,r,.035)*4.2*vec3(1.,.9,.7)+textureLod(env,r,5.).rgb*vec3(.7,.55,.36)*occ*(1.-out_*.8);
  #elif KIND==7
