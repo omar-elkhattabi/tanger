@@ -613,7 +613,7 @@ function events() {
     callout("Saved");
     joy(p.t === 0 ? 2 : 0);
    }
-  } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") { callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n + (e.card && e.pen ? ", penalty" : "")); shake = .15; if (e.card) { $("#call").prepend(el("i", "card " + e.card)); $("#call").classList.add("slow"); } } else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
+  } else if (e.e === "smash") { slow = .22; slowT = .13; shake = .32; } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") { callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n + (e.card && e.pen ? ", penalty" : "")); shake = .15; if (e.card) { $("#call").prepend(el("i", "card " + e.card)); $("#call").classList.add("slow"); } } else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
    const G0 = g;
    fade(async () => {
     if (g !== G0) return;

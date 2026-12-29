@@ -3,7 +3,7 @@ import { as } from "./duo.js";
 
 import { makeLink } from "./link.js";
 
-export const VERSION = 4;
+export const VERSION = 5;
 
 const PF = [ "stun", "beat", "beatS", "held", "guard", "leap", "flip", "cel", "out", "home", "look", "hand", "yc" ], BF = [ "own", "to", "lastT", "lastP", "hands", "air", "wall", "lock" ], GF = [ "ph", "sc", "bank", "style", "half", "set", "pen", "shoot", "taker", "keeper", "kick", "conc", "scorer", "goalT", "need", "off", "gold", "dead", "lastPass", "reb", "lastK", "pk" ];
 
