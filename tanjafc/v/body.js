@@ -1,7 +1,6 @@
 // Turns a player's state into a moving body: blends the recorded runs, then puts boots and gloves where the ball really is.
 import { A, JI, Pose } from './people.js';
-import { TRICK, FALL, gloves, ahead, topOf } from './sim.js';
-import { DB, Stride } from './match.js';
+import { TRICK, FALL, gloves } from './sim.js';
 const lerp = (a, b, k) => a + (b - a)*k;
 const LO = ['idle', 'walk', 'jog', 'run', 'sprint'], V = [0, 1.15, 2.7, 4.1, 6.4], hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ez = k => k*k*(3 - 2*k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const KICK = { shot:'shot', volley:'shot2', pass:'pass' };
@@ -21,8 +20,7 @@ export class Mover {
     let i = 0; while (i < 3 && v > V[i+1]) i++; const k = clamp((v - V[i])/(V[i+1] - V[i]), 0, 1.0), ca = A.clip[LO[i]], cb = A.clip[LO[i+1]];
     const cyc = (c, w) => c.name === 'idle' ? 0 : (c.n - 1)/30, sp = c => c.sp*sc, D0 = i ? sp(ca)*cyc(ca) : sp(cb)*cyc(cb), D1 = sp(cb)*cyc(cb), stride = D0 + (D1 - D0)*k; this.ph = (this.ph + back*v*dt/Math.max(.6, stride*(i > 2 ? 1.18 : 1)*(1 + .05*this.my[0])) + 1) % 1; this.idle += dt*30;
     const at = c => c.name === 'idle' ? this.idle : (this.ph + c.lf/(c.n - 1))*(c.n - 1);
-    const mm = p.home === undefined && DB.n > 0; if (mm) { const st = this.st ||= new Stride(this.seed), will = p.wx !== undefined && !S && !(p.stun > 0), top = will ? topOf(p, p.wrun, has) : 0; st.step(p, dt, sc, T => { const q = will ? ahead(p, p.wx, p.wz, top, T) : { x:p.x + p.vx*T, z:p.z + p.vz*T, vx:p.vx, vz:p.vz }, sp = hyp(q.vx, q.vz), a = p.fc || sp < .8 ? p.a + (p.fc ? 0 : clamp(p.w || 0, -4, 4)*Math.min(T, .25)) : p.a + clamp(wrap(Math.atan2(q.vx, q.vz) - p.a), -11*T, 11*T); return [q.x, q.z, a]; }, P); this.hips = 0; }
-    else { P.add(LO[i], at(ca), 1 - k); P.add(LO[i+1], at(cb), k); P.end(); }
+    P.add(LO[i], at(ca), 1 - k); P.add(LO[i+1], at(cb), k); P.end();
     const q = Math.atan2(b.x - p.x, b.z - p.z) - p.a, bd = hyp(b.x - p.x, b.z - p.z);
     // a crouched, ready stance when defending or waiting
     const hot = p.gk && g.ph === 'play' && !has && (b.shot ? b.shot.t !== p.t : b.own >= 0 && g.pl[b.own].t !== p.t && bd < 24), low = p.gk && !(has && !b.hands) ? (hot ? .13 : .02) : (!has && b.own >= 0 && g.pl[b.own].t !== p.t && bd < 4.5 ? .1 : has && v < 5 ? .055 : .03)*(v < 5.5 ? 1 : .3);
@@ -30,13 +28,11 @@ export class Mover {
     const ax = (p.vx - this.lx)/Math.max(dt, .004), az = (p.vz - this.lz)/Math.max(dt, .004); this.lx = p.vx; this.lz = p.vz; const fa = ax*Math.sin(p.a) + az*Math.cos(p.a), sa = ax*Math.cos(p.a) - az*Math.sin(p.a);
     this.lean += (clamp(fa*.012, -.2, .2) - this.lean)*Math.min(1, 6*dt); this.roll += (clamp(sa*.0165, -.40, .40)*Math.min(1, v/3.2) - this.roll)*Math.min(1, 6.5*dt);
     const run = !S || S.k === 'juggle' || S.k === 'stepover';
-    if (run && mm) { // the recording already leans, brakes and turns: only his own way of carrying himself is added
-      const m = this.my, w = Math.min(1, v/3); P.turn(2, m[1]*.04*w, 0, 0); P.turn(4, -m[1]*.035*w, 0, 0); P.turn(7, 0, 0, (.02 + .06*m[2])*w); P.turn(11, 0, 0, -(.02 + .06*m[2])*w); P.turn(0, this.lean*.35, 0, -this.roll*.30); this.low *= Math.exp(-6*dt); this.brake = 0; }
-    else if (run) { P.turn(0, 0, this.hips, 0); P.turn(1, 0, -this.hips*.45, 0); P.turn(2, 0, -this.hips*.3, 0); P.turn(3, 0, -this.hips*.25, 0); P.turn(0, this.lean + (this.low > .08 ? .16 : .03), 0, -this.roll); P.turn(1, this.low*1.2, 0, this.roll*.3);
+    if (run) { P.turn(0, 0, this.hips, 0); P.turn(1, 0, -this.hips*.45, 0); P.turn(2, 0, -this.hips*.3, 0); P.turn(3, 0, -this.hips*.25, 0); P.turn(0, this.lean + (this.low > .08 ? .16 : .03), 0, -this.roll); P.turn(1, this.low*1.2, 0, this.roll*.3);
       /* he looks and turns his chest into the bend first, sits down to brake, and every man carries himself his own way */
       this.tw += (clamp((p.w || 0)*.055, -.34, .34)*Math.min(1, v/2.5) - this.tw)*Math.min(1, 10*dt); this.brake += (clamp(-fa*.011 - .04, 0, .17)*Math.min(1, v/2) - this.brake)*Math.min(1, 9*dt); const m = this.my, w = Math.min(1, v/3);
       P.turn(2, m[1]*.045*w, this.tw*.55, 0); P.turn(3, 0, this.tw*.6, 0); P.turn(4, -m[1]*.04*w, 0, 0); P.turn(7, 0, 0, (.07 + .10*m[2])*w + this.brake*1.6); P.turn(11, 0, 0, -(.07 + .10*m[2])*w - this.brake*1.6); P.turn(8, 0, -.16*m[3]*w, 0); P.turn(12, 0, .16*m[3]*w, 0); P.turn(0, -this.brake*1.1, 0, 0); }
-    if (this.low > .05 && v < 2.5 && !mm) for (const [s, a] of [[1, 7], [-1, 11]]) { const w = (1 - v/2.5)*Math.min(1, this.low*8); P.turn(a, -.25*w, 0, s*.38*w); P.turn(a + 1, -.65*w, 0, 0); }
+    if (this.low > .05 && v < 2.5) for (const [s, a] of [[1, 7], [-1, 11]]) { const w = (1 - v/2.5)*Math.min(1, this.low*8); P.turn(a, -.25*w, 0, s*.38*w); P.turn(a + 1, -.65*w, 0, 0); }
     const lie = key === 'beat' && p.beat in FALL, full = lie || S && S.k === 'slide'; if (full) { this.low = 0; this.lean *= .8; this.roll *= .8; }
     let ik = 1; const kA = S ? clamp(S.t/S.d, 0, 1) : 0;
     if (S && S.hand && S.hand !== 'punt') this.arm(P, g, p, S); else if (S && (S.k === 'shot' || S.k === 'volley')) this.strike(P, g, p, S); else if (S && KICK[S.k]) this.kick(P, g, p, S); else if (S && S.k === 'bicycle') this.bicycle(P, S, kA); else if (S && S.k === 'dive') this.dive(P, g, p, S); else if (S && S.k === 'slide') this.slide(P, S, p); else if (S && S.k === 'head') { const u = Math.sin(Math.PI*clamp(S.t/.5, 0, 1)); P.root[1] += .34*u; P.turn(1, -.35*Math.cos(S.t*9)*u, 0, 0); P.turn(4, .5*u*(S.t > .12 ? 1 : -1), 0, 0); P.turn(7, -.5*u, 0, .8*u); P.turn(11, -.5*u, 0, -.8*u); }
@@ -48,12 +44,9 @@ export class Mover {
     else if (key === 'beat') { const k = clamp(p.stun/.9, 0, 1), s = -(p.beatS || 1); P.turn(0, .1*k, 0, s*.38*k); P.turn(1, .25*k, s*.4*k, 0); P.turn(7, 0, 0, .7*k); P.turn(11, 0, 0, -.7*k); P.root[1] -= .1*k; }
     if (p.gk && !S && !has && p.home === undefined && g.ph === 'play') { const o = b.own >= 0 ? g.pl[b.own] : null, on = b.shot || o && o.t !== p.t || !o && b.lastT !== p.t; this.rdy = (this.rdy || 0) + ((on ? 1 : .25) - (this.rdy || 0))*Math.min(1, 7*dt); const w = this.rdy*(1 - clamp((v - 3)/2.5, 0, 1)); P.root[1] -= .13*w; P.turn(1, .24*w, 0, 0); P.turn(4, -.2*w, 0, 0); P.fk(); for (const q of [1, -1]) { P.reach(q > 0 ? 7 : 11, [q*.36, .98, .40], w*.92, [q, -.4, -.4]); if (v < .6) P.reach(q > 0 ? 14 : 18, [q*.25, .118, q*.03], w, [q*.5, 0, 1]); } } else this.rdy = 0;
     if (p.home !== undefined) { const m = [0, 1, 2, 0][p.home]; if (m === 1) { P.fk(); for (const s of [1, -1]) P.reach(s > 0 ? 7 : 11, [s*.17, .98, .03], 1, [s*1, 0, -.55]); } else if (m === 2) { P.turn(0, 0, .22, 0); P.turn(5, 0, -.15, 0); } }
-    if (mm && (run || key === 'beat') && !full) { P.fk(); this.st.plant(p, P, dt, sc); }
     // two feet on the floor when he crouches
-    if (!mm || !run) P.root[1] -= this.low*(1 - Math.min(1, v/7)*.5); P.fk();
-    if ((run || key === 'beat') && !full && !mm) { const Q = [P.at(16), P.at(20)]; for (const f of [0, 1]) { const y = Q[f][1] - .118; const t = [Q[f][0] + (f ? -1 : 1)*this.low*.75, Math.max(.118, .118 + (y + this.low*(1 - Math.min(1, v/7)*.5))), Q[f][2]]; const h = P.at(f ? 18 : 14), kn = P.at(f ? 19 : 15), hy = this.hips; P.reach(f ? 18 : 14, t, 1, [kn[0] - h[0] + (f ? -.05 : .05) + .22*Math.sin(hy), kn[1] - h[1], kn[2] - h[2] + .22*Math.cos(hy)]); } }
-    // the touch itself: the nearer boot goes out to the ball, pushes, and comes back into the stride
-    if (run && !full && (!p.gk || !b.hands)) { const ago = g.t - (p.tT ?? -9), nx = has && p.plan && !g.dead ? p.tT + p.plan.T - g.t : 9, L = this.local(p, b.x, b.y, b.z), pre = nx > -.05 && nx < .12 && ago > .09 && L[1] < .5 ? 1 - Math.max(0, nx)/.12 : 0, post = ago >= 0 && ago < .13 ? 1 - ago/.13 : 0; if (post > 0 && !this.tp) { this.tp = 1; this.tf = this.tf ?? p.tF; } if (!pre && !post) { this.tp = 0; this.tf = null; } const w = Math.max(ez(pre), ez(post)); if (w > 0) { if (pre && this.tf == null) { const a = P.at(16), c = P.at(20); this.tf = Math.abs(L[0]) > .13 ? L[0] > 0 ? 0 : 1 : a[2] > c[2] ? 0 : 1; } const f = this.tf ? 18 : 14, sd = this.tf ? -1 : 1, X = clamp(L[0], sd > 0 ? -.12 : -.5, sd > 0 ? .5 : .12), Z = clamp(L[2] - .17, -.25, .62); P.reach(f, [X, Math.max(.125, Math.min(.5, L[1]*.6 + .07)), Z], w*(L[2] > .95 ? .4 : .95), [sd*.2, .2, 1]); } }
+    P.root[1] -= this.low*(1 - Math.min(1, v/7)*.5); P.fk();
+    if ((run || key === 'beat') && !full) { const Q = [P.at(16), P.at(20)]; for (const f of [0, 1]) { const y = Q[f][1] - .118; const t = [Q[f][0] + (f ? -1 : 1)*this.low*.75, Math.max(.118, .118 + (y + this.low*(1 - Math.min(1, v/7)*.5))), Q[f][2]]; const h = P.at(f ? 18 : 14), kn = P.at(f ? 19 : 15), hy = this.hips; P.reach(f ? 18 : 14, t, 1, [kn[0] - h[0] + (f ? -.05 : .05) + .22*Math.sin(hy), kn[1] - h[1], kn[2] - h[2] + .22*Math.cos(hy)]); } }
     if (S && S.k === 'juggle' && has) { const L = this.local(p, b.x, b.y, b.z); if (L[1] < .75) { const w = clamp((.8 - L[1])/.35, 0, 1); P.reach(18, [L[0]*.6 - .05, L[1] - .02, L[2] - .10], w); } }
     if (p.gk && has && b.hands && !(S && S.k === 'pass')) { const L = this.local(p, b.x, b.y, b.z); for (const s of [1, -1]) P.reach(s > 0 ? 7 : 11, [L[0] + s*.12, L[1] + .02, L[2] - .05], 1, [s*.8, -.8, -.2]); }
     // eyes on the ball
@@ -81,7 +74,7 @@ export class Mover {
   arm(P, g, p, S){ // roll it out low, or hurl it over the shoulder
     const k = clamp(S.t/S.hit, 0, 1), w = clamp(S.t/.08, 0, 1)*clamp((S.d - S.t)/.18, 0, 1), roll = S.hand === 'roll'; P.turn(1, (roll ? .55*k : -.18 + .45*k)*w, (roll ? -.2 : -.5 + .9*k)*w, 0); if (roll) { P.turn(0, .30*k*w, 0, 0); P.root[1] -= .22*k*w; } P.fk(); const B = g.b.own === p.id ? this.local(p, g.b.x, g.b.y, g.b.z) : roll ? [-.12, .85, .62] : [-.05, 1.35, .62]; P.reach(11, [B[0], B[1] + (roll ? .06 : -.04), B[2] - .05], w, [-1, roll ? .1 : .5, -.4]); P.reach(7, [.34, roll ? .95 : 1.35, .38], w*.7, [1, 0, -.4]); }
   bicycle(P, S, k){ const T = this.tmp ||= new Pose(), c = A.clip.flip; T.begin(); T.add('flip', 6 + k*(c.n - 12), 1); T.end(); T.root[0] *= .3; T.root[2] *= .3; P.mix(T, clamp(k*8, 0, 1)*clamp((1 - k)*7, 0, 1)); }
-  poke(P, g, p, S){ const k = S.t < .16 ? ez(S.t/.16) : ez(clamp((S.d - S.t)/.24, 0, 1)); P.turn(0, .14*k, 0, 0); P.turn(1, .22*k, -.2*k, 0); P.root[1] -= .17*k; P.root[2] += .1*k; P.turn(7, -.2*k, 0, .7*k); P.turn(11, .3*k, 0, -.6*k); P.fk(); { const B = !S.hitB || S.t < .16 ? this.pb = this.local(p, g.b.x, g.b.y, g.b.z) : this.pb, on = B && hyp(B[0], B[2]) < 1.15 && B[2] > .2; P.reach(18, on ? [clamp(B[0], -.5, .4), .14, clamp(B[2] - .08, .3, 1)] : [-.05, .13, .92], k); } P.reach(14, [.17, .118, -.18], k); }
+  poke(P, g, p, S){ const k = S.t < .16 ? ez(S.t/.16) : ez(clamp((S.d - S.t)/.24, 0, 1)); P.turn(0, .14*k, 0, 0); P.turn(1, .22*k, -.2*k, 0); P.root[1] -= .17*k; P.root[2] += .1*k; P.turn(7, -.2*k, 0, .7*k); P.turn(11, .3*k, 0, -.6*k); P.fk(); P.reach(18, [-.05, .13, .92], k); P.reach(14, [.17, .118, -.18], k); }
   slide(P, S){ // the recorded sweep: down on his side, studs first, hand on the floor, and up off it
     P.begin(); P.add('slide', S.t*30, 1); P.end(); const k = ez(clamp(S.t/.09, 0, 1))*ez(clamp((.62 - S.t)/.16, 0, 1)); P.turn(1, -.34*k, 0, .10*k); P.turn(2, -.12*k, 0, 0); P.turn(4, .28*k, 0, 0); P.fk(); P.reach(18, [-.04, .17, P.root[2] + .96], k, [0, .6, .5]); P.turn(20, -.45*k, 0, 0); }
 dive(P, g, p, S){ // load, throw himself at it, land on his side, get up with it

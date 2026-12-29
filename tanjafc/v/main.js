@@ -1,16 +1,16 @@
 import * as T from "./three.module.js";
 
-import { loadPeople, Human, img, A as BODY } from "./people.js";
+import { loadPeople, Human, img } from "./people.js";
 
 import { World, PLACES } from "./world.js";
 
+import { Intro } from "./intro.js";
 
 import { deepen } from "./extra.js";
 
 import { makeTrophy } from "./trophy.js";
 
 import { traits, TRAIT } from "./traits.js";
-import { build } from "./match.js";
 
 import { TEAMS, PHOTO, FACE } from "./data.js";
 
@@ -37,11 +37,11 @@ const LEVEL = [ "Easy", "Normal", "Hard" ], ROUND = [ "Quarter-final", "Semi-fin
 
 let S = Street;
 
-/* ---------- what is remembered ---------- */ const KEY = "street.two.1", opt = {
+/* ---------- what is remembered ---------- */ const KEY = "tanja.new.1", opt = {
  sport: "street",
  club: "irt",
  foe: "bar",
- place: "yard",
+ place: "hansaplatz",
  mode: {
   street: "match"
  },
@@ -56,12 +56,7 @@ let S = Street;
 };
 
 try {
- let o = JSON.parse(localStorage.getItem(KEY) || "null");
- if (!o) {
-  /* the first time after the old game: his club, opponent and four men come with him */ const w = JSON.parse(localStorage.getItem("tanja.new.1") || "{}");
-  o = {};
-  for (const k of [ "club", "foe", "level", "four", "run", "sound", "zoom" ]) w[k] !== void 0 && (o[k] = w[k]);
- }
+ const o = JSON.parse(localStorage.getItem(KEY) || "{}");
  Object.assign(opt, o, {
   mode: {
    ...opt.mode,
@@ -116,7 +111,6 @@ function paint() {
   return new T.WebGLRenderer({
    canvas: canvas,
    antialias: true,
-   alpha: false,
    powerPreference: "high-performance",
    preserveDrawingBuffer: !!window.TEST
   });
@@ -129,9 +123,13 @@ function paint() {
  }
 })();
 
-const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R), draw3 = () => R.render(scene, cam);
+R.toneMapping = T.ACESFilmicToneMapping;
 
-const fl2 = world.floor, U2 = fl2.u;
+R.shadowMap.enabled = true;
+
+R.shadowMap.type = T.PCFShadowMap;
+
+const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R);
 
 let W = 1, H = 1, tall = false, dpr = Math.min(2, devicePixelRatio || 1);
 
@@ -141,7 +139,6 @@ function size() {
  tall = H > W * 1.05;
  R.setPixelRatio(dpr);
  R.setSize(W, H, false);
-
  cam.aspect = W / H;
  cam.updateProjectionMatrix();
 }
@@ -149,7 +146,7 @@ function size() {
 addEventListener("resize", () => {
  size();
  camSnap = true;
- draw3();
+ R.render(scene, cam);
 });
 
 // what this phone can hold: remembered, and only changed between two plays
@@ -159,15 +156,53 @@ const Q = { low: 0, high: 0 }, setQ = () => {
   dpr = Math.min(d, devicePixelRatio || 1);
   size();
  }
+ opt.flat && R.shadowMap.enabled && noShadow();
 };
 
 const humans = [], movers = [], mv = () => movers;
+
+let shade, ring, mark;
+
+function extras() {
+ const c = document.createElement("canvas");
+ c.width = c.height = 64;
+ const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+ r.addColorStop(0, "rgba(0,0,0,.62)");
+ r.addColorStop(.5, "rgba(0,0,0,.26)");
+ r.addColorStop(1, "rgba(0,0,0,0)");
+ g.fillStyle = r;
+ g.fillRect(0, 0, 64, 64);
+ shade = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({
+  map: new T.CanvasTexture(c),
+  transparent: true,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2
+ }), 23);
+ shade.frustumCulled = false;
+ shade.renderOrder = 1;
+ scene.add(shade);
+ const m = o => new T.MeshBasicMaterial({
+  color: "#fff",
+  transparent: true,
+  opacity: o,
+  depthWrite: false,
+  toneMapped: false
+ });
+ ring = new T.Mesh(new T.RingGeometry(.4, .48, 40).rotateX(-Math.PI / 2), m(.95));
+ mark = new T.Mesh(new T.RingGeometry(.4, .45, 40).rotateX(-Math.PI / 2), m(.55));
+ for (const x of [ ring, mark ]) {
+  x.position.y = .025;
+  x.renderOrder = 4;
+  x.visible = false;
+  scene.add(x);
+ }
+}
 
 async function dress(slot, k, idx, side, gk, lite) {
  if (!humans[slot]) {
   humans[slot] = new Human;
   scene.add(humans[slot].g);
-  humans[slot].g.traverse(o => o.layers.enable(1));
   movers[slot] = new Mover(humans[slot], slot + 1);
  }
  await humans[slot].dress(TEAMS[k].players[idx], TEAMS[k], side, await img(crest(k)), gk, lite, false);
@@ -189,7 +224,17 @@ async function venue() {
  const p = place();
  world.place !== p && await world.go(p);
  world.back2();
- }
+ world.sun.position.set(...p.key[2]);
+ world.sun.target.position.set(0, 0, 0);
+ const c = world.sun.shadow.camera;
+ c.left = -17;
+ c.right = 17;
+ c.top = 12;
+ c.bottom = -12;
+ c.far = 45;
+ c.updateProjectionMatrix();
+ world.sun.target.updateMatrixWorld();
+}
 
 /* ---------- home ---------- */ let screen = "load", T0 = 0, g = null, homeJob = 0;
 
@@ -200,7 +245,7 @@ const SPOT4 = [ [ -1.62, 0, .16 ], [ -.52, .32, .05 ], [ .58, .08, -.08 ], [ 1.6
 async function home() {
  noChamp();
  for (const id of [ "prev", "nextc", "names" ]) $("#" + id).hidden = false;
- $("#club img").hidden = $("#osquad").hidden = !($("#oplace").hidden = true);
+ $("#club img").hidden = $("#osquad").hidden = $("#oplace").hidden = false;
  screen = "home";
  g = null;
  replay = null;
@@ -221,9 +266,8 @@ async function home() {
  $("#ofoe small").textContent = ON.on ? "Friend" : "Against";
  $("#club h1").textContent = TEAMS[k].name;
  labels();
- world.joy.value = .1;
- fl2.marks();
- fl2.u.ball.value.z = 9;
+ ring && (ring.visible = mark.visible = false);
+ world.joy.value = 0;
  const f = front(k);
  await Promise.all(f.map((i, s) => dress(s, k, i, "home", s === 0 && true ? 1 : 0)));
  if (my !== homeJob || screen !== "home") return;
@@ -399,7 +443,7 @@ function fade(f) {
 }
 
 /* ---------- a match ---------- */ const HOLD = touch ? "Flick the small stick" : "Press Ctrl with an arrow", TIPS = {
- street: [ "Hold {o} longer for a harder shot", HOLD + " at a man: through his legs", "{o} twice for a finesse shot, three times to chip", "{x} twice: pass and go, the next pass finds him", "Hold {t} without the ball to close him down" ]
+ street: [ "Hold {o} longer for a harder shot", HOLD + " at a man: through his legs", "{o} twice for a finesse shot, three times to chip", "{x} twice: pass and go, the next pass finds him", "Beat men to fill your bar for a power shot" ]
 };
 
 let sides = [ "home", "home" ], hudKey = "", tipN = 0, buf = null, rec = [], replay = null, slow = 1, slowT = 0, shake = 0, foe = "bar", perf = {
@@ -479,14 +523,13 @@ async function begin(o = {}) {
   show("hud");
   T0 = 0;
   g.pt = 0;
-  world.joy.value = .1;
+  world.joy.value = .35;
   au.level(.34);
   camSnap = true;
   drawStick();
   g.view && ON.arrived();
  });
  opt.played[sp] = (opt.played[sp] || 0) + 1;
- document.body.classList.toggle("known", opt.played[sp] > 3);
  save();
 }
 
@@ -516,7 +559,6 @@ function versus() {
 $("#play").onclick = () => go();
 
 let tipT = 0;
-
 
 const callout = (t, sub) => {
  const c = $("#call");
@@ -553,9 +595,11 @@ function events() {
    au.kick(e.v);
    if (e.shot) {
     joy(0);
+    if (e.hot) {
+    }
+    if (e.k === "bicycle") {
+    }
    }
-  } else if (e.e === "wall" || e.e === "post") {
-   au.kick(e.v * .5);
   } else if (e.e === "panna") {
    joy(1.2);
   } else if (e.e === "style") [ "panna", "sombrero" ].includes(e.k) && e.t === 0 && callout(NAME[e.k]); else if (e.e === "full" && e.t === 0) setTimeout(() => g && callout("Power shot", "Your next shot is a rocket"), 700); else if (e.e === "save") {
@@ -596,7 +640,7 @@ function events() {
    const s = g.pl[e.p];
    callout(e.worth > 1 ? `${e.worth} points` : "Goal", (e.og ? "Own goal" : s.s.n) + (e.min ? `, ${e.min}′` : ""));
    g.shown = false;
-   g.legend = e.og || !PHOTO[s.s.n] ? null : s;
+   g.legend = e.og ? null : s;
   } else if (e.e === "end") {
    const G0 = g;
    setTimeout(() => g === G0 && finish(), 1500);
@@ -669,7 +713,6 @@ function hud() {
 
 /* ---------- controls ---------- */ const attacking = () => {
  const b = g.b;
- if (g.ph === "ready" || g.ph === "intro") return g.kick === 0;
  if (g.dead) return g.dead.t === 0;
  if (g.ph === "set" || g.ph === "dead") return g.set?.t === 0;
  return b.own >= 0 ? g.pl[b.own].t === 0 : b.to >= 0 && g.pl[b.to].t === 0;
@@ -866,6 +909,10 @@ function padTick() {
   padB[i] = b.pressed;
  });
  const hit = i => padB[i] && !was[i], any = [ 0, 1, 2, 3, 9 ].some(hit);
+ if (intro) {
+  any && endIntro();
+  return;
+ }
  if (screen !== "game") {
   for (const k in held) held[k] = 0;
   padF.r = 0;
@@ -1004,7 +1051,7 @@ function context(c) {
   ctxT = T0;
   return;
  }
- if (ctxNow && T0 - ctxT < .18) return;
+ if (ctxNow && T0 - ctxT < .35) return;
  ctxW = "";
  ctxNow = c;
  for (const k of [ "x", "o", "q", "t" ]) $("#b" + k + " span").textContent = CTX[c][k];
@@ -1042,7 +1089,7 @@ function press(k, down) {
   return;
  }
  const i = inp(), c = g.pl[g.ctl];
- if (![ "play", "set" ].includes(g.ph) && !(g.ph === "ready" && g.kick === 0)) {
+ if (g.ph !== "play" && g.ph !== "set") {
   down && (held[k] = 0);
   return;
  }
@@ -1103,8 +1150,7 @@ function act(a) {
  const o = g.b.own >= 0 ? g.pl[g.b.own] : null;
  o && o.t === 0 && !busy(o) ? run(o, a) : buf = {
   ...a,
-  till: now() + .7,
-  end: now() + 2.4
+  till: now() + .55
  };
 }
 
@@ -1116,7 +1162,7 @@ function run(o, a) {
   a.k === "p" && S.pass(g, o, m.x - o.x, m.z - o.z, a.how);
   return;
  }
- a.k === "p" ? S.pass(g, o, a.x, a.z, a.how === 2 ? 2 : a.how === 1) : a.k === "s" ? S.shoot(g, o, a.pow, a.aim) : S.trick(g, o, a.x, a.z);
+ a.k === "p" ? S.pass(g, o, a.x, a.z, a.how === 1) : a.k === "s" ? S.shoot(g, o, a.pow, a.aim) : S.trick(g, o, a.x, a.z);
 }
 
 for (const k of [ "x", "o", "q", "t", "l" ]) {
@@ -1449,7 +1495,6 @@ $("#arun").onclick = () => {
 };
 
 document.body.classList.toggle("arun", !!opt.run);
-document.body.classList.toggle("known", (opt.played.street || 0) > 3);
 
 function resume(quiet) {
  if (ON.on && quiet !== true) {
@@ -1513,6 +1558,7 @@ function champView() {
   m.envMapIntensity = [ 1.9, 1.5 ][i];
  });
  for (const h of humans) h && (h.g.visible = false);
+ ring && (ring.visible = mark.visible = false);
  world.ball.visible = false;
  cam.position.set(Math.sin(a) * D, 1.34, z + Math.cos(a) * D);
  cam.lookAt(-rx * side, 1.24 + up, z - rz * side);
@@ -1646,8 +1692,7 @@ function startReplay() {
    who: g.scorer
   };
   show("rep");
-  fl2.marks();
-  trail.mesh.visible = false;
+  ring.visible = mark.visible = trail.mesh.visible = false;
  });
 }
 
@@ -1702,9 +1747,7 @@ function playReplay(dt) {
  let i = 0;
  while (i < rec.length - 2 && rec[i + 1].at <= r.f) i++;
  const a = rec[i], b = rec[i + 1], k = clamp((r.f - a.at) / (b.at - a.at || 1), 0, 1), L = (x, y) => x + (y - x) * k;
- const rx = world.ball.position.x, rz = world.ball.position.z;
  world.ball.position.set(L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2], b.b[2]));
- spinBy(world.ball.position.x - rx, world.ball.position.z - rz);
  a.p.forEach((p, n) => {
   const q = b.p[n], h = humans[n];
   h.g.visible = !!(p && q);
@@ -1721,8 +1764,6 @@ function playReplay(dt) {
   }, k);
   h.write(P);
  });
- U2.ball.value.set(world.ball.position.x, world.ball.position.z, Math.max(0, world.ball.position.y - .11));
- humans.forEach((h, n) => n < 8 && feet(h, n, !h.g.visible));
  const bx = world.ball.position.x, bz = world.ball.position.z, by = world.ball.position.y, hl = S.HL, hw = S.HW, B = 1;
  const near = r.take ? 1.2 : 2.2;
  if (r.take) {
@@ -1831,6 +1872,7 @@ function noEyes() {
  cam.near = .15;
  camSnap = true;
  for (const e of $("#tagsfp").children) e.hidden = true;
+ ring.material && (ring.visible = false);
 }
 
 function tagsFP() {
@@ -1907,7 +1949,7 @@ function camera(dt) {
    wl.set(clamp(fx + 2.4 - ex * .15, -S.HL, S.HL - .5), .3, side(.74, 1.3));
    fov = 52;
   } else {
-   const R1 = touch && !padOn ? 3.1 : 0; /* at that end he looks a little further, so the goal is clear of the buttons */
+   const R1 = touch && !padOn ? 2.7 : 0; /* at that end he looks a little further, so the goal is clear of the buttons */
    wp.set(clamp(fx * .86 + (R1 * clamp((fx - 4) / 5, 0, 1) + (R1 ? 1.2 * clamp((fx + 5) / 5, 0, 1) : 0)), -8.4, 8.4 + R1 * 1.3), 5.1, 17 + 3 * (1 - wide) + fz * .14);
    wl.set(clamp(fx * .92 + (R1 * clamp((fx - 4) / 5, 0, 1) + (R1 ? 1.2 * clamp((fx + 5) / 5, 0, 1) : 0)), -9.4, 9.4 + R1 * 1.3), 1.1, fz * .28 - 1);
    fov = 32;
@@ -1984,23 +2026,16 @@ function camera(dt) {
 
 let bx0 = 0, bz0 = 0;
 
-function spinBy(x, z) {
- const l = hyp(x, z);
- l > 1e-4 && l < 2 && world.ball.quaternion.premultiply(bq.setFromAxisAngle(ax.set(z / l, 0, -x / l), l / .11));
-}
-
-function feet(h, n, out) {
- /* where the boots are */
- const S = h.g.scale.x, cs = Math.cos(h.g.rotation.y), sn = Math.sin(h.g.rotation.y);
- [ 16, 20 ].forEach((j, q) => { const a = h.pose.at(j), t = h.pose.at(j + 1), x = (a[0] + t[0]) / 2 * S, z = (a[2] + t[2]) / 2 * S; U2.feet.value[n * 2 + q].set(out ? 99 : h.g.position.x + x * cs + z * sn, h.g.position.z - x * sn + z * cs, Math.max(0, Math.min(a[1], t[1] + .02) * S - .03)); });
-}
-
-function live2(dt, i) {
- const b = g.b, on = [ "play", "ready", "set" ].includes(g.ph) && screen === "game", c = g.pl[g.ctl];
- g.pl.forEach((p, n) => feet(humans[n], n, p.out));
- U2.ball.value.set(b.x, b.z, Math.max(0, b.y - .11));
- const q = !on || !c ? null : b.own === g.ctl ? S.target(g, c, i?.x || 0, i?.z || 0) : null;
- fl2.marks(on && c && !c.out ? c : null, q);
+function shades() {
+ for (let i = 0; i < 22; i++) {
+  const h = humans[i], on = h && h.g.visible;
+  V3.set(on ? h.g.position.x : 0, on ? .019 : -5, on ? h.g.position.z : 0);
+  shade.setMatrixAt(i, M4.compose(V3, QI, V.set(1.05, 1, 1.05)));
+ }
+ const b = world.ball.position, s = .34 + Math.min(1.4, b.y * .22);
+ V3.set(b.x, b.y > 9 ? -5 : .02, b.z);
+ shade.setMatrixAt(22, M4.compose(V3, QI, V.set(s, 1, s)));
+ shade.instanceMatrix.needsUpdate = true;
 }
 
 function project() {
@@ -2014,7 +2049,61 @@ function project() {
  }
 }
 
+let intro = null;
+
+const endIntro = () => {
+ if (!intro) return;
+ const i = intro;
+ intro = null;
+ screen = "wait";
+ fade(async () => {
+  i.dispose();
+  world.ball.visible = true;
+  await home();
+ });
+};
+
+addEventListener("pointerdown", () => intro && endIntro());
+
+addEventListener("keydown", () => intro && endIntro());
+
+async function opening() {
+ try {
+  const i = new Intro(scene);
+  await i.load(crest(opt.club), crest(opt.foe === opt.club ? "bar" : opt.foe));
+  homeJob++;
+  for (const h of humans) h && (h.g.visible = false);
+  ring.visible = mark.visible = false;
+  world.ball.visible = false;
+  for (let k = 0; k < 23; k++) shade.setMatrixAt(k, (new T.Matrix4).makeTranslation(0, -9, 0));
+  shade.instanceMatrix.needsUpdate = true;
+  follow(0, 0);
+  screen = "intro";
+  show("none");
+  $("#names").innerHTML = "";
+  intro = i;
+  return true;
+ } catch (e) {
+  console.error(e);
+  return false;
+ }
+}
+
 export function frame(dt) {
+ if (intro) {
+  T0 += dt;
+  world.time.value += dt;
+  const r = intro.update(Math.min(dt, .05), cam, tall);
+  if (r === "hit") {
+   au.kick(24);
+   au.clip("cheer", .8);
+   world.joy.value = 1.1;
+  }
+  R.render(scene, cam);
+  r === "end" && endIntro();
+  return;
+ }
+ if (screen === "intro") return;
  if (g?.view) {
   ON.pump(dt);
   if ((replay && !replay.hold && !replay.done || !$("#legend").hidden) && ![ "goal", "end" ].includes(g.ph)) {
@@ -2051,11 +2140,9 @@ export function frame(dt) {
      x: 0,
      z: 0
     });
-    /* the ball is still coming, or not kicked off yet: what he asked for waits for it */
-    if (buf && now() < buf.end && (g.ph === "ready" || g.b.own < 0 && g.b.to >= 0 && g.pl[g.b.to].t === 0)) buf.till = Math.max(buf.till, now() + .25);
     if (buf) if (now() > buf.till) buf = null; else {
      const o = g.b.own >= 0 ? g.pl[g.b.own] : null;
-     o && o.t === 0 && g.ph === "play" && !busy(o) ? run(o, buf.k === "p" && i && hyp(i.x, i.z) > .3 ? { ...buf, x: i.x, z: i.z } : buf) : o && o.t === 1 && (buf = null);
+     o && o.t === 0 && g.ph === "play" && !busy(o) ? run(o, buf) : o && o.t === 1 && (buf = null);
     }
     g.b.own >= 0 && (g.wantShot = null);
    }
@@ -2083,17 +2170,36 @@ export function frame(dt) {
     const p = g.pl[g.taker];
     B.position.set(p.x + Math.sin(p.a) * .05, 2.02 * p.s.h / 181, p.z + Math.cos(p.a) * .05);
    }
-   /* it turns by its own spin; on the other phone, and in a replay, by the way it has travelled */
-   if (g.view) spinBy(b.x - bx0, b.z - bz0); else {
-    const w = hyp(b.wx, b.wy, b.wz);
-    w > .01 && B.quaternion.premultiply(bq.setFromAxisAngle(ax.set(b.wx / w, b.wy / w, b.wz / w), w * d));
+   const mx = b.x - bx0, mz = b.z - bz0, l = hyp(mx, mz);
+   if (l > 1e-4 && l < 2) {
+    ax.set(mz / l, 0, -mx / l);
+    B.quaternion.premultiply(bq.setFromAxisAngle(ax, Math.min(b.y > .3 || b.shot ? 13 * d : .5, l / .11)));
    }
    bx0 = b.x;
    bz0 = b.z;
-   
-   live2(d, i);
+   trail.step(b, d);
    const sz = 1;
    B.scale.setScalar(sz);
+   const c = g.pl[g.ctl], live = [ "play", "ready", "set" ].includes(g.ph) && screen === "game", on = c && live, rs = 1;
+   ring.visible = on;
+   if (on) {
+    if (ring.who !== c.id) {
+     ring.dx = ring.who == null ? 0 : ring.position.x - c.x;
+     ring.dz = ring.who == null ? 0 : ring.position.z - c.z;
+     ring.who = c.id;
+    }
+    const e = Math.exp(-dt * 15);
+    ring.dx *= e;
+    ring.dz *= e;
+    ring.position.set(c.x + ring.dx, .025, c.z + ring.dz);
+    ring.scale.setScalar(rs);
+   }
+   const q = b.to >= 0 && g.pl[b.to].t === 0 ? g.pl[b.to] : on && (b.own === g.ctl || g.ph === "set" && g.set.t === 0) && hyp(i?.x || 0, i?.z || 0) > .3 ? S.target(g, c, i.x, i.z) : null;
+   mark.visible = !!q && on && q !== c;
+   if (mark.visible) {
+    mark.position.set(q.x, .025, q.z);
+    mark.scale.setScalar(rs);
+   }
    if (screen === "game") {
     hud();
     context(attacking() ? "atk" : "def");
@@ -2147,15 +2253,19 @@ export function frame(dt) {
  }
  replay && !replay.hold || camera(dt);
  g || project();
- world.tick(dt, cam);
- draw3();
+ shades();
+ R.render(scene, cam);
 }
 
-const lighter = () => {
+const noShadow = () => {
+ R.shadowMap.enabled = false;
+ world.sun.castShadow = false;
+}, lighter = () => {
+ R.shadowMap.enabled && noShadow();
  if (dpr > 1.5) {
   dpr = 1.5;
   size();
-  draw3();
+  R.render(scene, cam);
  }
 };
 
@@ -2167,7 +2277,7 @@ function loop(t) {
  requestAnimationFrame(loop);
  padTick();
  if ([ "pause", "load", "wait", "sheet" ].includes(screen) || false) {
-  screen !== "load" && screen !== "wait" && draw3();
+  screen !== "load" && screen !== "wait" && R.render(scene, cam);
   return;
  }
  frame(dt);
@@ -2182,7 +2292,7 @@ function loop(t) {
     Q.high = 0;
     if (++Q.low > 1) {
      Q.low = 0;
-     dpr > 1.55 ? opt.dpr = 1.5 : opt.flat ? opt.dpr = Math.max(.75, dpr * (f < 36 ? .75 : .87)) : opt.flat = true;
+     opt.flat ? opt.dpr = Math.max(.75, dpr * (f < 36 ? .75 : .87)) : opt.flat = true;
      save();
      f < 26 && setQ();
     }
@@ -2406,10 +2516,12 @@ ON = makeOnline({
  });
  try {
   size();
+  extras();
   au.mute(!opt.sound);
-  await Promise.all([ tick(loadPeople().then(() => build(BODY.runs))), tick(world.load()), tick(Promise.race([ Promise.all([ document.fonts.load('700 40px "Archivo Narrow"'), document.fonts.load('900 40px Archivo') ]), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
+  await Promise.all([ tick(loadPeople()), tick(world.load()), tick(Promise.race([ document.fonts.load('700 40px "Archivo Narrow"'), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
   await tick(venue());
   await tick(home());
+  window.TEST && !window.INTRO || await opening();
   $("#load").style.opacity = 0;
   setTimeout(() => $("#load").remove(), 500);
   window.TEST ? window.API = {
@@ -2417,7 +2529,9 @@ ON = makeOnline({
     return movers;
    },
    FP: FP,
-   scene: scene,
+   get intro() {
+    return intro;
+   },
    Human: Human,
    frame: frame,
    press: press,

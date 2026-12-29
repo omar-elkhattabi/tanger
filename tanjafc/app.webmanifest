@@ -1,1 +1,1 @@
-{"name": "Street FC 2", "short_name": "Street FC 2", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#02040c", "theme_color": "#02040c", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "Street Soccer", "short_name": "Street Soccer", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#02040c", "theme_color": "#02040c", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

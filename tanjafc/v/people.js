@@ -59,8 +59,7 @@ export function img(u) {
 }
 
 export async function loadPeople() {
- const [pb, mb, rb] = await Promise.all([ "a/people.txt", "a/moves.txt", "a/run.txt" ].map(bytes));
- A.runs = rb;
+ const [pb, mb] = await Promise.all([ "a/people.txt", "a/moves.txt" ].map(bytes));
  A.pb = pb;
  for (const c of MOVES) A.clip[c.name] = {
   ...c,

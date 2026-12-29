@@ -3,9 +3,9 @@ import { as } from "./duo.js";
 
 import { makeLink } from "./link.js";
 
-export const VERSION = 2;
+export const VERSION = 5;
 
-const PF = [ "stun", "beat", "beatS", "held", "guard", "leap", "flip", "cel", "out", "home", "look", "hand", "yc", "tT", "tF" ], BF = [ "own", "to", "lastT", "lastP", "hands", "air", "wall", "lock" ], GF = [ "ph", "sc", "bank", "style", "half", "set", "pen", "shoot", "taker", "keeper", "kick", "conc", "scorer", "goalT", "need", "off", "gold", "dead", "lastPass", "reb", "lastK", "pk" ];
+const PF = [ "stun", "beat", "beatS", "held", "guard", "leap", "flip", "cel", "out", "home", "look", "hand", "yc" ], BF = [ "own", "to", "lastT", "lastP", "hands", "air", "wall", "lock" ], GF = [ "ph", "sc", "bank", "style", "half", "set", "pen", "shoot", "taker", "keeper", "kick", "conc", "scorer", "goalT", "need", "off", "gold", "dead", "lastPass", "reb", "lastK", "pk" ];
 
 const ACT = [ "pass", "shoot", "trick", "tackle", "light", "superSlide", "again", "swap", "onetwo", "loft", "screen", "penKick", "penDive" ], TEAM = new Set([ "swap", "onetwo", "loft" ]), NOP = new Set([ "screen", "penKick", "penDive" ]), REPLY = new Set([ "again", "superSlide", "onetwo", "loft" ]);
 
@@ -505,7 +505,7 @@ export function makeOnline(X) {
    };
   }
   if (ok) {
-   const i = X.inp(), has = b.own === c.id, pc = c.pace || .5, big = S.HL > 40, top = (big ? i.run ? 6.9 + 1.9 * pc : 4.3 + .4 * pc : i.run ? 5.9 + 1.6 * pc : 3.6 + .4 * pc) * (has ? .93 + .05 * (c.dri || .5) : 1), k = Math.min(1, dt * (has ? 7 : 9));
+   const i = X.inp(), has = b.own === c.id, pc = c.pace || .5, big = S.HL > 40, top = (big ? i.run ? 6.9 + 1.9 * pc : 4.3 + .4 * pc : i.run ? 5.7 + 1.5 * pc : 3.7 + .4 * pc) * (has ? .92 : 1), k = Math.min(1, dt * (has ? 7 : 9));
    pr.vx += (i.x * top - pr.vx) * k;
    pr.vz += (i.z * top - pr.vz) * k;
    pr.x += pr.vx * dt;

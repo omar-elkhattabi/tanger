@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Street FC 2</title>
-<meta name="claude:search" content="Street FC 2, a 3D street football game for phone and computer, played four against four on a concrete court inside a steel cage, in daylight. The ball rolls and bounces by physics and the players move from recorded motion. Eight clubs with real squads, skill moves, cups, and a friend on another phone. In the style of FIFA Street and Volta.">
+<title>Street Soccer</title>
+<meta name="claude:search" content="Street Soccer, a 3D street football game for phone and computer. Four against four in a cage, alone or against a friend, with panna, last man standing and cups. Eight clubs with real squads, tricks, goal replays and legends' photos on the goal screens. In the style of FIFA Street.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>@font-face{font-family:Archivo;src:url(a/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:"Archivo Narrow";src:url(a/narrow.woff2) format("woff2");font-weight:700}.m{display:none!important}</style><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Street FC 2"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<style>@font-face{font-family:Archivo;src:url(a/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:"Archivo Narrow";src:url(a/narrow.woff2) format("woff2");font-weight:700}</style><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Street Soccer"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
 <style>
 :root{--c:#a50044;--on:#fff;--chalk:#f4f0e6;--ink:#141416;--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -135,17 +135,6 @@ body #face,body.arun:not(.x) #face{right:4px;bottom:calc(12px + env(safe-area-in
 .cd{display:flex;gap:2px}.cd:empty{display:none}.cd i,#call .card{display:block;background:#ffd21f;border-radius:1.5px}.cd i{width:7px;height:11px}.cd i.red,#call .card.red{background:#e5202b}
 #call .card{display:inline-block!important;width:30px!important;height:42px!important;min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:0;flex:none;margin:0 14px 0 0;vertical-align:-9px;border-radius:4px;transform:rotate(-6deg);box-shadow:0 4px 14px #0007}#call.slow{font-size:clamp(28px,4.6vw,44px)}#call.slow.on{animation-duration:2s}
 #hud.pk #bx,#hud.pk #bq,#hud.pk #bt,#hud.pk #bl{opacity:.15}
-/* ---- second game: light, no boxes ---- */
-.fb{background:#06070b38;box-shadow:inset 0 0 0 1.5px #ffffff3d;opacity:.92}.fb.down{background:#ffffff33}.sh,#rst,body.arun:not(.x) #rst{background:#06070b30;border-color:#ffffff30;box-shadow:inset 0 0 0 1.5px #ffffff30}#rst,body.arun:not(.x) #rst{box-shadow:none}#stick{border-color:#ffffff3d}#stick i{background:#f4f0e6b8}
-body.known .fb span{display:none}body.known .fb u{top:50%;margin-top:-22px}
-#bl.off{opacity:0}
-#score{background:#06070bb0;box-shadow:none;border-radius:8px}#score #clock{background:none}#pausebtn{background:#06070b80;box-shadow:none}
-#home::before{background:linear-gradient(0deg,#05060af2 0,#05060ab8 20%,#05060a00 46%),linear-gradient(180deg,#05060ab0 0,#05060a00 32%)}
-#bar{background:none;box-shadow:none;border:0;padding:0;gap:4px;align-items:center}#bar .opt{background:none;box-shadow:none;padding:6px 10px 6px 0;border-radius:0}#bar .opt::before{display:none}#bar .opt small{font-size:14px;opacity:.6}#bar .opt strong{font-size:20px;font-weight:800;font-stretch:112%}
-#bar .go{border-radius:10px;min-height:64px;min-width:190px;font-size:31px;box-shadow:0 0 44px -6px var(--c)}
-#friend{background:#06070b80;color:#fff;box-shadow:none;border-radius:10px}
-.sheet{background:#07080cf5}.opt,.card,.pl,.set button,.close,.frb{border-radius:10px}
-#end::before{background:linear-gradient(90deg,#05060af0 0,#05060ab0 34%,#05060a30 70%)}@media (orientation:portrait){#bar .opt{flex:1 1 44%}#end::before{background:linear-gradient(0deg,#05060aee,#05060a90)}}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="fade"></div>
@@ -175,6 +164,6 @@ body.known .fb span{display:none}body.known .fb u{top:50%;margin-top:-22px}
 <div class="layer" id="rep" hidden>Replay</div>
 <div class="layer" id="pause" hidden><div><h2 class="big">Paused</h2><div id="keys"></div><div class="row"><button class="go big" id="resume">Resume</button><button class="opt" id="snd"></button><button class="opt" id="lvl"></button><button class="opt" id="arun"></button><button class="opt" id="view1"></button><button class="opt" id="quit">Leave match</button></div></div></div>
 <div class="layer" id="end" hidden><div><h2 class="big"></h2><div id="final"></div><div id="stats"></div><div class="row"><button class="go big" id="again"></button><button class="opt" id="back">Home</button></div></div></div>
-<div class="layer" id="load"><div><div class="big">Street FC 2</div><i><b></b></i></div></div>
+<div class="layer" id="load"><div><div class="big">Street Soccer</div><i><b></b></i></div></div>
 <script type="module" src="main.js"></script>
 </body></html>

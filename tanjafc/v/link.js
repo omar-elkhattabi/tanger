@@ -1,5 +1,5 @@
 // The line between two phones. First straight from phone to phone; if a network will not allow that, through a public message relay.
-const PRE = "streetfc2-2-", RELAY = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], enc = new TextEncoder(), dec = new TextDecoder();
+const PRE = 'tanjafc-2-', RELAY = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], enc = new TextEncoder(), dec = new TextDecoder();
 let lib = null; const load = () => lib ||= new Promise((ok, no) => { if (window.Peer) return ok(); const s = document.createElement('script'); s.src = 'peer.js'; s.onload = ok; s.onerror = () => { lib = null; no(new Error('peer')); }; document.head.append(s); });
 /* just enough of MQTT to say something and hear something */
 function relay(url, topicIn, topicOut, on){
