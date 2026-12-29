@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=178';
-import {fz} from './tz.js?v=178';
+import {Post} from './post.js?v=179';
+import {fz} from './tz.js?v=179';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -189,7 +189,7 @@ const BAYL=COMMON+PANE+`float giS=1.;varying vec4 vG;float farSun(){return mix(1
 `;
 const LFM='#include <lights_fragment_maps>\n{vec3 Nw=inverseTransformDirection(geometryNormal,viewMatrix);irradiance=giE(Nw);\n#ifdef STANDARD\n iblIrradiance=vec3(0.);radiance*=mix(.35,1.,giS);\n#endif\n}';
 const GAPU=[0,1,2,3,4,5,6].map(k=>{const r=GAPD?.rect[k];return r?new T.Vector4(r[0]-OFF[0]+.5,r[1]-OFF[2]+.5,r[2]-OFF[0]-.5,r[3]-OFF[2]-.5):new T.Vector4(1e6,1e6,1e6,1e6)});
-const U0={uGI:{value:gi},uEye:eye,uOf:{value:GRP.position},uHS:{value:new T.Vector2(HX,HZ)},uSC:{value:surf.userData.sc||new T.Vector2(SMP*2048,SMP*2048)},uGap:{value:GAPU},uOwn:{value:[0,1,2,3].map(k=>{const r=M.dom[k];return r?new T.Vector4(r[0]-OFF[0]+1,r[1]-OFF[2]+1,r[2]-OFF[0]-1,r[3]-OFF[2]-1):new T.Vector4(1e6,1e6,1e6,1e6)})},uCut:{value:CUT},uRm:{value:roomC},uRd:{value:roomD}};
+const U0={uGI:{value:gi},uEye:eye,uOf:{value:GRP.position},uHS:{value:new T.Vector2(HX,HZ)},uSC:{value:surf.userData.sc||new T.Vector2(SMP*2048,SMP*2048)},uGap:{value:GAPU},uOwn:{value:[0,1,2,3].map(k=>{const r=M.dom[k];return r?new T.Vector4(r[0]-OFF[0]+1,r[1]-OFF[2]+1,r[2]-OFF[0]-1,r[3]-OFF[2]-1):new T.Vector4(1e6,1e6,1e6,1e6)})},uCut:{value:CUT},uRm:{value:roomC},uRd:{value:roomD}};if(/^(ny|e55|chu)/.test(M.dir))(S0.rmNY??=S0.tex('rooms-ny.webp',1,false)).then(t=>{U0.uRm.value=t}).catch(()=>0);   // the shops' signs in English
 const COAST_=!CF?.ny;          // where the sea comes into the quarter itself
 const mkhook=U0=>(m,{vert='',frag={},head=PLAIN,vhead='',uni={},key})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U0,uni);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uOf;\n'+vhead).replace('#include <fog_vertex>','#include <fog_vertex>\n vec4 w4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n w4=instanceMatrix*w4;\n#endif\n vW=(modelMatrix*w4).xyz-uOf;');if(vert)s.vertexShader=vert(s.vertexShader);
