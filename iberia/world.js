@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=157';
+import {Post} from './post.js?v=158';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
@@ -318,7 +318,7 @@ farG.ib.array.set(BAY);farG.instanceCount=NB;farG.ib.needsUpdate=true;const near
 function fillBays(x,z){if(fill0&&Math.hypot(x-fill0[0],z-fill0[1])<6)return;fill0=[x,z];nearU.value.set(x,z,NEAR);const c=mods.map(()=>0);for(let a=Math.floor((x-NEAR)/16);a<=Math.floor((x+NEAR)/16);a++)for(let b=Math.floor((z-NEAR)/16);b<=Math.floor((z+NEAR)/16);b++)for(const o of near8.get(a*4096+b)||[]){if(Math.hypot(BAY[o]-x,BAY[o+2]-z)>=NEAR)continue;const k=BAY[o+7];if(c[k]<CAP)mods[k].geometry.ib.array.set(BAY.subarray(o,o+ST),c[k]++*ST)}
  mods.forEach((m,k)=>{m.geometry.instanceCount=c[k];m.visible=c[k]>0;m.geometry.ib.clearUpdateRanges();m.geometry.ib.addUpdateRange(0,c[k]*ST);m.geometry.ib.needsUpdate=true})}
 // the corner buildings, modelled piece by piece from the photographs
-const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,h===0x31443a?9:f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 const ROOMS=[],v1h=new T.Vector3();let heroM;{
  for(const t of[orn_||orn,ornn_||ornn]){t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;if(t.userData.late){R.initTexture(t);t.userData.late=0;t.image.close?.()}}
  const NYT=(()=>{const s=D.ny?.st||[[0]],d=new Float32Array(20*s.length);s.forEach((q,i)=>d.set(q.slice(0,20),i*20));const x=new T.DataTexture(d,5,s.length,T.RGBAFormat,T.FloatType);x.minFilter=x.magFilter=T.NearestFilter;x.needsUpdate=true;return x})();
@@ -447,7 +447,11 @@ wall=o;}
  else if(k<39.5){o=vec3(.018,.12,.062)*mix(.7,1.3,vn(vF*vec2(9.,9.)));fR=.2;}
  else if(k<40.5){o=vec3(.16,.105,.045)*mix(.6,1.3,vn(vF*21.));fR=.38;}
  else if(k<41.5){o=vec3(.9,.8,.6);fEm=vec3(7.,4.6,2.2);}
- else if(k>49.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>1.5){float mt=texelFetch(uPa,ivec2(int(k-49.5),0),0).a;vec3 N0=normalize(vN0);bool hz=abs(N0.y)>.6;vec2 u=hz?vW.xz:vec2(vF.x,vW.y);vec3 n,wc;
+ else if(k>49.5&&vN0.y>.9&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>8.5){float ds=distance(vW,cameraPosition);vec2 g1=vec2(0.),wd=vW.xz;float am=1.-smoothstep(30.,220.,ds);for(int i=0;i<4;i++){float s_=.55*pow(2.1,float(i)),a_=float(i)*1.7+.4;vec2 u=mat2(cos(a_),-sin(a_),sin(a_),cos(a_))*wd*vec2(1.,1.6)*s_;float h0=vn(u),hx=vn(u+vec2(.12,0.))-h0,hz=vn(u+vec2(0.,.12))-h0;g1+=vec2(hx,hz)*mat2(cos(a_),sin(a_),-sin(a_),cos(a_))*(i==3?.4*smoothstep(30.,8.,ds):1.);}
+    float br=mix(.25,1.,smoothstep(.35,.7,vn(wd*.035+3.)));vec3 nn=normalize(vec3(g1.x*.30*br,1.,g1.y*.30*br)),V_=normalize(cameraPosition-vW),r_=reflect(-V_,nn);r_.y=abs(r_.y);float fz=.03+.97*pow(1.-max(dot(nn,V_),0.),4.2);
+    vec3 sk=mix(vec3(.80,.86,.92),vec3(.24,.42,.70),smoothstep(.02,.75,r_.y))*mix(1.,1.25,smoothstep(.45,.75,vn(r_.xz/(r_.y+.18)*1.1+7.)));float az=atan(r_.x,r_.z),tl=.085+.05*vn(vec2(az*9.,2.))+.035*vn(vec2(az*31.,5.));sk=mix(vec3(.030,.048,.022)*(.7+.8*vn(vec2(az*40.,r_.y*60.))),sk,smoothstep(tl-.012,tl+.02,r_.y));
+    vec3 dp=vec3(.018,.036,.026)*mix(.8,1.3,vn(wd*.12));o=vec3(0.);fGl=0.;fMi=0.;fR=1.;fEm=mix(dp,sk*.80,fz)+vec3(1.,.94,.82)*2.2*pow(max(dot(r_,normalize(vec3(-.384,.743,.548))),0.),260.);rkN=nn;rkF=1.;}
+ else if(k>49.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>1.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a<8.5){float mt=texelFetch(uPa,ivec2(int(k-49.5),0),0).a;vec3 N0=normalize(vN0);bool hz=abs(N0.y)>.6;vec2 u=hz?vW.xz:vec2(vF.x,vW.y);vec3 n,wc;
   #define RKC(q,l) pow(texture(uRk,vec3(q,l)).rgb,vec3(2.2))
   #define RKNN(q,l) (texture(uRk,vec3(q,l)).xyz*2.-1.)
   float lum=vn(vW.xz*.13+vW.y*.21);
