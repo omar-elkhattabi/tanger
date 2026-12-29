@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=181';
-import {fz} from './tz.js?v=181';
+import {Post} from './post.js?v=182';
+import {fz} from './tz.js?v=182';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -329,7 +329,7 @@ const LEAFY=`   vec3 N0=normalize(vN0),V_=normalize(cameraPosition-vW);vec2 t_=n
      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 e=c+vec2(i,j);float h0=h12(e+dl*31.),h1_=h12(e+dl*17.+5.),a_=h0*6.283;vec2 d=q-e-.5-(vec2(h1_,h12(e+3.))-.5)*.8;d=mat2(cos(a_),-sin(a_),sin(a_),cos(a_))*d;float le=1.-length(d*vec2(1.25,2.3+.8*abs(d.x)));if(le>.0&&h1_+.01>bz&&h12(e+77.+dl)>.18){bz=h1_+.01;float ti=dot(vec3(cos(a_)*.55,.62,sin(a_)*.55),vec3(-.384,.743,.548));bc=mix(vec3(.050,.105,.026),vec3(.135,.215,.050),h0)*(.50+.95*max(ti,0.)+.25*h1_)*(1.-.22*smoothstep(.05,.0,abs(d.y)))*(1.-dl*.24);}}
      lf=bc;}
    o=mix(vec3(.052,.092,.026)*(.75+.5*vn(u*5.)),lf,nr)*vec3(.84,.78,.88);`;
-const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,h===0x31443a?9:h===0x35502a||h===0x4f6b35?12:h===0x8f8b82?13:h===0xd3c7b4?14:M.id==='medina'&&(h===0x6d8f86||h===0xd9ddd8)?11:PLS[M.id]&&[0x4a7fc0,0x5b92bb,0x26b0aa,0x37a3c4,0x2f97b4,0x3fa9d0].includes(h)?10:f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,h===0x31443a?9:h===0x35502a||h===0x4f6b35?12:h===0x8f8b82?13:h===0xd3c7b4?14:h===0xb5694c?15:M.id==='medina'&&(h===0x6d8f86||h===0xd9ddd8)?11:PLS[M.id]&&[0x4a7fc0,0x5b92bb,0x26b0aa,0x37a3c4,0x2f97b4,0x3fa9d0].includes(h)?10:f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 const ROOMS=[],v1h=new T.Vector3();let heroM;{
  for(const t of[orn_||orn,ornn_||ornn]){t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;if(t.userData.late){R.initTexture(t);t.userData.late=0;t.image.close?.()}}
  const NYT=(()=>{const s=D.ny?.st||[[0]],d=new Float32Array(20*s.length);s.forEach((q,i)=>d.set(q.slice(0,20),i*20));const x=new T.DataTexture(d,5,s.length,T.RGBAFormat,T.FloatType);x.minFilter=x.magFilter=T.NearestFilter;x.needsUpdate=true;return x})();
@@ -473,10 +473,11 @@ wall=o;}
    o=mix(vec3(.045,.27,.37),vec3(.075,.36,.45),vn(fl*.35))*(1.-.16*gt)*(.82+.75*ca*nr+.25*(1.-nr))*(1.-fz*.9);
    vec3 sk=mix(vec3(.80,.86,.92),vec3(.26,.45,.74),smoothstep(.02,.75,r_.y));fEm=sk*.80*fz+vec3(1.,.95,.86)*2.*pow(max(dot(r_,normalize(vec3(-.384,.743,.548))),0.),420.);fGl=0.;fMi=0.;fR=1.;rkN=vec3(0.,1.,0.);rkF=1.;}
  else if(k>49.5&&vN0.y>.8&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>12.5){   // park paving: grey setts, and the pale bands of small square tiles
-   float tl=step(13.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a);vec2 p=vW.xz,cs=mix(vec2(.215,.145),vec2(.20),tl);p=mat2(.964,.267,-.267,.964)*p;vec2 q=p/cs;float rw=floor(q.y);q.x+=(1.-tl)*(.5*mod(rw,2.)+(h12(vec2(rw,3.))-.5)*.3);vec2 id=floor(q),e=(.5-abs(fract(q)-.5))*cs;float px=max(fwidth(p.x),fwidth(p.y)),fw=1.-smoothstep(.02,.07,px),h0=h12(id),wj=mix(.0065,.0035,tl)*mix(1.,.6+.8*vn(p*9.),1.-tl),j=mix(mix(.86,.95,tl),smoothstep(wj-.5*px,wj+.004+.5*px,min(e.x,e.y)),fw);
+   float tl=step(13.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a),lt=step(14.5,texelFetch(uPa,ivec2(int(k-49.5),0),0).a);vec2 p=vW.xz,cs=mix(vec2(.215,.145),vec2(.20),tl);p=mat2(.964,.267,-.267,.964)*p;vec2 q=p/cs;float rw=floor(q.y);q.x+=(1.-tl)*(.5*mod(rw,2.)+(h12(vec2(rw,3.))-.5)*.3);vec2 id=floor(q),e=(.5-abs(fract(q)-.5))*cs;float px=max(fwidth(p.x),fwidth(p.y)),fw=1.-smoothstep(.02,.07,px),h0=h12(id),wj=mix(.0065,.0035,tl)*mix(1.,.6+.8*vn(p*9.),1.-tl),j=mix(mix(.86,.95,tl),smoothstep(wj-.5*px,wj+.004+.5*px,min(e.x,e.y)),fw);
    float n2=vn(p*.31),n1=vn(p*2.1),n3=vn(p*31.);vec3 st=mix(mix(vec3(.112,.105,.092),vec3(.168,.160,.142),h0),vec3(.355,.338,.308)*mix(.93,1.05,h0),tl)*mix(.84,1.12,n2)*mix(.93,1.05,n1)*(.88+.24*n3);
    {vec2 d=abs(fract(q*2.)-.5);st*=1.-tl*fw*.10*smoothstep(.44,.49,max(d.x,d.y));}st*=1.-.16*smoothstep(.55,.9,vn(p*.9+17.));
-   vec3 jc=mix(mix(vec3(.060,.055,.046),vec3(.048,.062,.028),smoothstep(.55,.85,vn(p*.8+5.))),vec3(.19,.18,.16),tl);o=mix(jc,st,j);fR=.88;}
+   vec3 jc=mix(mix(vec3(.060,.055,.046),vec3(.048,.062,.028),smoothstep(.55,.85,vn(p*.8+5.))),vec3(.19,.18,.16),tl);o=mix(jc,st,j);fR=.88;
+   if(lt>.5){vec2 w=mat2(.941,.337,-.337,.941)*vW.xz,d=vec2(w.x+w.y,w.x-w.y)*.7071/1.2,g=.5-abs(fract(d)-.5);float ap=max(fwidth(d.x),fwidth(d.y)),ln=1.-smoothstep(.10-ap*.5,.115+ap*.5,min(g.x,g.y));ln=mix(ln,.36,smoothstep(.25,.7,ap));vec2 t=abs(fract(d*6.)-.5);float jt=smoothstep(.46,.49,max(t.x,t.y))*(1.-smoothstep(.02,.06,ap));vec3 rd=mix(vec3(.235,.088,.052),vec3(.30,.122,.075),h12(floor(d*6.)))*mix(.88,1.1,n2),pk=vec3(.40,.262,.182)*mix(.93,1.05,h12(floor(d*6.)+7.));o=mix(rd,pk,ln)*(.9+.18*n3)*(1.-.35*jt);fR=.72;}}
  else if(k>49.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>11.5){   // a clipped hedge: small leaves in layers, dark between them
 ${LEAFY}fR=.62;}
  else if(k>49.5&&vN0.y>.9&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>10.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a<11.5&&(distance(vW.xz,vec2(500.,447.))<30.||distance(vW.xz,vec2(-610.5,-211.))<6.||distance(vW.xz,vec2(-521.5,-179.5))<6.)){
