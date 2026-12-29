@@ -5,7 +5,6 @@ import { loadPeople, Human, img } from "./people.js";
 import { World, PLACES } from "./world.js";
 
 import { Pipe } from "./pipe.js";
-import { bank } from "./ai.js";
 
 import { deepen } from "./extra.js";
 
@@ -102,7 +101,7 @@ const crest = k => `a/c-${TEAMS[k]?.src || k}.webp`, place = () => PLACES.find(p
 }, tone = c => light(c[0]) < .16 ? c[1] : c[0], photo = n => PHOTO[n] ? PHOTO[n][2] : null, faceCss = f => `url(a/p-${f}.webp)`;
 
 function paint() {
- const a = GLOW[opt.club]?.[0] || accent(opt.club), r = document.documentElement.style;
+ const a = accent(opt.club), r = document.documentElement.style;
  r.setProperty("--c", a);
  r.setProperty("--on", light(a) > .6 ? "#141416" : "#fff");
 }
@@ -125,7 +124,7 @@ function paint() {
  }
 })();
 
-const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R), pipe = new Pipe(R, scene, world.floor), draw3 = () => pipe.render(cam);
+const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R), pipe = new Pipe(R, scene), draw3 = () => pipe.render(cam);
 
 const fl2 = world.floor, U2 = fl2.u;
 
@@ -138,7 +137,7 @@ function size() {
  R.setPixelRatio(dpr);
  R.setSize(W, H, false);
  pipe.size(W, H, dpr);
- if (U2.rot.value !== +tall) { U2.rot.value = +tall; g && scr[0] && screen !== "home" && fl2.crests(...scr); }
+
  cam.aspect = W / H;
  cam.updateProjectionMatrix();
 }
@@ -156,17 +155,10 @@ const Q = { low: 0, high: 0 }, setQ = () => {
   dpr = Math.min(d, devicePixelRatio || 1);
   size();
  }
- pipe.q = opt.flat ? 0 : 2;
+ pipe.soft = !opt.flat;
 };
 
 const humans = [], movers = [], mv = () => movers;
-
-/* the colours a club puts on the floor; the second is used when two are alike */
-const GLOW = { irt: [ "#1257ff", "#19c3ff" ], mar: [ "#e8102c", "#00a85a" ], bar: [ "#d4004a", "#2a55ff" ], rma: [ "#7d4dff", "#ffb432" ], ars: [ "#ff1626", "#ffb400" ], mil: [ "#ff1030", "#8b9cc4" ], mun: [ "#ff2a12", "#ffc800" ], liv: [ "#ee0a28", "#00c4ae" ] }, glows = (a, b) => {
- const A = (GLOW[a] || [ accent(a), "#ffffff" ])[0], B = GLOW[b] || [ accent(b), "#ffffff" ], d = c => { const f = h => [ 1, 3, 5 ].map(i => parseInt(h.slice(i, i + 2), 16)), x = f(A), y = f(c); return hyp(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
- return [ A, d(B[0]) > 150 ? B[0] : B[1] ];
-};
-let glowNow = [ "#1257ff", "#d4004a" ];
 
 async function dress(slot, k, idx, side, gk, lite) {
  if (!humans[slot]) {
@@ -227,19 +219,8 @@ async function home() {
  $("#club h1").textContent = TEAMS[k].name;
  labels();
  world.joy.value = .1;
- {
-  const f0 = opt.foe;
-  glowNow = glows(k, f0);
-  world.colors(glowNow[0], glowNow[0]);
-  fl2.calm();
-  fl2.clkW = 0;
-  fl2.hotW = 0;
-  fl2.tide = 30;
-  U2.lines.value = .8;
-  img(crest(k)).then(i => { if (screen === "home" && opt.club === k) { fl2.crests(i, null, [ 0, .9, 11 ]); world.screen(i, null, "", "", glowNow[0], glowNow[0]); } });
-  world.board([ TEAMS[k].name, TEAMS[k].code, TEAMS[k].name, TEAMS[k].code ]);
-  fl2.start();
- }
+ fl2.marks();
+ fl2.u.ball.value.z = 9;
  const f = front(k);
  await Promise.all(f.map((i, s) => dress(s, k, i, "home", s === 0 && true ? 1 : 0)));
  if (my !== homeJob || screen !== "home") return;
@@ -488,16 +469,6 @@ async function begin(o = {}) {
   buf = null;
   hudKey = "";
   ctxNow = "";
-  glowNow = glows(opt.club, foe);
-  world.colors(...glowNow);
-  fl2.calm();
-  U2.tide.value = 0;
-  fl2.tide = 0;
-  U2.lines.value = 1;
-  U2.halc.value.forEach((v, i) => { const c = new T.Color(glowNow[i > 3 ? 1 : 0]).lerp(new T.Color("#fff"), .25); v.set(c.r, c.g, c.b); });
-  Promise.all([ img(crest(opt.club)), img(crest(foe)) ]).then(([ a, b ]) => { fl2.crests(a, b); world.screen(a, b, 0, 0, ...glowNow); scr = [ a, b ]; });
-  boards();
-  fl2.start();
   $("#hud").className = "layer";
   $("#clock").hidden = false;
   $("#call").className = "big";
@@ -505,7 +476,7 @@ async function begin(o = {}) {
   show("hud");
   T0 = 0;
   g.pt = 0;
-  world.joy.value = .5;
+  world.joy.value = .1;
   au.level(.34);
   camSnap = true;
   drawStick();
@@ -541,9 +512,8 @@ function versus() {
 
 $("#play").onclick = () => go();
 
-let tipT = 0, scr = [];
+let tipT = 0;
 
-const boards = () => world.board([ TEAMS[opt.club].name, `${TEAMS[opt.club].code} ${g ? g.sc[0] : 0} – ${g ? g.sc[1] : 0} ${TEAMS[foe].code}`, TEAMS[foe].name, `${TEAMS[opt.club].code} ${g ? g.sc[0] : 0} – ${g ? g.sc[1] : 0} ${TEAMS[foe].code}` ]);
 
 const callout = (t, sub) => {
  const c = $("#call");
@@ -578,7 +548,6 @@ function events() {
   const p = e.p != null ? g.pl[e.p] : null;
   if (e.e === "kick") {
    au.kick(e.v);
-   fl2.ripple(g.b.x, g.b.z, e.hot ? "#ffb020" : e.shot ? "#ffffff" : glowNow[p.t], e.hot ? 2.2 : e.shot ? .9 + e.v * .02 : .32);
    if (e.shot) {
     joy(0);
     if (e.hot) {
@@ -587,16 +556,8 @@ function events() {
     }
    }
   } else if (e.e === "wall" || e.e === "post") {
-   fl2.ripple(g.b.x, g.b.z, "#ffffff", Math.min(1.3, .25 + e.v * .04));
    au.kick(e.v * .5);
-  } else if (e.e === "bounce") {
-   e.v > 1.6 && fl2.ripple(g.b.x, g.b.z, glowNow[g.b.lastT], .3);
-  } else if (e.e === "steal") {
-   fl2.ripple(p.x, p.z, glowNow[p.t], .9);
-  } else if (e.e === "smash") {
-   fl2.ripple(p.x, p.z, "#ffffff", 1.3);
   } else if (e.e === "panna") {
-   fl2.ripple(p.x, p.z, glowNow[p.t], 1.7);
    joy(1.2);
   } else if (e.e === "style") [ "panna", "sombrero" ].includes(e.k) && e.t === 0 && callout(NAME[e.k]); else if (e.e === "full" && e.t === 0) setTimeout(() => g && callout("Power shot", "Your next shot is a rocket"), 700); else if (e.e === "save") {
    au.kick(9);
@@ -633,14 +594,8 @@ function events() {
    au.net();
    au.clip("cheer", e.t === 0 ? 1 : .55);
    joy(6);
-   const s = g.pl[e.p], gt = g.goalT;
-   fl2.boom(g.b.x, g.b.z, glowNow[gt]);
-   fl2.tide = gt ? -30 : 30;
-   fl2.hotW = 0;
-   setTimeout(() => g && g.ph === "goal" && fl2.say(e.og ? TEAMS[gt ? foe : opt.club].name.toUpperCase() : s.s.n.toUpperCase(), `${g.sc[0]} – ${g.sc[1]}`), 420);
-   boards();
-   world.screen(...scr, ...g.sc, ...glowNow);
-   (e.worth > 1 || e.og) && callout(e.worth > 1 ? `${e.worth} points` : "Own goal");
+   const s = g.pl[e.p];
+   callout(e.worth > 1 ? `${e.worth} points` : "Goal", (e.og ? "Own goal" : s.s.n) + (e.min ? `, ${e.min}′` : ""));
    g.shown = false;
    g.legend = e.og || !PHOTO[s.s.n] ? null : s;
   } else if (e.e === "end") {
@@ -1508,8 +1463,6 @@ function resume(quiet) {
  au.level(.34);
 }
 
-addEventListener("pointerdown", () => { g && g.ph === "intro" && screen === "game" && !ON.on && (g.fast = 1); });
-
 $("#pausebtn").onclick = () => pause();
 
 $("#resume").onclick = () => resume();
@@ -1591,10 +1544,6 @@ function finish() {
   save();
  }
  $("#end").classList.toggle("champ", !!champ);
- level || fl2.boom(0, 0, glowNow[won ? 0 : 1]);
- fl2.tide = level ? 0 : won ? 30 : -30;
- champ || (tall ? fl2.say(`${g.sc[0]} – ${g.sc[1]}`) : fl2.say(null));
- g.pt = 0;
  if (won) {
   au.clip("cheer", 1);
   joy(champ ? 30 : 9);
@@ -1696,12 +1645,7 @@ function startReplay() {
    who: g.scorer
   };
   show("rep");
-  fl2.calm();
-  fl2.tide = 0;
-  U2.tide.value = 0;
-  U2.hal.value.forEach(v => v.z = 0);
-  U2.clkA.value = fl2.clkW = 0;
-  lb = null;
+  fl2.marks();
   trail.mesh.visible = false;
  });
 }
@@ -1725,9 +1669,6 @@ function next() {
  setQ();
  $("#call").className = "big";
  S.next(g, true);
- fl2.say(null);
- fl2.calm();
- fl2.tide = 0;
  g.view && (g.wait = 1);
  rec = [];
  tipN++;
@@ -1777,8 +1718,7 @@ function playReplay(dt) {
   }, k);
   h.write(P);
  });
- if (lb) { const P = fl2.paint.u, C = U2[g.goalT ? "cB" : "cA"].value; P.p0.value.set(...lb); P.p1.value.set(world.ball.position.x, world.ball.position.z); P.w.value = .24; const lo = Math.exp(-world.ball.position.y); P.c.value.set((C.r + .2) * lo, (C.g + .2) * lo, (C.b + .2) * lo); U2.ball.value.set(world.ball.position.x, world.ball.position.z, world.ball.position.y, .2); }
- lb = [ world.ball.position.x, world.ball.position.z ];
+ U2.ball.value.set(world.ball.position.x, world.ball.position.z, Math.max(0, world.ball.position.y - .11));
  humans.forEach((h, n) => n < 8 && feet(h, n, !h.g.visible));
  const bx = world.ball.position.x, bz = world.ball.position.z, by = world.ball.position.y, hl = S.HL, hw = S.HW, B = 1;
  const near = r.take ? 1.2 : 2.2;
@@ -1936,15 +1876,21 @@ function camera(dt) {
    fx = f.x;
    fz = f.z;
   } else g.fc = null;
-  if (g.ph === "intro") {
-   /* down out of the roof while the floor lights up */
-   const e = clamp(g.pt / 2.3, 0, 1), k = 1 - (1 - e) ** 3;
-   tall ? (wp.set(-9 - 2.4 * k, 20 - 12.1 * k, 0), wl.set(-3 + 5.4 * k, .3, 0), fov = 52) : (wp.set(0, 19 - 13.9 * k, 9 + (8 + 3 * (1 - wide)) * k), wl.set(0, 1.1 * k, -1), fov = 46 - 14 * k);
-   camSnap = true;
-  } else if (g.ph === "goal" || screen === "end") {
-   /* up and back, so the whole floor can be read */
-   const s = Math.sign(b.x || 1), e = Math.min(1, g.pt / 2.6), k = e * e * (3 - 2 * e);
-   if (tall) { wp.set(-15 - 3 * k, 13 + 5 * k, 0); wl.set(-.5, 0, 0); fov = 62; } else { wp.set(s * (8 - 7 * k), 5.2 + 7.2 * k, 17 + 2.2 * k); wl.set(s * (9 - 8.4 * k), .4 * (1 - k), -.6 * k); fov = 32 + 6 * k; }
+  if (g.ph === "goal") {
+   const s = Math.sign(b.x || 1), H = S.HL;
+   g.shown || (g.shown = true);
+   wl.set(s * (H + .2), .9, b.z * .5);
+   wp.set(s * (H - 6.4), 2.2, b.z * .5 + 4.6);
+   fov = tall ? 58 : 34;
+   const q = g.pl[g.scorer];
+   if (q && !q.out && g.pt > 1.45) {
+    /* then the man himself, on his way back */ const w = g.ca = g.ca == null || g.pt < 1.55 ? q.a : g.ca + Math.atan2(Math.sin(q.a - g.ca), Math.cos(q.a - g.ca)) * Math.min(1, dt * 1.6), D = tall ? 4.3 : 3.7;
+    wp.set(q.x + Math.sin(w + .42) * D, 1.5, q.z + Math.cos(w + .42) * D);
+    wl.set(q.x, 1.18, q.z);
+    fov = tall ? 40 : 33;
+    camSnap = true;
+    cam.fov = fov;
+   } else g.ca = null;
   } else if (g.ph === "goalx") {
    const s = g.pl[g.scorer];
    g.shown || (g.shown = camSnap = true);
@@ -1978,7 +1924,7 @@ function camera(dt) {
   follow(0, 0);
  }
  for (const m of world.back || []) m.visible = !(g && tall);
- const k = camSnap ? 1 : 1 - Math.exp(-dt * (g && (g.ph === "goal" || screen === "end") ? 4.5 : 14));
+ const k = camSnap ? 1 : 1 - Math.exp(-dt * (g && g.ph === "goal" ? 3.2 : 14));
  cp.lerp(wp, k);
  cl.lerp(wl, k);
  camSnap = false;
@@ -1990,7 +1936,7 @@ function camera(dt) {
   cam.position.y += Math.sin(T0 * 53 + 1) * q * .7;
  }
  cam.lookAt(cl);
- g && screen !== "end" && ![ "goal", "pen" ].includes(g.ph) && (fov = 2 * Math.atan(Math.tan(fov / 114.6) / (opt.zoom || 1)) * 57.3);
+ g && ![ "goal", "pen" ].includes(g.ph) && (fov = 2 * Math.atan(Math.tan(fov / 114.6) / (opt.zoom || 1)) * 57.3);
  cam.fov = cam.fov < 1 ? fov : cam.fov + (fov - cam.fov) * k;
  cam.updateProjectionMatrix();
 }
@@ -2035,8 +1981,6 @@ function camera(dt) {
 
 let bx0 = 0, bz0 = 0;
 
-const col3 = c => new T.Color(c), WHT = [ 1, 1, 1 ];
-let lb = null, lf = [], laneK = 0;
 function feet(h, n, out) {
  /* where the boots are */
  const S = h.g.scale.x, cs = Math.cos(h.g.rotation.y), sn = Math.sin(h.g.rotation.y);
@@ -2044,34 +1988,11 @@ function feet(h, n, out) {
 }
 
 function live2(dt, i) {
- const b = g.b, P = fl2.paint.u, on = [ "play", "ready", "set" ].includes(g.ph), O = b.own >= 0 ? g.pl[b.own] : null, tm = O ? O.t : b.lastT, C = fl2.u[tm ? "cB" : "cA"].value, v = O ? hyp(O.vx, O.vz) : hyp(b.vx, b.vz, b.vy);
- /* the trail of the ball */
- if (!lb || hyp(lb[0] - b.x, lb[1] - b.z) > 3) lb = [ b.x, b.z ];
- const hotS = !!b.shot?.hot, k = O ? .35 + Math.min(.4, v * .05) : Math.min(1.6, .35 + v * .055), lo = Math.exp(-Math.max(0, b.y - .11) * 1.1);
- P.p0.value.set(...lb); P.p1.value.set(b.x, b.z); P.w.value = O ? .20 : .17 + Math.min(.34, v * .011);
- hotS ? P.c.value.set(2.4 * lo, 1.3 * lo, .25 * lo) : P.c.value.set((C.r * .8 + .18) * k * lo, (C.g * .8 + .18) * k * lo, (C.b * .8 + .18) * k * lo);
- lb = [ b.x, b.z ];
- g.pl.forEach((p, n) => {
-  const c = U2[p.t ? "cB" : "cA"].value, s = Math.min(.30, hyp(p.vx, p.vz) * .035) + (p.boost > 0 ? .3 : 0) + (p.st?.k === "slide" ? .6 : 0), l = lf[n] || [ p.x, p.z ];
-  P.F0.value[n].set(p.out ? 99 : l[0], l[1], p.out ? 99 : p.x, p.z); P.FC.value[n].set(c.r * s, c.g * s, c.b * s); lf[n] = hyp(l[0] - p.x, l[1] - p.z) > 2 ? null : [ p.x, p.z ];
-  feet(humans[n], n, p.out);
-  const me = p.id === g.ctl && on && screen !== "end"; U2.hal.value[n].set(p.x, p.z, p.out || g.ph === "goal" || g.ph === "end" ? 0 : me ? .56 : .40, me ? 1 : 0);
-  const H = U2.halc.value[n], c2 = me ? WHT : [ c.r * .85 + .10, c.g * .85 + .10, c.b * .85 + .10 ]; H.set(...c2);
- });
- U2.ball.value.set(b.x, b.z, Math.max(0, b.y - .11), O ? 0 : Math.min(.8, v * .03));
- /* the floor leans to whoever is pushing */
- const push = clamp(b.x * .62 + (O ? (O.t ? -1 : 1) * 2.2 : 0), -10, 10); g.ph === "goal" || (fl2.tide = push);
- fl2.hotW = g.style[0] >= 1 && O?.t === 0 || hotS && b.lastT === 0 ? .8 : 0;
- fl2.clkW = on ? .75 : 0; const s = Math.ceil(Math.max(0, g.clock)); fl2.time(g.gold ? "GOLD" : `${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`);
- /* the ball he is about to play, or the one on its way */
- const c = g.pl[g.ctl]; let L = null;
- if (on && c && screen === "game" && !replay) {
-  if (b.own === g.ctl && held.o && !c.st) { const pw = clamp((now() - held.o - .05) / .65, .05, 1), az = i && hyp(i.x, i.z) > .3 && Math.abs(i.z) > .22 ? clamp(i.z * 1.25, -1, 1) : null; L = [ b.x, b.z, S.HL, az == null ? 0 : az * 1.26, .10 + .16 * pw, 1.5 + pw * 4, [ 1, 1 - .55 * pw, .9 - .85 * pw ], .8 + pw * .5 ]; }
-  else if (b.own === g.ctl) { const q = S.target(g, c, i?.x || 0, i?.z || 0); if (q && hyp(i?.x || 0, i?.z || 0) > .3) { L = [ b.x, b.z, q.x, q.z, .07, 1.3, [ .8, .9, 1 ], .5 ]; U2.hal.value[q.id].w = .4; const d0 = Street.lane(g, 0, b.x, b.z, q.x, q.z), B = d0 < .62 && !g.open ? bank(g, 0, b.x, b.z, q.x, q.z) : null; if (B && B.L > d0 + .35 && B.L > .7) L[8] = B; } }
-  else if (b.own < 0 && b.to >= 0 && g.pl[b.to].t === 0) { const q = g.pl[b.to]; U2.hal.value[q.id].w = 1; }
- }
- laneK += ((L ? L[7] : 0) - laneK) * Math.min(1, dt * 14);
- if (L) { const B = L[8]; U2.lan2k.value = B ? 1 : 0; B && U2.lan2.value.set(B.wx, B.wz, L[2], L[3]); U2.lane.value.set(L[0], L[1], B ? B.wx : L[2], B ? B.wz : L[3]); U2.laneC.value.set(...L[6]); U2.laneP.value.set(laneK, 1, L[4], L[5]); } else U2.laneP.value.x = laneK < .02 ? 0 : laneK;
+ const b = g.b, on = [ "play", "ready", "set" ].includes(g.ph) && screen === "game", c = g.pl[g.ctl];
+ g.pl.forEach((p, n) => feet(humans[n], n, p.out));
+ U2.ball.value.set(b.x, b.z, Math.max(0, b.y - .11));
+ const q = !on || !c ? null : b.own === g.ctl ? S.target(g, c, i?.x || 0, i?.z || 0) : null;
+ fl2.marks(on && c && !c.out ? c : null, q);
 }
 
 function project() {
@@ -2110,7 +2031,7 @@ export function frame(dt) {
    }
    pace += (slow - pace) * Math.min(1, dt * (slow < pace ? 16 : 7));
    let left = Math.min(g.duo ? .1 : .05, dt) * pace, i = null;
-   if (g.ph === "intro" && g.pt > (g.fast ? 0 : 2.5)) {
+   if (g.ph === "intro" && g.pt > .7) {
     g.ph = "ready";
     g.pt = 0;
    }
