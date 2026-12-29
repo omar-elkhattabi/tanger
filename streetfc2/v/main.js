@@ -1,6 +1,6 @@
 import * as T from "./three.module.js";
 
-import { loadPeople, Human, img } from "./people.js";
+import { loadPeople, Human, img, A as BODY } from "./people.js";
 
 import { World, PLACES } from "./world.js";
 
@@ -10,6 +10,7 @@ import { deepen } from "./extra.js";
 import { makeTrophy } from "./trophy.js";
 
 import { traits, TRAIT } from "./traits.js";
+import { build } from "./match.js";
 
 import { TEAMS, PHOTO, FACE } from "./data.js";
 
@@ -2401,7 +2402,7 @@ ON = makeOnline({
  try {
   size();
   au.mute(!opt.sound);
-  await Promise.all([ tick(loadPeople()), tick(world.load()), tick(Promise.race([ Promise.all([ document.fonts.load('700 40px "Archivo Narrow"'), document.fonts.load('900 40px Archivo') ]), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
+  await Promise.all([ tick(loadPeople().then(() => build(BODY.runs))), tick(world.load()), tick(Promise.race([ Promise.all([ document.fonts.load('700 40px "Archivo Narrow"'), document.fonts.load('900 40px Archivo') ]), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
   await tick(venue());
   await tick(home());
   $("#load").style.opacity = 0;
