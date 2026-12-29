@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=129';
+import {Post} from './post.js?v=130';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
@@ -900,7 +900,7 @@ Object.defineProperties(window.G,Object.getOwnPropertyDescriptors({summon,stow,j
 
 // ---- from one city to another without leaving the page
 const LOTC={};// the Chrysler Building's hall leads to every place: a door names one, or null leaves the choice to the walker
-const PLC=[['','Tanger'],['ny/a/','Bryant Park'],['e55/a/','55th Street'],['chu/a/','Church Avenue'],['chanin','Chanin Building']],HOMES=[[221.2,16.4,.75],[499.5,493.2,3.14],[-2193.0,834.0,-1.43]];let LEFT=null;
+const PLC=[['','Tanger'],['ny/a/','Bryant Park'],['e55/a/','55th Street'],['chu/a/','Church Avenue'],['chanin','Chanin Building'],['w57','119 West 57th Street']],HOMES=[[221.2,16.4,.75],[499.5,493.2,3.14],[-2193.0,834.0,-1.43]];let LEFT=null;
 async function build(cf,at){const from=window.CITYF||'',nc=fetch(BASE+(cf||'iberia/a/')+'city.json'+V).then(r=>r.json());
   const c=await nc;/* a quarter still on its way must land before it can be cleared */await Promise.allSettled(CITY.q.map(q=>q.p).filter(Boolean));if(driving){driving=false;C.on=0;unride(me)}NET.room();way=null;BIG.dest=null;BIG.pin=null;if(BIG.open){BIG.open=false;$('#big').classList.remove('on')}
   LOTC[from]={v:VEH.map(v=>({v,x:wx(v.C.x),y:(v.C.y??0)+CUR.OFF[1],z:wz(v.C.z)})),m:VEH.findIndex(v=>v.C===C),s:mySummon};for(const v of VEH)WORLD.remove(v.o.r);VEH.length=0;mySummon=null;
