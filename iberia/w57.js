@@ -25,7 +25,7 @@ vec3 lamps(vec3 p,vec3 r,float ro){vec3 s=vec3(0.);
 void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,V)<0.)N=-N;vec3 G0=N,L=vP.a>.5?vP.rgb:L3(texture2D(lmap,vL).rgb)*K,c=vec3(0.);float al=1.,nv=clamp(dot(N,V),0.,1.);L=mix(vec3(dot(L,vec3(.33,.55,.12))),L,.62);
 #if defined(ORN)||defined(LEAF)
  vec3 dx=dFdx(vW),dy=dFdy(vW);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 n3=texture2D(nmap,vU).rgb;vec3 n_=vec3((n3.rg*2.-1.)*NK,0.);n_.z=sqrt(max(.05,1.-dot(n_.xy,n_.xy)));vec3 Tn=normalize(cross(dy,N)*ux.x+cross(N,dx)*uy.x),Bn=normalize(cross(dy,N)*ux.y+cross(N,dx)*uy.y);float sg=dot(cross(dx,dy),N)<0.?-1.:1.;N=normalize(Tn*n_.x*sg+Bn*n_.y*sg+N*n_.z);
- vec3 ld=normalize(sun-vW);if(vW.z<hallz)ld=normalize(vec3(.35*sign(.5-fract(vW.z*.68)),.9,0.)+G0*.6);float n0=max(dot(G0,ld),.0),n1=max(dot(N,ld),0.),sh=(.42+.58*n1)/(.42+.58*max(n0,.30));
+ vec3 ld=normalize(sun-vW);if(vW.z<hallz)ld=normalize(vec3(.35*sin(vW.z*4.2726),.9,0.)+G0*.6);float n0=max(dot(G0,ld),.0),n1=max(dot(N,ld),0.),sh=(.42+.58*n1)/(.42+.58*max(n0,.30));
 #endif
 #ifdef STONE
  vec3 m=L3(texture2D(map,vU).rgb),a=mix(vec3(dot(m,vec3(.36,.52,.12))),m,mix(.72,.56,HZ))*mix(vec3(1.30,1.25,1.16),vec3(1.10,1.09,1.05),HZ)*col;
@@ -46,7 +46,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  if(dot(vN,V)<0.&&vW.z<hallz)L*=1.;a=mix(vec3(dot(a,vec3(.33))),a,mix(.80,1.,gd));c=a*L*sh*mix(1.,.92,gd);if(gd>.02&&refl>.5){vec3 r=reflect(-V,N);float sp=pow(max(dot(N,normalize(ld+V)),0.),26.);c=mix(c,a*(L*.38*sh+box(r,3.6)*1.05*n3.b)+vec3(1.,.80,.42)*L*sp*1.5,gd);}
 #endif
 #ifdef LEAF
- float cav=.36+.74*smoothstep(.12,.95,n3.b);vec2 q_=vU*vec2(.9,2.1);float pt=texture2D(terr,q_*.23+.4).g*.5+.25;vec3 b=mix(vec3(.17,.088,.026),vec3(.50,.305,.118),smoothstep(.25,.95,n3.b)*(.72+.45*pt));vec3 r=reflect(-V,N),h_=normalize(ld+V);
+ float cav=.36+.74*smoothstep(.12,.95,n3.b);vec2 q_=vU*vec2(.9,2.1);float pt=texture2D(terr,q_*.23+.4).g*.5+.25;vec3 b=mix(vec3(.085,.042,.014),vec3(.50,.300,.122),smoothstep(.30,.97,n3.b)*(.70+.45*pt));vec3 r=reflect(-V,N),h_=normalize(ld+V);
  vec3 R=refl>.5?box(r,2.7+pt*.8):L*.8;c=b*cav*(L*(.10+.34*sh*sh)+R*.62)+b*L*pow(max(dot(N,h_),0.),30.)*1.1*cav;
 #endif
 #ifdef METAL
