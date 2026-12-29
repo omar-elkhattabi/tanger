@@ -34,7 +34,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  #endif
  if(dist<3.5&&lin<.5){float f=1.-smoothstep(.8,3.5,dist);vec3 t=texture2D(map,vU*5.3+.17).rgb;a*=mix(1.,clamp(t.g/.52,.72,1.30),f*.55);}
  #ifndef DESK
- {float am=dot(a,vec3(.3,.55,.15));a*=mix(mix(1.,.27/max(am,.05),.38)*vec3(.80,.835,.86),vec3(.84,.945,1.10),HZ);a=mix(a,a*a*3.1,.16*HZ);}
+ {float am=dot(a,vec3(.3,.55,.15));a*=mix(mix(1.,.27/max(am,.05),.38)*vec3(.80,.835,.86),vec3(.84,.945,1.10),HZ);a=mix(a,a*a*3.1,.16*HZ);if(HZ>.5&&abs(N.y)<.3){vec2 q=vec2(abs(N.x)>.5?vW.z:vW.x,vW.y)/vec2(1.02,.44);q.x+=.5*mod(floor(q.y),2.)+.31*h1(vec2(floor(q.y),4.));vec2 id=floor(q),f=min(fract(q),1.-fract(q))*vec2(1.02,.44);float t_=h1(id+1.7),u_=h1(id+9.1);a*=mix(vec3(.80,.80,.82),vec3(1.20,1.17,1.12),t_)*mix(vec3(1.),vec3(1.10,.95,.80),step(.80,u_));a*=mix(1.,mix(.72,1.,smoothstep(.0006,.0035,min(f.x,f.y))),1.-smoothstep(3.,8.,dist));}}
  #endif
  c=a*L;if(refl>.5){float F=F0_*1.35+(1.-F0_)*pow(1.-nv,3.6)*.9;vec3 r=reflect(-V,N);float wob=texture2D(map,vU*1.7).g-.5;r=normalize(r+cross(N,vec3(.3,.8,.5))*wob*.006);vec3 R=box(r,rough)+lamps(vW,r,.0035+rough*.012);c=c*(1.-F)+R*F;}
 #endif
@@ -73,10 +73,10 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  vec3 a=L3(texture2D(map,vU).rgb);float g=texture2D(terr,vU*vec2(9.,6.3)).r;vec3 r=reflect(-V,normalize(N+vec3(g-.5,texture2D(terr,vU*vec2(7.,5.)+.4).g-.5,0.)*.25));c=a*L*1.12;if(refl>.5)c=mix(c,box(r,1.5),.05+.3*pow(1.-nv,5.));
 #endif
 #ifdef FLOOR
- vec3 t=texture2D(terr,vW.xz/.46).rgb,t2=texture2D(terr,vW.zx/.37+.37).rgb;vec3 a;float ch=t.b;
+ vec3 t=texture2D(terr,vW.xz/.27).rgb,t2=texture2D(terr,vW.zx/.23+.37).rgb;vec3 a;float ch=t.b;
  vec3 pale=mix(vec3(.30,.275,.205),mix(vec3(.21,.195,.15),vec3(.47,.45,.385),smoothstep(.10,.70,t.r))*mix(vec3(1.),vec3(1.06,.96,.78),t.g),ch);pale*=mix(1.,.22,ch*smoothstep(.93,.96,t2.g*.5+t.g*.5+.12*t.r)*step(.5,t.b));
  vec3 dark=mix(vec3(.088,.084,.079),mix(vec3(.052,.050,.049),vec3(.40,.385,.355),smoothstep(.36,.98,t.r)),ch);
- vec3 yel=mix(vec3(.42,.255,.070),mix(vec3(.34,.19,.05),vec3(.66,.47,.20),t.r),ch);
+ if(vW.z<hallz){pale*=vec3(.86,.90,.98);dark*=vec3(.90,.98,1.12);}vec3 yel=mix(vec3(.42,.255,.070),mix(vec3(.34,.19,.05),vec3(.66,.47,.20),t.r),ch);
  #ifdef CHK
  vec2 i=floor(vU);float od=mod(i.x+i.y,2.);vec2 f=abs(fract(vU+.5)-.5),fw=fwidth(vU)+1e-5;vec2 e2=clamp((f-.0)/fw+.0,0.,1.);float ed=min(f.x,f.y);
  vec2 s_=sin(vU*3.14159265);float pr=s_.x*s_.y;float bl=clamp(pr/(fwidth(pr)+1e-5)+.5,0.,1.);a=mix(dark,pale,bl);vec2 ln=clamp((vec2(.011)-f)/fw+.5,0.,1.)*min(vec2(1.),vec2(.022)/fw);a=mix(a,vec3(.36,.235,.12),max(ln.x,ln.y)*.85);
