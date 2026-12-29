@@ -562,6 +562,7 @@ let tipT = 0;
 
 const callout = (t, sub) => {
  const c = $("#call");
+ c.classList.remove("slow");
  $("#tip").style.visibility = "hidden";
  clearTimeout(tipT);
  tipT = setTimeout(() => $("#tip").style.visibility = "", 1600);
@@ -612,7 +613,7 @@ function events() {
     callout("Saved");
     joy(p.t === 0 ? 2 : 0);
    }
-  } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n); else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
+  } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") { callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n + (e.card && e.pen ? ", penalty" : "")); shake = .15; if (e.card) { $("#call").prepend(el("i", "card " + e.card)); $("#call").classList.add("slow"); } } else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
    const G0 = g;
    fade(async () => {
     if (g !== G0) return;
@@ -694,15 +695,17 @@ let kitDot = [ "#fff", "#000" ];
 function hud() {
  mini();
  g.b;
- const c = g.pl[g.ctl], att = attacking(), k = [ g.sc, Math.ceil(Math.max(0, g.clock)), g.bank, att, c?.id, g.gold, g.style.map(v => v.toFixed(2)), g.ph, g.set?.k, false ].join();
+ const c = g.pl[g.ctl], att = attacking(), k = [ g.sc, Math.ceil(Math.max(0, g.clock)), g.bank, att, c?.id, g.gold, g.style.map(v => v.toFixed(2)), g.ph, g.set?.k, g.pk?.id, g.pl.map(p => p.yc || 0).join("") ].join();
  if (k === hudKey) return;
  hudKey = k;
  const hc = $("#hud").classList, n = $("#score").querySelectorAll(".n"), bk = $("#score").querySelectorAll(".bank"), m = $("#score").querySelectorAll(".m i");
  hc.toggle("goal", [ "goal", "end", "half" ].includes(g.ph));
  hc.toggle("kick", false);
+ hc.toggle("pk", !!g.pk && g.pl[g.pk.id].t === 0);
  hc.toggle("keep", false);
  for (const t of [ 0, 1 ]) {
   n[t].textContent = g.sc[t];
+  $("#score").querySelectorAll(".cd")[t].innerHTML = g.pl.filter(p => p.t === t && p.yc).map(p => `<i class="${p.yc > 1 ? "red" : "yellow"}"></i>`).join("");
   bk[t].textContent = g.mode === "panna" && g.bank[t] ? "+" + g.bank[t] : "";
   m[t].style.transform = `scaleX(${g.style[t]})`;
   m[t].parentNode.style.visibility = "";
@@ -713,11 +716,12 @@ function hud() {
  $("#who").textContent = c ? c.s.n : "";
  $("#bo").classList.toggle("full", g.style[0] >= 1);
  const sp = g.sport;
- $("#tip").innerHTML = sym((opt.played[sp] || 0) <= 4 && (g.ph === "ready" || (sp === "street" ? g.clock > 172 : g.clock < 9) || g.half === 2 && g.clock < g.len / 2 + 8) ? TIPS[sp][(tipN + Math.max(0, (opt.played[sp] || 0) - 1)) % TIPS[sp].length] : "");
+ $("#tip").innerHTML = sym(g.pk && g.pl[g.pk.id].t === 0 ? "Aim, then hold {o}" : (opt.played[sp] || 0) <= 4 && (g.ph === "ready" || (sp === "street" ? g.clock > 172 : g.clock < 9) || g.half === 2 && g.clock < g.len / 2 + 8) ? TIPS[sp][(tipN + Math.max(0, (opt.played[sp] || 0) - 1)) % TIPS[sp].length] : "");
 }
 
 /* ---------- controls ---------- */ const attacking = () => {
  const b = g.b;
+ if (g.dead) return g.dead.t === 0;
  if (g.ph === "set" || g.ph === "dead") return g.set?.t === 0;
  return b.own >= 0 ? g.pl[b.own].t === 0 : b.to >= 0 && g.pl[b.to].t === 0;
 };
@@ -1601,7 +1605,7 @@ function finish() {
  }
  $("#end h2").textContent = title;
  $("#final").innerHTML = `<img alt="" src="${crest(opt.club)}"><span class="big">${g.sc[0]} – ${g.sc[1]}</span><img alt="" src="${crest(foe)}">`;
- const s = g.stats, L = [ [ "Shots", "shots" ], [ "Saves", "saves" ], [ "Skills", "tricks" ], [ "Pannas", "pannas" ], [ "Passes", "passes" ], [ "Tackles", "tackles" ] ];
+ const s = g.stats, L = [ [ "Shots", "shots" ], [ "Saves", "saves" ], [ "Skills", "tricks" ], [ "Pannas", "pannas" ], [ "Passes", "passes" ], [ "Tackles", "tackles" ], [ "Fouls", "fouls" ] ];
  $("#stats").innerHTML = L.map(([n, k]) => `<b>${Array.isArray(k) ? k[0] : s[0][k]}</b><span>${n}</span><b>${Array.isArray(k) ? k[1] : s[1][k]}</b>`).join("");
  $("#again").textContent = next;
  $("#back").hidden = false;

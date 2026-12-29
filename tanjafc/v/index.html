@@ -132,6 +132,9 @@ body #face,body.arun:not(.x) #face{right:6px;bottom:calc(14px + env(safe-area-in
 @media (orientation:portrait){.fb{width:104px;height:104px}.fb u{width:41px;height:41px;top:21px;margin:0 0 0 -20.5px}.fb span{bottom:16px;font-size:13px}#face{width:264px;height:264px}#bt{left:80px}#bq{top:80px}#bo{top:80px}#bx{left:80px}
 body #face,body.arun:not(.x) #face{right:4px;bottom:calc(12px + env(safe-area-inset-bottom))}#rst,body.arun:not(.x) #rst{width:100px;height:100px;right:8px;bottom:calc(286px + env(safe-area-inset-bottom))}#bl{bottom:calc(190px + env(safe-area-inset-bottom));left:10px}#stick{width:134px;height:134px}#stick i{width:62px;height:62px;margin:-31px}}
 @media (orientation:portrait){#score{left:12px;right:auto;transform:none}#score #clock{min-width:48px}}
+.cd{display:flex;gap:2px}.cd:empty{display:none}.cd i,#call .card{display:block;background:#ffd21f;border-radius:1.5px}.cd i{width:7px;height:11px}.cd i.red,#call .card.red{background:#e5202b}
+#call .card{display:inline-block!important;width:30px!important;height:42px!important;min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:0;flex:none;margin:0 14px 0 0;vertical-align:-9px;border-radius:4px;transform:rotate(-6deg);box-shadow:0 4px 14px #0007}#call.slow{font-size:clamp(28px,4.6vw,44px)}#call.slow.on{animation-duration:2s}
+#hud.pk #bx,#hud.pk #bq,#hud.pk #bt,#hud.pk #bl{opacity:.15}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="fade"></div>
@@ -147,7 +150,7 @@ body #face,body.arun:not(.x) #face{right:4px;bottom:calc(12px + env(safe-area-in
 <div class="layer" id="tagsfp"></div><div id="note" role="status" hidden></div>
 <div class="layer" id="hud" hidden>
   <div id="who"></div>
-  <div id="score"><div><img alt=""><span class="code"></span><span class="n big">0</span><span class="bank"></span></div><div id="clock"></div><div style="justify-content:flex-end"><span class="bank"></span><span class="n big">0</span><span class="code"></span><img alt=""></div><div class="m" style="grid-column:1"><i></i></div><div class="m" style="grid-column:3"><i></i></div></div>
+  <div id="score"><div><img alt=""><span class="code"></span><span class="cd"></span><span class="n big">0</span><span class="bank"></span></div><div id="clock"></div><div style="justify-content:flex-end"><span class="bank"></span><span class="n big">0</span><span class="cd"></span><span class="code"></span><img alt=""></div><div class="m" style="grid-column:1"><i></i></div><div class="m" style="grid-column:3"><i></i></div></div>
   <button id="pausebtn" aria-label="Pause"><svg viewBox="0 0 20 22" fill="currentColor"><path d="M2 1h5v20H2zM13 1h5v20h-5z"/></svg></button>
   <div id="call" class="big"></div><div id="tip"></div>
   <div id="stick" class="touch" hidden><i></i></div>

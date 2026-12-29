@@ -3,9 +3,9 @@ import { as } from "./duo.js";
 
 import { makeLink } from "./link.js";
 
-export const VERSION = 3;
+export const VERSION = 4;
 
-const PF = [ "stun", "beat", "beatS", "held", "guard", "leap", "flip", "cel", "out", "home", "look", "hand" ], BF = [ "own", "to", "lastT", "lastP", "hands", "air", "wall", "lock" ], GF = [ "ph", "sc", "bank", "style", "half", "set", "pen", "shoot", "taker", "keeper", "kick", "conc", "scorer", "goalT", "need", "off", "gold", "dead", "lastPass", "reb", "lastK" ];
+const PF = [ "stun", "beat", "beatS", "held", "guard", "leap", "flip", "cel", "out", "home", "look", "hand", "yc" ], BF = [ "own", "to", "lastT", "lastP", "hands", "air", "wall", "lock" ], GF = [ "ph", "sc", "bank", "style", "half", "set", "pen", "shoot", "taker", "keeper", "kick", "conc", "scorer", "goalT", "need", "off", "gold", "dead", "lastPass", "reb", "lastK", "pk" ];
 
 const ACT = [ "pass", "shoot", "trick", "tackle", "light", "superSlide", "again", "swap", "onetwo", "loft", "screen", "penKick", "penDive" ], TEAM = new Set([ "swap", "onetwo", "loft" ]), NOP = new Set([ "screen", "penKick", "penDive" ]), REPLY = new Set([ "again", "superSlide", "onetwo", "loft" ]);
 
@@ -289,6 +289,11 @@ export function makeOnline(X) {
     t: tm(v.t),
     x: v.x * r,
     z: v.z * r
+   };
+
+  case "pk":
+   return {
+    id: id(v.id)
    };
 
   case "dead":
