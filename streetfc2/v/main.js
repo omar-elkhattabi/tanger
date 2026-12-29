@@ -56,7 +56,12 @@ let S = Street;
 };
 
 try {
- const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+ let o = JSON.parse(localStorage.getItem(KEY) || "null");
+ if (!o) {
+  /* the first time after the old game: his club, opponent and four men come with him */ const w = JSON.parse(localStorage.getItem("tanja.new.1") || "{}");
+  o = {};
+  for (const k of [ "club", "foe", "level", "four", "run", "sound", "zoom" ]) w[k] !== void 0 && (o[k] = w[k]);
+ }
  Object.assign(opt, o, {
   mode: {
    ...opt.mode,
