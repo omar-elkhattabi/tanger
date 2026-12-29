@@ -163,7 +163,11 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
   if(vW.x<.16&&az>.60&&az<1.86&&vW.x>-.01&&vW.y<2.6){float g_=dot(c,vec3(.333)),u_=(az-1.23)/.50+r.z*.35*sign(vW.z),h_=exp(-u_*u_*4.2)*smoothstep(.1,1.7,vW.y)*(1.-.55*smoothstep(1.75,2.3,vW.y));c=g_*mix(vec3(1.02,.82,.68),vec3(1.34,1.17,1.16),h_)*mix(.78,1.02,smoothstep(.0,1.6,vW.y))*(1.+.35*smoothstep(.5,.0,vW.y));}
   if(out_>.05)c=mix(c,pow(max(dot(c,vec3(.36,.52,.12)),0.),1.35)*vec3(3.7,2.05,.52),out_);
  #endif
- }else c=mix(c,R,clamp(F,0.,1.));}
+ }else c=mix(c,R,clamp(F,0.,1.));
+ #if KIND==4
+  if(vW.x<.3&&az<13.&&vW.y>2.7&&vW.y<4.6)c*=mix(vec3(1.),vec3(.60,.40,.27),smoothstep(.3,.8,abs(N.y)));
+ #endif
+ }
 #endif
  if(!lin){c=film(c);c=pow(c,vec3(1./2.2));
 #if KIND!=9
