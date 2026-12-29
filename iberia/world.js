@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=164';
+import {Post} from './post.js?v=165';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
@@ -336,6 +336,11 @@ const ROOMS=[],v1h=new T.Vector3();let heroM;{
   vec3 wall=wc*(.90+.16*n1)*(.95+.09*n2)*(.94+.12*n3)*(.80+.40*pl);
   {vec2 bu=vec2(w.x/.215,w.y/.073);bu.x+=.5*mod(floor(bu.y),2.);vec2 be=abs(fract(bu)-.5);float bf=1.-smoothstep(.012,.035,px),j=max(smoothstep(.445,.475,be.x),smoothstep(.40,.44,be.y));vec3 br=wall*(1.+bf*(h12(floor(bu)+sd)-.5)*.42);br=mix(br,wc*1.12+.04,j*bf*.55);
    vec2 su=vec2(w.x/1.15,w.y/.56);su.x+=.5*mod(floor(su.y),2.);vec2 se=abs(fract(su)-.5)*vec2(1.15,.56);float sf=1.-smoothstep(.03,.12,px),sj=max(smoothstep(.565,.572,se.x),smoothstep(.271,.277,se.y));vec3 so=wall*(1.+sf*(h12(floor(su)+sd)-.5)*.10)*(1.-.38*sj*sf);wall=mix(br,so,stn);}
+  ${E5?`if(si==291&&up<.5){   // the synagogue's brownstone: squared blocks, red, tan and dark by turns, every course a little different
+   float cy=w.y/.42,r=floor(cy),hr=h12(vec2(r,3.7)),wd_=mix(.62,1.05,hr);float cx=w.x/wd_+hr*7.;vec2 bi=vec2(floor(cx),r);float a1=h12(bi+11.),a2=h12(bi+29.),a3=h12(bi*1.7+5.);
+   vec3 q=mix(vec3(.205,.112,.082),vec3(.300,.205,.150),smoothstep(.35,.9,a1));q=mix(q,vec3(.115,.070,.058),smoothstep(.72,.80,a2));q=mix(q,vec3(.250,.108,.070),smoothstep(.80,.86,a3)*.8);
+   q=mix(vec3(.212,.132,.100),q,.64);vec2 e=vec2(abs(fract(cx)-.5)*wd_,abs(fract(cy)-.5)*.42);float jf=1.-smoothstep(.02,.09,px),j=max(smoothstep(wd_*.5-.012,wd_*.5-.004,e.x),smoothstep(.198,.206,e.y));
+   q*=(.72+.36*n1)*(.86+.28*vn(w*vec2(5.,14.)+a1*40.))*(.90+.20*vn(w*31.))*(.80+.40*pl);q*=1.-.42*j*jf;wall=mix(vec3(.205,.128,.096)*(.8+.4*n1),q,1.-smoothstep(.12,.5,px));}`:''}
   ${CH?`if(ty>9.5${E5?'||(ty<.5&&stn<.5)':''}){vec3 Bt=nf.y>.93?vec3(0.,0.,1.):normalize(vec3(0.,1.,0.)-nf*nf.y);vec3 Tx=nf.y>.93?vec3(1.,0.,0.):ax;vec2 q=vec2(dot(vW,Tx),dot(vW,Bt));float L=ty<11.?0.:ty<13.?2.:ty<15.?4.:ty<17.?6.:ty<19.?8.:10.,sc=ty<11.?2.75:ty<13.?1.75:ty<15.?1.144:ty<17.?3.:ty<19.?2.7:2.2;
     if(ty>21.){                                     // the painted road: paint over asphalt, thin where the tyres run
      float ag=vn(q*61.)*.6+vn(q*117.+3.)*.4,tr=exp(-pow(abs(abs(abs(q.y)-4.93)-.86)/.42,2.))*step(abs(q.y),7.),w1=vn(q*vec2(.35,1.1)+7.),w2=vn(q*3.1),w3=vn(q*13.);vec3 as=vec3(.092,.090,.088)*(.62+.75*ag)*(.85+.3*w1);
