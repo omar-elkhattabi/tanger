@@ -670,6 +670,7 @@ function hud() {
 
 /* ---------- controls ---------- */ const attacking = () => {
  const b = g.b;
+ if (g.ph === "ready" || g.ph === "intro") return g.kick === 0;
  if (g.dead) return g.dead.t === 0;
  if (g.ph === "set" || g.ph === "dead") return g.set?.t === 0;
  return b.own >= 0 ? g.pl[b.own].t === 0 : b.to >= 0 && g.pl[b.to].t === 0;
@@ -1004,7 +1005,7 @@ function context(c) {
   ctxT = T0;
   return;
  }
- if (ctxNow && T0 - ctxT < .35) return;
+ if (ctxNow && T0 - ctxT < .18) return;
  ctxW = "";
  ctxNow = c;
  for (const k of [ "x", "o", "q", "t" ]) $("#b" + k + " span").textContent = CTX[c][k];
@@ -1042,7 +1043,7 @@ function press(k, down) {
   return;
  }
  const i = inp(), c = g.pl[g.ctl];
- if (g.ph !== "play" && g.ph !== "set") {
+ if (![ "play", "set" ].includes(g.ph) && !(g.ph === "ready" && g.kick === 0)) {
   down && (held[k] = 0);
   return;
  }
@@ -1103,7 +1104,8 @@ function act(a) {
  const o = g.b.own >= 0 ? g.pl[g.b.own] : null;
  o && o.t === 0 && !busy(o) ? run(o, a) : buf = {
   ...a,
-  till: now() + .55
+  till: now() + .7,
+  end: now() + 2.4
  };
 }
 
@@ -2043,9 +2045,11 @@ export function frame(dt) {
      x: 0,
      z: 0
     });
+    /* the ball is still coming, or not kicked off yet: what he asked for waits for it */
+    if (buf && now() < buf.end && (g.ph === "ready" || g.b.own < 0 && g.b.to >= 0 && g.pl[g.b.to].t === 0)) buf.till = Math.max(buf.till, now() + .25);
     if (buf) if (now() > buf.till) buf = null; else {
      const o = g.b.own >= 0 ? g.pl[g.b.own] : null;
-     o && o.t === 0 && g.ph === "play" && !busy(o) ? run(o, buf) : o && o.t === 1 && (buf = null);
+     o && o.t === 0 && g.ph === "play" && !busy(o) ? run(o, buf.k === "p" && i && hyp(i.x, i.z) > .3 ? { ...buf, x: i.x, z: i.z } : buf) : o && o.t === 1 && (buf = null);
     }
     g.b.own >= 0 && (g.wantShot = null);
    }

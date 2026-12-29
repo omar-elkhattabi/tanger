@@ -42,7 +42,7 @@ export class World {
     for (let x = -HL; x <= HL + .1; x += 2.8) tube(x, .95, -HW - .1, x, CAGE, -HW - .1); for (const s of [-1, 1]) for (const z of [-HW, -5.4, -GW - .12, GW + .12, 5.4, HW]) tube(s*(HL + .1), .95, z, s*(HL + .1), CAGE, z); cage.add(this.tubes(steel));
     const neon = this.neon = new T.MeshStandardMaterial({ color:'#5b626c', metalness:.7, roughness:.4 }); tube(-HL - .1, CAGE, -HW - .1, HL + .1, CAGE, -HW - .1, .035); for (const s of [-1, 1]) tube(s*(HL + .1), CAGE, -HW, s*(HL + .1), CAGE, HW, .035); cage.add(this.tubes(neon));
     // the dark ground round the glass
-    const ap = new T.Mesh(new T.PlaneGeometry(90, 80).rotateX(-Math.PI/2), this.apron = new T.MeshStandardMaterial({ color:'#07080c', roughness:.5, metalness:.2 })); ap.position.y = -.03; this.g.add(ap); }
+    const ap = new T.Mesh(new T.PlaneGeometry(90, 80).rotateX(-Math.PI/2), this.apron = new T.MeshBasicMaterial({ color:'#06070a' })); ap.position.y = -.03; this.g.add(ap); }
   goals(){ const tube = this.tube, fr = this.frame = [new T.MeshStandardMaterial({ color:'#fff', emissive:'#fff', emissiveIntensity:.28, roughness:.4 }), new T.MeshStandardMaterial({ color:'#fff', emissive:'#fff', emissiveIntensity:.28, roughness:.4 })];
     [-1, 1].forEach((s, i) => { const x = s*HL, b = s*(HL + GD); for (const z of [-GW, GW]) { tube(x, 0, z, x, GH, z, .05); } tube(x, GH, -GW - .05, x, GH, GW + .05, .05); this.g.add(this.tubes(fr[i])); for (const z of [-GW, GW]) { tube(x, GH, z, b, GH, z, .025); tube(b, 0, z, b, GH, z, .025); tube(x, .03, z, b, .03, z, .025); } tube(b, GH, -GW, b, GH, GW, .025); tube(b, .03, -GW, b, .03, GW, .025); this.g.add(this.tubes(this.steel)); });
     const [nc, n] = canvas(64, 64); n.strokeStyle = '#fff'; n.lineWidth = 5; n.strokeRect(0, 0, 64, 64);
@@ -72,7 +72,7 @@ export class World {
   walls(on){ this.cage.visible = on; }
   async go(p){ const n = this.want = p.id; let st = null; if (p.sky) { const im = await img(`a/${p.id}.jpg`); if (this.want !== n) return; st = new T.Texture(im); st.colorSpace = T.SRGBColorSpace; st.anisotropy = 4; st.needsUpdate = true; } this.place = p; if (this.sky) { this.s.remove(this.sky); this.sky.material.map.dispose(); this.sky.geometry.dispose(); this.sky.material.dispose(); this.sky = null; }
     if (st) { this.sky = new T.Mesh(new T.SphereGeometry(170, 64, 40).scale(1, 1, -1), new T.MeshBasicMaterial({ map:st, depthWrite:false })); this.sky.position.y = p.h; this.sky.rotation.y = p.spin; this.sky.material.color.setScalar(p.dim); this.sky.renderOrder = -5; this.s.add(this.sky); }
-    this.stepMesh.forEach((m, k) => m.geometry.setDrawRange(0, this.rowG[k][p.rows - 1])); this.cr.forEach(m => m.rows(p.rows)); this.apron.color.set(p.sky ? '#0b0c12' : '#07080c'); }
+    this.stepMesh.forEach((m, k) => m.geometry.setDrawRange(0, this.rowG[k][p.rows - 1])); this.cr.forEach(m => m.rows(p.rows)); this.apron.color.set('#06070a'); }
   away(){ this.g.visible = false; } back2(){ this.g.visible = true; }
   hit(side, y, z, k){ this.net[side > 0 ? 1 : 0].value.set(side*k, y, z, this.time.value); }
   /* every frame */
