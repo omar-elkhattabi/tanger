@@ -33,7 +33,10 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  vec2 dq=vU*vec2(.30,.62)+texture2D(map,vU*.21).gb*.22;float v_=dot(L3(texture2D(map,dq).rgb),vec3(.33)),vf=texture2D(terr,vU*3.1).g;a=mix(vec3(.022,.0105,.0060),vec3(.075,.036,.019),smoothstep(.12,.34,v_))*(.85+.3*vf)+vec3(.24,.16,.11)*smoothstep(.40,.62,v_);
  #endif
  if(dist<3.5&&lin<.5){float f=1.-smoothstep(.8,3.5,dist);vec3 t=texture2D(map,vU*5.3+.17).rgb;a*=mix(1.,clamp(t.g/.52,.72,1.30),f*.55);}
- c=a*L;if(refl>.5){float F=F0_+(1.-F0_)*pow(1.-nv,4.2)*.9;vec3 r=reflect(-V,N);float wob=texture2D(map,vU*1.7).g-.5;r=normalize(r+cross(N,vec3(.3,.8,.5))*wob*.006);vec3 R=box(r,rough)+lamps(vW,r,.0035+rough*.012);c=c*(1.-F)+R*F;}
+ #ifndef DESK
+ {float am=dot(a,vec3(.3,.55,.15));a*=mix(mix(1.,.27/max(am,.05),.38)*vec3(.80,.835,.86),vec3(.84,.945,1.10),HZ);a=mix(a,a*a*3.1,.16*HZ);}
+ #endif
+ c=a*L;if(refl>.5){float F=F0_*1.35+(1.-F0_)*pow(1.-nv,3.6)*.9;vec3 r=reflect(-V,N);float wob=texture2D(map,vU*1.7).g-.5;r=normalize(r+cross(N,vec3(.3,.8,.5))*wob*.006);vec3 R=box(r,rough)+lamps(vW,r,.0035+rough*.012);c=c*(1.-F)+R*F;}
 #endif
 #ifdef PLAIN
  float g=texture2D(terr,vU*.6).r;c=col*L*(.955+.07*g);
