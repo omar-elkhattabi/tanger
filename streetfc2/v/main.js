@@ -4,7 +4,6 @@ import { loadPeople, Human, img } from "./people.js";
 
 import { World, PLACES } from "./world.js";
 
-import { Pipe } from "./pipe.js";
 
 import { deepen } from "./extra.js";
 
@@ -41,7 +40,7 @@ let S = Street;
  sport: "street",
  club: "irt",
  foe: "bar",
- place: "arena",
+ place: "yard",
  mode: {
   street: "match"
  },
@@ -110,7 +109,7 @@ function paint() {
  try {
   return new T.WebGLRenderer({
    canvas: canvas,
-   antialias: false,
+   antialias: true,
    alpha: false,
    powerPreference: "high-performance",
    preserveDrawingBuffer: !!window.TEST
@@ -124,7 +123,7 @@ function paint() {
  }
 })();
 
-const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R), pipe = new Pipe(R, scene), draw3 = () => pipe.render(cam);
+const scene = new T.Scene, cam = new T.PerspectiveCamera(32, 2, .15, 420), world = new World(scene, R), draw3 = () => R.render(scene, cam);
 
 const fl2 = world.floor, U2 = fl2.u;
 
@@ -136,7 +135,6 @@ function size() {
  tall = H > W * 1.05;
  R.setPixelRatio(dpr);
  R.setSize(W, H, false);
- pipe.size(W, H, dpr);
 
  cam.aspect = W / H;
  cam.updateProjectionMatrix();
@@ -155,7 +153,6 @@ const Q = { low: 0, high: 0 }, setQ = () => {
   dpr = Math.min(d, devicePixelRatio || 1);
   size();
  }
- pipe.soft = !opt.flat;
 };
 
 const humans = [], movers = [], mv = () => movers;
@@ -197,7 +194,7 @@ const SPOT4 = [ [ -1.62, 0, .16 ], [ -.52, .32, .05 ], [ .58, .08, -.08 ], [ 1.6
 async function home() {
  noChamp();
  for (const id of [ "prev", "nextc", "names" ]) $("#" + id).hidden = false;
- $("#club img").hidden = $("#osquad").hidden = $("#oplace").hidden = false;
+ $("#club img").hidden = $("#osquad").hidden = !($("#oplace").hidden = true);
  screen = "home";
  g = null;
  replay = null;
@@ -396,7 +393,7 @@ function fade(f) {
 }
 
 /* ---------- a match ---------- */ const HOLD = touch ? "Flick the small stick" : "Press Ctrl with an arrow", TIPS = {
- street: [ "Hold {o} longer for a harder shot", HOLD + " at a man: through his legs", "{o} twice for a finesse shot, three times to chip", "{x} twice: pass and go, the next pass finds him", "Beat men to fill your bar for a power shot" ]
+ street: [ "Hold {o} longer for a harder shot", HOLD + " at a man: through his legs", "{o} twice for a finesse shot, three times to chip", "{x} twice: pass and go, the next pass finds him", "Hold {t} without the ball to close him down" ]
 };
 
 let sides = [ "home", "home" ], hudKey = "", tipN = 0, buf = null, rec = [], replay = null, slow = 1, slowT = 0, shake = 0, foe = "bar", perf = {
@@ -550,10 +547,6 @@ function events() {
    au.kick(e.v);
    if (e.shot) {
     joy(0);
-    if (e.hot) {
-    }
-    if (e.k === "bicycle") {
-    }
    }
   } else if (e.e === "wall" || e.e === "post") {
    au.kick(e.v * .5);
@@ -1703,7 +1696,9 @@ function playReplay(dt) {
  let i = 0;
  while (i < rec.length - 2 && rec[i + 1].at <= r.f) i++;
  const a = rec[i], b = rec[i + 1], k = clamp((r.f - a.at) / (b.at - a.at || 1), 0, 1), L = (x, y) => x + (y - x) * k;
+ const rx = world.ball.position.x, rz = world.ball.position.z;
  world.ball.position.set(L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2], b.b[2]));
+ spinBy(world.ball.position.x - rx, world.ball.position.z - rz);
  a.p.forEach((p, n) => {
   const q = b.p[n], h = humans[n];
   h.g.visible = !!(p && q);
@@ -1983,6 +1978,11 @@ function camera(dt) {
 
 let bx0 = 0, bz0 = 0;
 
+function spinBy(x, z) {
+ const l = hyp(x, z);
+ l > 1e-4 && l < 2 && world.ball.quaternion.premultiply(bq.setFromAxisAngle(ax.set(z / l, 0, -x / l), l / .11));
+}
+
 function feet(h, n, out) {
  /* where the boots are */
  const S = h.g.scale.x, cs = Math.cos(h.g.rotation.y), sn = Math.sin(h.g.rotation.y);
@@ -2077,14 +2077,14 @@ export function frame(dt) {
     const p = g.pl[g.taker];
     B.position.set(p.x + Math.sin(p.a) * .05, 2.02 * p.s.h / 181, p.z + Math.cos(p.a) * .05);
    }
-   const mx = b.x - bx0, mz = b.z - bz0, l = hyp(mx, mz);
-   if (l > 1e-4 && l < 2) {
-    ax.set(mz / l, 0, -mx / l);
-    B.quaternion.premultiply(bq.setFromAxisAngle(ax, Math.min(b.y > .3 || b.shot ? 13 * d : .5, l / .11)));
+   /* it turns by its own spin; on the other phone, and in a replay, by the way it has travelled */
+   if (g.view) spinBy(b.x - bx0, b.z - bz0); else {
+    const w = hyp(b.wx, b.wy, b.wz);
+    w > .01 && B.quaternion.premultiply(bq.setFromAxisAngle(ax.set(b.wx / w, b.wy / w, b.wz / w), w * d));
    }
    bx0 = b.x;
    bz0 = b.z;
-   trail.step(b, d);
+   
    live2(d, i);
    const sz = 1;
    B.scale.setScalar(sz);
@@ -2411,6 +2411,7 @@ ON = makeOnline({
     return movers;
    },
    FP: FP,
+   scene: scene,
    Human: Human,
    frame: frame,
    press: press,
