@@ -94,7 +94,7 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
 #elif KIND==3
  L=mix(vec3(dot(L,vec3(.33))),L,.15)*1.62/(.62+ll)*vec3(.96,1.03,1.28);if(sk>.5){float g=dot(a,vec3(.3,.6,.1));float bl=smoothstep(-.05,.35,(a.b-a.r)/(g+.02));a=mix(vec3(g),a,1.12-.55*bl)*vec3(1.12,.95,.62);g=dot(a,vec3(.3,.6,.1));a=mix(a,mix(vec3(g),vec3(.17),.18)*vec3(1.55,.90,.36),.40*smoothstep(4.,14.,dist));}
 #elif KIND==4
- if(vW.y>4.2||vW.x<-.2)L=mix(L,mix(vec3(.50,.43,.36),vec3(.30,.105,.062),step(vW.x,-.2))*(1.-.30*smoothstep(-3.,-9.,vW.x)),.86)*mix(vec3(1.),vec3(1.55,1.02,.30),out_);
+ if(vW.y>4.2||vW.x<-.2)L=mix(L,mix(vec3(.50,.43,.36),vec3(.30,.105,.062),step(vW.x,-.2))*(1.-.30*smoothstep(-3.,-9.,vW.x)),.86)*mix(vec3(1.),vec3(1.55,1.02,.30),out_);if(vW.x<-.2&&out_<.5){float l_=dot(a,vec3(.4,.45,.15));a=max(mix(vec3(l_),a,1.35),vec3(0.))*mix(vec3(.62,.50,.46),vec3(1.34,1.14,.98),smoothstep(.10,.42,l_));}
 #elif KIND==6
  if(vW.x<.16&&az>.66&&az<1.79&&vW.x>-.01)L=vec3(.31,.255,.235)*(.60+.40*smoothstep(0.,2.3,vW.y));
 #endif
@@ -113,7 +113,7 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
  
  #if MAP&&KIND==0
  a=mix(mix(vec3(dot(a,vec3(.36,.52,.12))),a,.55)*vec3(1.02,.99,.78),a,out_);
- if(out_<.5&&az>2.6){float cr=smoothstep(.74,.985,u4)*(.80+.20*sin(vW.y*3.+vU.x*40.)),ho=smoothstep(.0,.10,u4),lt=dot(a,vec3(.33));a=mix(a,vec3(1.,.955,.84)*(.62+.55*lt),.68)*mix(.62,1.,ho);a=mix(a,a*vec3(.62,.30,.075),min(1.,cr*1.05));hot*=lin?1.:1.42;}
+ if(out_<.5&&az>2.6){float cr=smoothstep(.74,.985,u4)*(.80+.20*sin(vW.y*3.+vU.x*40.)),ho=smoothstep(.0,.10,u4),lt=dot(a,vec3(.33));{float vn_=sin(vW.y*2.1+vU.x*61.+1.7*sin(vW.y*.9+vU.x*23.)),jn=abs(fract(vW.y*.62+floor(vU.x*4.)*.37+u4*.16)-.5);a=mix(a*vec3(1.05,1.,.86),vec3(1.,.80,.46)*(.42+.80*lt),.55)*mix(.55,1.,ho)*(.90+.10*vn_)*(1.-.30*smoothstep(.93,1.,sin(vU.x*97.+3.1*sin(vW.y*1.3+vU.x*31.)+1.3*sin(vW.y*4.7+vU.x*11.))))*mix(.62,1.,smoothstep(.0,.014,jn));}a=mix(a,a*vec3(.62,.30,.075),min(1.,cr*1.05));hot*=lin?.86:.80;}
  if(vW.x<4.&&vW.y>2.6&&out_<.5){float ft=smoothstep(.05,.24,vU.y),f2=smoothstep(.030,.012,vU.y);a*=mix(vec3(.40,.265,.090),vec3(1.),ft);a=mix(a,vec3(.10,.040,.012),f2);}
  #endif
  c=a*EK*hot;
@@ -160,12 +160,12 @@ void main(){h3 V=cam-vW;hf dist=length(V);V/=dist;
  #endif
   if(vW.x<-.02&&vW.x>-2.15&&az<9.3&&vW.y<1.25){c*=vec3(.62,.38,.24);R*=vec3(.95,.62,.40);}c+=a*R+a*L*.12*q5;
  #if KIND==6
-  if(vW.x<.16&&az>.60&&az<1.86&&vW.x>-.01&&vW.y<2.6){float g_=dot(c,vec3(.333)),u_=(az-1.23)/.50+r.z*.35*sign(vW.z),h_=exp(-u_*u_*4.2)*smoothstep(.1,1.7,vW.y)*(1.-.55*smoothstep(1.75,2.3,vW.y));c=g_*mix(vec3(1.02,.82,.68),vec3(1.34,1.17,1.16),h_)*mix(.78,1.02,smoothstep(.0,1.6,vW.y))*(1.+.35*smoothstep(.5,.0,vW.y));}
+  if(vW.x<.16&&az>.60&&az<1.86&&vW.x>-.01&&vW.y<2.6){float g_=dot(c,vec3(.333)),u_=(az-1.23)/.50+r.z*.35*sign(vW.z),h_=exp(-u_*u_*4.2)*smoothstep(.1,1.7,vW.y)*(1.-.55*smoothstep(1.75,2.3,vW.y));c=g_*mix(vec3(1.00,.74,.56),vec3(1.38,1.14,1.05),h_)*mix(.78,1.02,smoothstep(.0,1.6,vW.y))*(1.+.35*smoothstep(.5,.0,vW.y));}
   if(out_>.05)c=mix(c,pow(max(dot(c,vec3(.36,.52,.12)),0.),1.35)*vec3(3.7,2.05,.52),out_);
  #endif
  }else c=mix(c,R,clamp(F,0.,1.));
  #if KIND==4
-  if(vW.x<.3&&az<13.&&vW.y>2.7&&vW.y<4.6)c*=mix(vec3(1.),vec3(.60,.40,.27),smoothstep(.3,.8,abs(N.y)));
+  if(vW.x<.3&&az<13.&&vW.y>2.7&&vW.y<4.6)c*=mix(vec3(1.),vec3(.80,.50,.35)*(.92+.10*sin(vW.x*46.+2.*sin(vW.z*1.7))+.08*sin(vW.x*131.+3.*sin(vW.z*.9+vW.x))),smoothstep(.3,.8,abs(N.y)));
  #endif
  }
 #endif

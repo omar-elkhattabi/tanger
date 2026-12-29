@@ -69,13 +69,19 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  if(refl>.5){vec3 r=reflect(-V,N);vec3 R=rough>.49||dist>14.?L*.62*(.55+.45*clamp(r.y*.5+.5+.25*N.x,0.,1.)):box(r,2.+rough*6.);
  c+=b*cav*(R*(.62+.38*fr)*mir2_+L*pow(clamp(dot(N,h),0.,1.),mix(60.,9.,rough))*1.7);}
  #endif
+ #ifndef RELIEF
+ if(own>4.&&vW.y>6.&&vW.z>5.){float ax=abs(vW.x),bm=1.-smoothstep(.225,.245,abs(mod(vW.z-9.2+3.2,6.4)-3.2));float br=.5+.5*sin(vW.x*140.+2.2*sin(vW.z*.8+vW.x*19.)),bl=.5+.5*sin(vW.z*1.9+vW.x*3.1+1.4*sin(vW.z*.63+vW.x*7.));vec3 r=reflect(-V,normalize(N+vec3((br-.5)*.012+(bl-.5)*.04,0.,(bl-.5)*.04)));vec3 hl=vec3(0.);if(r.y<-.02){vec2 ph=vW.xz+r.xz*min((vW.y-4.6)/-r.y,30.);float zl=6.+6.4*clamp(floor((ph.y-6.)/6.4+.5),0.,5.);ph.y-=zl;ph*=vec2(1.,.55);hl=vec3(1.5,1.32,1.02)*exp(-dot(ph,ph)*1.1);}
+  vec3 pn=c*vec3(.60,.575,.56)*(.86+.20*bl)*(1.+.07*(br-.5)*(1.-smoothstep(3.,7.,dist)))+hl*vec3(.46,.41,.33)*(.6+.8*fr);
+  vec3 bn=c*vec3(.38,.27,.17)*(.8+.35*bl)*mix(1.,1.9,smoothstep(1.5,2.6,ax))+hl*vec3(.34,.24,.12);
+  c=mix(pn,bn,bm);}
+ #endif
  #ifdef RELIEF
  if(vW.y>6.2&&abs(vW.x)<3.&&own<1.05){                 // the ceiling's edge: gold leaf worked in relief, every ridge drawn by the lamps
   vec3 q=vec3(-vW.x*.9,-1.2,2.4-abs(mod(vW.z-6.,6.4)-3.2)*.6),l1=normalize(q),l2=normalize(vec3(q.xy,-q.z)),r=reflect(-V,N);float A=max(dot(N,l1),0.),B2=max(dot(N,l2),0.),k1=pow(max(dot(r,l1),0.),9.)+pow(max(dot(r,l2),0.),9.);float sf_=step(vN.y,-.5);vec3 Lm=max(L,vec3(.085,.075,.055)*(1.+sf_));
-  c=vec3(.40,.300,.165)*Lm*(mix(.10,.42,sf_)+.62*A+.62*B2)*mix(mix(.22,.42,sf_),1.25,smoothstep(.12,.92,s.b))*mix(1.,1.7,sf_)+vec3(1.,.84,.58)*Lm*k1*2.5*smoothstep(.35,.85,s.b);}
+  c=vec3(.33,.225,.105)*Lm*(mix(.10,.42,sf_)+.62*A+.62*B2)*mix(mix(.22,.42,sf_),1.25,smoothstep(.12,.92,s.b))*mix(1.,1.7,sf_)+vec3(1.,.82,.52)*Lm*k1*3.6*smoothstep(.35,.85,s.b);}
  #endif
  if(vW.y>-.1&&vW.y<3.4&&abs(vW.x)<3.1&&(vW.z>40.6&&vW.z<46.||vW.z<.9&&vW.z>-5.6)){float d_=.5+.5*dot(normalize(vec3(N.x,.3,N.z)),normalize(vec3(.4,.35,vW.z>20.?-.8:.8)));c=mix(c,dot(c,vec3(.33))*vec3(1.62,1.00,.36),.40)*(1.15+.65*d_)+vec3(.034,.024,.0105)*(.2+1.1*d_*d_);}
- if(vW.y>5.7&&vW.z>5.){float zi=9.2+6.4*clamp(floor((vW.z-9.2)/6.4+.5),0.,4.);vec3 g_=vec3(abs(vW.x)-2.55,(vW.y-6.1)*.8,vW.z-zi);c+=vec3(1.,.37,.055)*(exp(-dot(g_,g_)*1.9)*1.15+exp(-dot(g_,g_)*.60)*.34)*(.35+.65*cav)*(.6+.8*dot(b,vec3(.5)));}
+ if(vW.y>5.7&&vW.z>5.){float zi=9.2+6.4*clamp(floor((vW.z-9.2)/6.4+.5),0.,4.);vec3 g_=vec3(abs(vW.x)-2.55,(vW.y-6.1)*.8,vW.z-zi);c+=vec3(1.,.45,.10)*.82*(exp(-dot(g_,g_)*1.9)*1.15+exp(-dot(g_,g_)*.60)*.34)*(.35+.65*cav)*(.6+.8*dot(b,vec3(.5)));}
  c*=1.-hole;
  #ifdef RELIEF
  if(tex>.5&&hole>.5)discard;
@@ -95,7 +101,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  c=a*l;if(refl>.5&&g>.12){float F=(.04+.96*fr)*g;vec3 r=reflect(-V,N);c=c*(1.-F*.5)+(box(r,(1.-g)*7.+.6)*.8+l*pow(clamp(dot(N,normalize(V+vec3(.1,.9,.3))),0.,1.),20.+g*180.)*(1.2+5.*g))*F;}
 #endif
 #ifdef EMIS
- c=vC.rgb*vC.a/16.*(.62+.38*nv);if(vW.y>5.5&&vW.y<6.5&&abs(vW.x)>2.2&&abs(vW.x)<2.9)c*=vec3(.62,.33,.12)*(.55+.75*smoothstep(5.65,6.2,vW.y));if(vW.y>3.2&&abs(vW.x)<.5&&lin<.5)c*=mix(.30,.92,smoothstep(.10,.80,nv))*mix(vec3(1.,.86,.66),vec3(1.),smoothstep(.1,.6,nv));c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);if(vW.y<-1.3){float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),h_=smoothstep(.35,.7,sa);float rd=step(c.g,c.r);c=mix(c,c*mix(2.4,1.9,rd)+mix(vec3(.45,.5,.35),vec3(.5,.20,.07),rd)*mx*smoothstep(.6,1.,nv),h_);if(vW.x>9.2&&vW.x<11.5&&vW.z>-8.9)c*=mix(mix(vec3(.34,.62,1.15),vec3(1.),smoothstep(.25,.85,nv)),vec3(1.),h_);}
+ c=vC.rgb*vC.a/16.*(.62+.38*nv);if(vW.y>5.5&&vW.y<6.5&&abs(vW.x)>2.2&&abs(vW.x)<2.9){float ti=fract((vW.y-5.62)/.118),li=smoothstep(.40,.52,ti)*smoothstep(1.,.93,ti);c=mix(vec3(.30,.165,.045)*(.55+.9*nv*nv),c*vec3(.80,.47,.15)*(.75+.55*smoothstep(5.65,6.2,vW.y)),li);}if(vW.y>3.2&&abs(vW.x)<.5&&lin<.5)c*=mix(.30,.92,smoothstep(.10,.80,nv))*mix(vec3(1.,.86,.66),vec3(1.),smoothstep(.1,.6,nv));c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);if(vW.y<-1.3){float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),h_=smoothstep(.35,.7,sa);float rd=step(c.g,c.r);c=mix(c,c*mix(2.4,1.9,rd)+mix(vec3(.45,.5,.35),vec3(.5,.20,.07),rd)*mx*smoothstep(.6,1.,nv),h_);if(vW.x>9.2&&vW.x<11.5&&vW.z>-8.9)c*=mix(mix(vec3(.34,.62,1.15),vec3(1.),smoothstep(.25,.85,nv)),vec3(1.),h_);}
 #endif
 #ifdef SIGN
  vec4 s=texture2D(map,vU);if(tex>.5&&s.a<.5)discard;vec3 a=L3(s.rgb);c=a*L+a*col;
@@ -108,7 +114,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  if(own>.5){vec3 t=texture2D(map,vec2((vW.x+vW.z)*1.3,vW.y*.55)).rgb;float k_=texture2D(map,vec2((vW.x-vW.z)*3.7,vW.y*1.1)).b;N=normalize(N+vec3(t.b-.5,(k_-.5)*.5,.5-t.b)*1.0);float F=.05+.95*pow(1.-clamp(abs(dot(N,V)),0.,1.),4.);c=(refl>.5?box(reflect(-V,N),1.6):vec3(.3))*F*1.1+vec3(.78,.86,.92)*.075*smoothstep(.45,.85,t.b*.6+k_*.4);al=.07+F*.45;}else if(tex>.5){vec4 s=texture2D(map,vU);al=s.a;c=L3(s.rgb)*(L+vec3(.62,.60,.55))*al;}else{float F=.045+.955*fr;vec3 r=reflect(-V,N);c=refl>.5?(box(r,.6)+lamps(vW,r,.004))*F:vec3(0.);al=F*.8;if(vW.x>2.70&&vW.x<3.92&&vW.z>16.9&&vW.z<20.7&&vW.y>-.1){float fr_=smoothstep(1.70,1.68,vW.y)*.90,gl=.72+.28*sin(vW.y*1.7+vW.z*2.1);c=c+mix(vec3(.80,.78,.70),vec3(.95,.72,.42),smoothstep(.6,.3,vW.y))*.50*gl*fr_;al=max(al,fr_);}}
 #endif
 #ifdef STREET
- vec3 t_=L3(texture2D(map,vU).rgb);c=t_*1.9+pow(t_,vec3(.7))*.22;
+ vec3 t_=L3(texture2D(map,vU).rgb);c=(t_*2.5+pow(t_,vec3(.7))*.34)*vec3(.94,1.,1.10);
 #endif
 #ifndef STREET
 #ifndef EMIS
