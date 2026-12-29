@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=134';
+import {Post} from './post.js?v=135';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
 const $=s=>document.querySelector(s),TOUCH=matchMedia('(pointer:coarse)').matches,BASE=new URL('../',import.meta.url).href,A=BASE+'iberia/a/',bar=$('#load i'),V=new URL(import.meta.url).search||'?v=1';let got=0,TOTAL=62,IBS='';const tick=x=>{bar.style.width=Math.min(100,++got/TOTAL*100)+'%';return x};
@@ -311,7 +311,7 @@ farG.ib.array.set(BAY);farG.instanceCount=NB;farG.ib.needsUpdate=true;const near
 function fillBays(x,z){if(fill0&&Math.hypot(x-fill0[0],z-fill0[1])<6)return;fill0=[x,z];nearU.value.set(x,z,NEAR);const c=mods.map(()=>0);for(let a=Math.floor((x-NEAR)/16);a<=Math.floor((x+NEAR)/16);a++)for(let b=Math.floor((z-NEAR)/16);b<=Math.floor((z+NEAR)/16);b++)for(const o of near8.get(a*4096+b)||[]){if(Math.hypot(BAY[o]-x,BAY[o+2]-z)>=NEAR)continue;const k=BAY[o+7];if(c[k]<CAP)mods[k].geometry.ib.array.set(BAY.subarray(o,o+ST),c[k]++*ST)}
  mods.forEach((m,k)=>{m.geometry.instanceCount=c[k];m.visible=c[k]>0;m.geometry.ib.clearUpdateRanges();m.geometry.ib.addUpdateRange(0,c[k]*ST);m.geometry.ib.needsUpdate=true})}
 // the corner buildings, modelled piece by piece from the photographs
-const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h);a.set([c.r,c.g,c.b,1],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const PALT=(()=>{const a=new Float32Array(1024*4).fill(1);HJ.b[0].pal.forEach((h,i)=>{const c=new T.Color(h),f=[0xc9b48b,0xa8916b,0xb8ab94,0x8f7a5b,0xcdb992].indexOf(h);a.set([c.r,c.g,c.b,f<0?1:f+2],i*4)});const t=new T.DataTexture(a,1024,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 const ROOMS=[],v1h=new T.Vector3();let heroM;{
  for(const t of[orn_||orn,ornn_||ornn]){t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;if(t.userData.late){R.initTexture(t);t.userData.late=0;t.image.close?.()}}
  const NYT=(()=>{const s=D.ny?.st||[[0]],d=new Float32Array(20*s.length);s.forEach((q,i)=>d.set(q.slice(0,20),i*20));const x=new T.DataTexture(d,5,s.length,T.RGBAFormat,T.FloatType);x.minFilter=x.magFilter=T.NearestFilter;x.needsUpdate=true;return x})();
@@ -437,6 +437,14 @@ wall=o;}
  else if(k<39.5){o=vec3(.018,.12,.062)*mix(.7,1.3,vn(vF*vec2(9.,9.)));fR=.2;}
  else if(k<40.5){o=vec3(.16,.105,.045)*mix(.6,1.3,vn(vF*21.));fR=.38;}
  else if(k<41.5){o=vec3(.9,.8,.6);fEm=vec3(7.,4.6,2.2);}
+ else if(k>49.5&&texelFetch(uPa,ivec2(int(k-49.5),0),0).a>1.5){float mt=texelFetch(uPa,ivec2(int(k-49.5),0),0).a;vec3 N0=normalize(vN0);bool hz=abs(N0.y)>.6;vec2 u=hz?vW.xz:vec2(vF.x,vW.y);vec3 n,wc;
+  #define RKC(q,l) pow(texture(uRk,vec3(q,l)).rgb,vec3(2.2))
+  #define RKNN(q,l) (texture(uRk,vec3(q,l)).xyz*2.-1.)
+  float lum=vn(vW.xz*.13+vW.y*.21);
+  if(mt>4.5&&mt<5.5){vec3 aw=pow(abs(N0),vec3(4.));aw/=aw.x+aw.y+aw.z;o=RKC(vW.zy*.19,0.)*aw.x+RKC(vW.xz*.19,0.)*aw.y+RKC(vW.xy*.19,0.)*aw.z;n=RKNN(vW.zy*.19,1.)*aw.x+RKNN(vW.xz*.19,1.)*aw.y+RKNN(vW.xy*.19,1.)*aw.z;o=mix(o,vec3(dot(o,vec3(.333))),.12)*vec3(.74,.72,.68)*mix(.72,1.12,lum);u=hz?vW.xz:abs(N0.x)>abs(N0.z)?vW.zy:vW.xy;}
+  else if(mt>3.5&&mt<4.5){u=vW.xz;o=mix(RKC(u*.19,12.),RKC(u.yx*.31+.3,2.),.45);n=mix(RKNN(u*.45,15.),RKNN(u*.31,3.),.5);o=mix(vec3(dot(o,vec3(.333))),o,.55)*vec3(.80,.755,.69)*mix(.82,1.2,vn(u*.21));o*=mix(1.,.62,smoothstep(.55,.85,vn(u*.09+5.)*.7+vn(u*.7)*.3));}
+  else{vec3 A=mix(RKC(u*.37,2.),RKC(u.yx*.13+.4,2.),.4),S=RKC(u*.47,6.);A=mix(A,vec3(dot(A,vec3(.333))),.22)*vec3(1.62,1.56,1.50);S=mix(S,vec3(dot(S,vec3(.333))),.30)*1.12;float pe=mt>5.5?0.:mt>2.5?1.:hz?0.:smoothstep(.535,.60,vn(u*vec2(.30,.42)+3.)*.62+vn(u*1.3+9.)*.27+vn(u*5.1)*.11);o=mix(A,S,pe);n=mix(RKNN(u*.37,3.),RKNN(u*.47,7.)*vec3(1.1,1.1,1.),pe);o*=mix(.86,1.12,lum);if(!hz)o*=1.-.30*smoothstep(.50,.80,vn(vec2(u.x*1.7+vn(u*.7),u.y*.22+7.)));else o*=.92;}
+  vec3 t=hz||mt>3.5&&mt<4.5?vec3(1.,0.,0.):normalize(vec3(N0.z,0.,-N0.x)),b=abs(N0.y)>.6?vec3(0.,0.,1.):vec3(0.,1.,0.);t*=sign(dot(dFdx(vW),t)*dFdx(u.x)+dot(dFdy(vW),t)*dFdy(u.x)+1e-9);rkN=normalize(N0*max(.4,n.z)+t*n.x*1.1+b*n.y*1.1);rkF=1.;fR=.93;}
  else if(k>49.5){float wv=step(abs(vN0.y),.6),sk=smoothstep(.62,.12,vG.x);o=texelFetch(uPa,ivec2(int(k-49.5),0),0).rgb*(.64+.62*pl)*mix(.90,1.04,bl)*(1.-.07*smoothstep(.60,.95,st)*wv)*mix(vec3(1.),vec3(.80,.77,.72),sk*.18);float dr=vn(vec2(pq.x*5.+vn(pq*.6)*2.,pq.y*.5));o*=1.-.09*wv*smoothstep(.66,.95,dr)*smoothstep(.45,.8,vn(pq*.37+9.));{vec2 pc=floor(pq/vec2(2.7,1.9));float ph=h12(pc+5.);vec2 pf=abs(fract(pq/vec2(2.7,1.9))-.5);o*=1.+wv*step(.90,ph)*(ph-.95)*1.1*smoothstep(.42,.36,max(pf.x,pf.y)+.06*vn(pq*3.));}o*=mix(vec3(1.),vec3(.70,.68,.64),(1.-wv)*.45*step(0.,vN0.y));}
  else if(k>43.5&&k<46.5){float s1=abs(fract(vW.y*17.)-.5)*2.,lod=smoothstep(8.,40.,distance(vW,cameraPosition));o=(k<44.5?vec3(.62,.61,.57):k<45.5?vec3(.20,.13,.09):vec3(.24,.25,.26))*mix(.55+.5*smoothstep(0.,.5,s1),.92,lod)*mix(.82,1.05,vn(pq*2.));fR=.5;}
  else if(k>46.5&&k<47.5){float a=vn(pq*2.3)+.5*vn(pq*7.1)+.25*vn(pq*19.);o=mix(vec3(.10,.085,.075),vec3(.30,.27,.24),smoothstep(.55,1.15,a));o=mix(o,vec3(.42,.39,.35),smoothstep(.05,.0,abs(a-.86))*.22);o*=1.-.5*smoothstep(.485,.5,abs(fract(pq.x/.8)-.5));fR=.16;}
