@@ -596,16 +596,11 @@ function events() {
    if (e.shot) {
     joy(0);
     if (e.hot) {
-     shake = .25;
     }
     if (e.k === "bicycle") {
-     slow = .35;
-     slowT = .7;
     }
    }
-  } else if (e.e === "post") shake = .2; else if (e.e === "panna") {
-   slow = .5;
-   slowT = .35;
+  } else if (e.e === "panna") {
    joy(1.2);
   } else if (e.e === "style") [ "panna", "sombrero" ].includes(e.k) && e.t === 0 && callout(NAME[e.k]); else if (e.e === "full" && e.t === 0) setTimeout(() => g && callout("Power shot", "Your next shot is a rocket"), 700); else if (e.e === "save") {
    au.kick(9);
@@ -613,7 +608,7 @@ function events() {
     callout("Saved");
     joy(p.t === 0 ? 2 : 0);
    }
-  } else if (e.e === "smash") { slow = .22; slowT = .13; shake = .32; } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") { callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n + (e.card && e.pen ? ", penalty" : "")); shake = .15; if (e.card) { $("#call").prepend(el("i", "card " + e.card)); $("#call").classList.add("slow"); } } else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
+  } else if (e.e === "gold") callout("Next goal wins"); else if (e.e === "foul") { callout(e.card === "red" ? "Red card" : e.card === "yellow" ? "Yellow card" : e.pen ? "Penalty" : "Foul", p.s.n + (e.card && e.pen ? ", penalty" : "")); if (e.card) { $("#call").prepend(el("i", "card " + e.card)); $("#call").classList.add("slow"); } } else if (e.e === "offside") callout("Offside", p.s.n); else if (e.e === "out" && e.k !== "free" && e.k !== "pen") e.k === "corner" && callout("Corner", TEAMS[e.t ? foe : opt.club].name); else if (e.e === "cut") {
    const G0 = g;
    fade(async () => {
     if (g !== G0) return;
@@ -642,9 +637,6 @@ function events() {
    au.net();
    au.clip("cheer", e.t === 0 ? 1 : .55);
    joy(6);
-   slow = .45;
-   slowT = .5;
-   shake = .3;
    const s = g.pl[e.p];
    callout(e.worth > 1 ? `${e.worth} points` : "Goal", (e.og ? "Own goal" : s.s.n) + (e.min ? `, ${e.min}′` : ""));
    g.shown = false;
