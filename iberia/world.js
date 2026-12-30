@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=205';
-import {fz} from './tz.js?v=205';
+import {Post} from './post.js?v=206';
+import {fz} from './tz.js?v=206';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -453,7 +453,7 @@ wall=o;}
  else if(k<13.5){float s1=abs(fract(vF.x*4.2)-.5)*2.,rw=floor(vF.y*5.);o=mix(vec3(.17,.055,.028),vec3(.47,.185,.092),smoothstep(.0,.7,s1))*mix(.72,1.22,h12(vec2(floor(vF.x*4.2),rw)))*(1.-.35*smoothstep(.40,.5,abs(fract(vF.y*5.)-.5)));fR=.85;}
  else if(k<14.5){vec2 q=vec2(vF.x/.25,vW.y/.075);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);float j=max(smoothstep(.45-min(.4,fwidth(q.x)),.47,e.x),smoothstep(.40-min(.35,fwidth(q.y)),.44,e.y));o=mix(vec3(.62,.115,.10)*(.78+.42*h12(floor(q))),vec3(.60,.33,.29),j*.55)*mix(.8,1.1,pl*1.4);}
  else if(k<15.5)o=vec3(.40,.135,.07)*dirt;
- else if(k>15.5&&k<16.5&&uHc>.5){vec2 u=(abs(vN0.y)>.6?vW.xz:vec2(vF.x,vW.y))*.55;o=pow(texture(uRk,vec3(u,6.)).rgb,vec3(2.2))*vec3(1.,.98,.92);o=mix(o,vec3(dot(o,vec3(.333))),.35);vec3 n=texture(uRk,vec3(u,7.)).xyz*2.-1.;vec3 N0=normalize(vN0),t=abs(N0.y)>.6?vec3(1.,0.,0.):normalize(vec3(N0.z,0.,-N0.x)),b=abs(N0.y)>.6?vec3(0.,0.,1.):vec3(0.,1.,0.);t*=sign(dot(dFdx(vW),t)*dFdx(u.x)+dot(dFdy(vW),t)*dFdy(u.x)+1e-9);rkN=normalize(N0+t*n.x*1.2+b*n.y*1.2);rkF=1.;}\n else if(k<16.5){o=abs(vN0.y)>.6?vec3(.36,.34,.30)*(.6+.5*vn(pq*3.)+.3*vn(pq*21.)):rub2(vec2(vF.x,vW.y));}
+ else if(k>15.5&&k<16.5&&uHc>.5){vec2 u=(abs(vN0.y)>.6?vW.xz:vec2(vF.x,vW.y))*.55;o=pow(texture(uRk,vec3(u,6.)).rgb,vec3(2.2))*vec3(1.,.98,.92);o=mix(o,vec3(dot(o,vec3(.333))),.35);vec3 n=texture(uRk,vec3(u,7.)).xyz*2.-1.;vec3 N0=normalize(vN0),t=abs(N0.y)>.6?vec3(1.,0.,0.):normalize(vec3(N0.z,0.,-N0.x)),b=abs(N0.y)>.6?vec3(0.,0.,1.):vec3(0.,1.,0.);t*=sign(dot(dFdx(vW),t)*dFdx(u.x)+dot(dFdy(vW),t)*dFdy(u.x)+1e-9);rkN=normalize(N0+t*n.x*1.2+b*n.y*1.2);rkF=1.;}\n else if(k<16.5){o=abs(vN0.y)>.6?vec3(.36,.34,.30)*(.6+.5*vn(pq*3.)+.3*vn(pq*21.)):rub2(vec2(vF.x,vW.y));if(vF.y>90.){float g_=dot(o,vec3(.333));o=g_*mix(vec3(.80,.79,.75),vec3(1.0,.93,.80),.35*vn(pq*4.));}}
  else if(k<17.5){o=vec3(.016,.045,.20)*mix(.8,1.2,vn(pq*vec2(9.,2.)));fR=.8;}
  else if(k<18.5){o=vec3(.56,.022,.035)*mix(.85,1.1,vn(pq*3.));fR=.7;}
  else if(k<19.5){float s1=smoothstep(.45,.55,abs(fract(vF.x*2.2)-.5)*2.);o=mix(vec3(.05,.20,.12),vec3(.80,.78,.70),s1)*mix(.85,1.05,bl);fR=.85;}
