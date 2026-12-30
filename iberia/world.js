@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=191';
-import {fz} from './tz.js?v=191';
+import {Post} from './post.js?v=192';
+import {fz} from './tz.js?v=192';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -518,7 +518,7 @@ function piece(d,n,ni,blocks){const SC=HJ.sc||160,out=[],Pt=parts(blocks),{P,Q,N
  const g=new T.BufferGeometry(),ib=new T.InterleavedBuffer(P,4);ib.onUpload(sv);g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('kd',new T.InterleavedBufferAttribute(ib,1,3));const at4=(k,a,m,z)=>{const q=new T.BufferAttribute(a,m,z);q.onUpload(sv);g.setAttribute(k,q)};at4('normal',N,4,true);at4('fq',Q,2,false);at4('lg',L,4,true);const ix=new T.BufferAttribute(I,1);
  Pt.forEach(([s,e,inn,b],i)=>{if(e<=s)return;const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(ix);q.setDrawRange(s,e-s);const m=B[i],bb=new T.Box3(new T.Vector3(m[0],m[1],m[2]),new T.Vector3(m[3],m[4],m[5]));q.boundingBox=bb.clone();q.boundingSphere=bb.getBoundingSphere(new T.Sphere());bb.min.divideScalar(SC);bb.max.divideScalar(SC);const bo=new T.Vector3(b.o?b.o[0]:0,0,b.o?b.o[1]:0);bb.translate(bo);const o=add(q,heroM,inn!==2);o.scale.setScalar(1/SC);o.position.copy(bo);out.push(o);if(inn){const r={o,b:bb,far:inn>1?(TOUCH?85:130):14};ROOMS.push(r);o.userData.r=r}});
  ix.onUpload(sv);return out}
-if(!HJ.c)piece(HB.buffer,HJ.nv,HJ.ni,HJ.b);
+if(HJ.nv)piece(HB.buffer,HJ.nv,HJ.ni,HJ.b.filter(b=>b.c===undefined));
 await Y();
 // the city beyond the quarter, through the haze
 let skyM,skyG;const skyline=(skV,cols,KG)=>{const n=skV.length/6,v=new F(n*12),u=new F(n*8),c=new F(n*12),hb=new F(n*8),idx=new U(n*6);for(let i=0;i<n;i++){const [ax,az,bx,bz,y0,y1]=skV.subarray(i*6,i*6+6),l=Math.hypot(bx-ax,bz-az),k=i*4,s=Math.round(ax*3.1+az*7.7);v.set([ax,y0,az,bx,y0,bz,bx,y1,bz,ax,y1,az],i*12);const w=Math.max(1,Math.round(l/3.2)),h=(y1-y0)/3.1;u.set([0,-h,w,-h,w,0,0,0],i*8);hb.set([0,l/w,0,l/w,y1-y0,l/w,y1-y0,l/w],i*8);const q=cols?cols[i]:lin(WALL[((s%10)+10)%10]);for(let j=0;j<4;j++)c.set([q.r,q.g,q.b],(k+j)*3);idx.set([k,k+1,k+2,k,k+2,k+3],i*6)}
@@ -545,7 +545,7 @@ await Y();
 
 /* ---------- the city streams in around the player ---------- */
 const CHK=[];let chWait=0,chBusy=0;if(HJ.c){const pc=HJ.b[0].pal.map(h=>new T.Color(h)),S=HJ.c.map(()=>({w:[],c:[],r:{v:[],n:[],c:[]}}));const cen=HJ.c.map(c=>[(c.b[0]+c.b[2])/2,(c.b[1]+c.b[3])/2]);
- D.b.forEach((b,i)=>{let x=0,z=0;for(const p of b.p){x+=p[0]/b.p.length;z+=p[1]/b.p.length}let k=0,m=1e9;HJ.c.forEach((c,j)=>{const q=x>c.b[0]-1&&x<c.b[2]+1&&z>c.b[1]-1&&z<c.b[3]+1?0:1e4,d=q+Math.hypot(x-cen[j][0],z-cen[j][1]);if(d<m){m=d;k=j}});const s=S[k],[wc,rc]=HJ.far[i],y1=b.hero-.15;b.p.forEach((p,j)=>{const q=b.p[(j+1)%b.p.length];s.w.push(p[0],p[1],q[0],q[1],b.g-1,y1);s.c.push(pc[wc])});for(const t of T.ShapeUtils.triangulateShape(b.p.map(p=>new T.Vector2(p[0],p[1])),[])){const q=t.map(i=>b.p[i]);const cr=(q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0]);if(cr>0)q.reverse();for(const p of q){s.r.v.push(p[0],y1-.5,p[1]);s.r.n.push(0,1,0);s.r.c.push(pc[rc].r,pc[rc].g,pc[rc].b)}}});
+ D.b.forEach((b,i)=>{if(IB&&!b.fb)return;let x=0,z=0;for(const p of b.p){x+=p[0]/b.p.length;z+=p[1]/b.p.length}let k=0,m=1e9;HJ.c.forEach((c,j)=>{const q=x>c.b[0]-1&&x<c.b[2]+1&&z>c.b[1]-1&&z<c.b[3]+1?0:1e4,d=q+Math.hypot(x-cen[j][0],z-cen[j][1]);if(d<m){m=d;k=j}});const s=S[k],[wc,rc]=HJ.far[i],y1=b.hero-.15;b.p.forEach((p,j)=>{const q=b.p[(j+1)%b.p.length];s.w.push(p[0],p[1],q[0],q[1],b.g-1,y1);s.c.push(pc[wc])});for(const t of T.ShapeUtils.triangulateShape(b.p.map(p=>new T.Vector2(p[0],p[1])),[])){const q=t.map(i=>b.p[i]);const cr=(q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0]);if(cr>0)q.reverse();for(const p of q){s.r.v.push(p[0],y1-.5,p[1]);s.r.n.push(0,1,0);s.r.c.push(pc[rc].r,pc[rc].g,pc[rc].b)}}});
  const rm=plasM({side:T.DoubleSide},'roof2','diffuseColor.rgb*=1.1;');HJ.c.forEach((c,i)=>{const s=S[i],f=[];if(s.w.length){f.push(skyline(new F(s.w),s.c));f.push(add(cg(s.r),rm,false))}CHK.push({i,c,f,o:null,st:0})})}
 await Y();
 const RIN=LITE?130:TOUCH?220:420,ROUT=RIN+70,chD=(c,x,z)=>Math.hypot(Math.max(c.b[0]-x,0,x-c.b[2]),Math.max(c.b[1]-z,0,z-c.b[3]));
