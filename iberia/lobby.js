@@ -135,12 +135,12 @@ if(vW.x>30.5&&vW.y>2.8){L=vec3(.33,.155,.085)*(.7+.5*smoothstep(7.8,3.5,vW.y));}
  
  #if MAP&&KIND==0
  a=mix(mix(vec3(dot(a,vec3(.36,.52,.12))),a,.55)*vec3(1.02,.99,.78),a,out_);
- if(out_<.5&&az>2.6){hf cr=smoothstep(.74,.985,u4)*(.80+.20*sin(vW.y*3.+vU.x*40.)),ho=smoothstep(.0,.10,u4),lt=dot(a,vec3(.33));{hf fo=floor(vU.x*4.),sl=floor(vW.y*.62+fo*.37+u4*.16),jn=abs(fract(vW.y*.62+fo*.37+u4*.16)-.5);h2 p=vec2(u4*.52+fo*3.7,vW.y*.55+sl*5.3);p+=vec2(ox(p*2.1),ox(p*2.1+7.))*.55-.27;
+ if(out_<.5&&az>2.6){hf cr=smoothstep(.74,.985,u4)*(.80+.20*sin(vW.y*3.+vU.x*40.)),ho=smoothstep(.0,.10,u4),lt=dot(a,vec3(.33));{hf fo=floor(vU.x*4.),sl=floor(vW.y*.62+fo*.37+u4*.16),jn=abs(fract(vW.y*.62+fo*.37+u4*.16)-.5);h2 p=vec2(u4*.62+fo*3.7+sl*1.31,vW.y*.16+sl*5.3);p+=vec2(ox(p*vec2(1.5,2.6)),0.)*.34-.17;p.x+=.045*sin(vW.y*2.1+sl*2.+u4*3.);
   hf w1=ox(p*vec2(3.4,1.9)+3.)*.62+ox(p*vec2(8.,4.6))*.38,cl=ox(p*1.3+11.),v1=abs(ox(p*vec2(2.7,1.5)+21.)-.5),v2=abs(ox(p*vec2(5.6,3.1)+40.)-.5),fi=ox(p*vec2(26.,17.));
   vec3 st=mix(vec3(.86,.60,.27),vec3(1.06,.90,.60),smoothstep(.25,.75,w1));st=mix(st,vec3(.98,.70,.34),smoothstep(.55,.85,cl)*.6);
-  st=mix(st,vec3(.40,.205,.070),smoothstep(.055,.0,v1)*.30*smoothstep(.35,.6,cl+.25*w1));st=mix(st,vec3(.52,.29,.10),smoothstep(.050,.0,v2)*.20);
-  hf gq=p.x*9.+ox(p*vec2(2.2,1.1)+60.)*4.2+ox(p*vec2(6.,3.)+70.)*.9,gl=abs(fract(gq)-.5),gw=ox(p*vec2(1.7,.9)+90.);st*=1.-.36*smoothstep(.33,.50,gl)*smoothstep(.25,.6,gw);st*=1.-.13*smoothstep(.1,.45,abs(fract(gq*.5)-.5)*1.);
-  st=pow(st,vec3(1.35,1.45,1.6))*.54;
+  st=mix(st,vec3(.40,.205,.070),smoothstep(.055,.0,v1)*.16*smoothstep(.35,.6,cl+.25*w1));st=mix(st,vec3(.52,.29,.10),smoothstep(.050,.0,v2)*.20);
+  hf gq=p.x*9.+ox(p*vec2(2.2,1.1)+60.)*4.2+ox(p*vec2(6.,3.)+70.)*.9,gl=abs(fract(gq)-.5),gw=ox(p*vec2(1.7,.9)+90.);st*=1.-.24*smoothstep(.36,.50,gl)*smoothstep(.25,.6,gw);st*=1.-.13*smoothstep(.1,.45,abs(fract(gq*.5)-.5)*1.);
+  st=pow(st,vec3(1.35,1.42,1.60))*.50*vec3(1.,1.,1.10);
   a=mix(st,a*vec3(1.05,1.,.86),.22)*mix(.55,1.,ho)*(.93+.14*(fi-.5)*2.*.6)*mix(.50,1.,smoothstep(.0,.012,jn));}a=mix(a,a*vec3(.50,.27,.10),min(1.,cr*1.05));hot*=lin?.86:.80;}
  if(vW.x<4.&&vW.y>2.6&&out_<.5){float ft=smoothstep(.05,.24,vU.y),f2=smoothstep(.030,.012,vU.y);a*=mix(vec3(.40,.265,.090),vec3(1.),ft);a=mix(a,vec3(.10,.040,.012),f2);}
  #endif
