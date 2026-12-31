@@ -8,7 +8,8 @@ const FS=`#define hf highp float
 precision mediump float;varying h2 vU,vL;varying h3 vW;uniform sampler2D map,lmap,mir,map2,ya,yb,yc,yd;uniform float hq,sk;uniform samplerCube env;uniform vec3 col;uniform h3 cam;uniform h4 eA[NE],eB[NE];uniform h2 eC[NE];uniform float K;uniform bool lin,refl,post;uniform h2 res;uniform sampler2D wm0,wm1,wm2;uniform h4 wp[3];uniform highp mat4 wv[3];uniform float dbg;
 #if KIND==1
 // the wall's own mirror picture: the room as seen from the eye put behind the wall
-h4 wall_(h3 G,h2 wo){for(int i=0;i<3;i++){if(wp[i].w>90.)continue;hf d=dot(wp[i].xyz,vW)-wp[i].w;if(dot(G,wp[i].xyz)<.985||abs(d)>.10)continue;h4 h=wv[i]*vec4(vW-wp[i].xyz*d,1.);h2 u=clamp(h.xy/h.w*.5+.5+wo,.002,.998);h3 c=i==0?textureLod(wm0,u,.3).rgb:i==1?textureLod(wm1,u,.3).rgb:textureLod(wm2,u,.3).rgb;return vec4(min(c,vec3(14.)),1.);}return vec4(0.);}
+h4 wall_(h3 G,h2 wo){for(int i=0;i<3;i++){if(wp[i].w>90.)continue;hf d=dot(wp[i].xyz,vW)-wp[i].w;if(dot(G,wp[i].xyz)<.985||abs(d)>.10)continue;h4 h=wv[i]*vec4(vW-wp[i].xyz*d,1.);h2 u=clamp(h.xy/h.w*.5+.5+wo,.002,.998);h3 c=vec3(0.);for(int j=0;j<5;j++){h2 q=clamp(u+vec2(0.,(float(j)-2.)*.013),.002,.998);hf e=j==2?.28:j==1||j==3?.21:.15;c+=e*min(i==0?textureLod(wm0,q,1.4).rgb:i==1?textureLod(wm1,q,1.4).rgb:textureLod(wm2,q,1.4).rgb,vec3(14.));}return vec4(c,1.);   // honed stone: lights run a little up and down
+}return vec4(0.);}
 #endif
 float h1(h2 p){hf q=fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);return q;}
 #if KIND==1||KIND==3||KIND==4||KIND==6||KIND==7
