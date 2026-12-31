@@ -126,7 +126,7 @@ if(vW.x>30.5&&vW.y>2.8){L=vec3(.33,.155,.085)*(.7+.5*smoothstep(7.8,3.5,vW.y));}
  #elif KIND==8
  a=mix(wares(vU),vec3(.62,.72,.84),.30);
  #elif KIND==9
- a=street();
+ a=street();if(vW.x<4.){float dc_=abs(vW.x-.665);a=pow(max(a,vec3(0.)),vec3(1.25))*vec3(.60,.86,1.28)*mix(1.15,.72,smoothstep(.7,1.2,dc_))+vec3(.0,.012,.05);}
  #elif KIND==14
  if(vU.x>.5){float e=(vU.x-.503)/.495;a=mix(a,vec3(.92,.68,.31),.40)*mix(.95,.90,e)*(1.-.62*smoothstep(.72,1.02,e))*mix(vec3(1.),vec3(.66,.50,.27),step(8.,vW.x))*(1.-.35*smoothstep(3.25,2.86,vW.y));}
  #elif MAP

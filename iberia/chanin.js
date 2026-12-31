@@ -78,7 +78,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  #ifndef RELIEF
  if(own>4.&&vW.y>6.&&vW.z>.5){vec3 c9=c;float ax=abs(vW.x),bm=vW.z<5.?0.:1.-smoothstep(.225,.245,abs(mod(vW.z-9.2+3.2,6.4)-3.2));float br=.5+.5*sin(vW.x*140.+2.2*sin(vW.z*.8+vW.x*19.)),bl=.5+.5*sin(vW.z*1.9+vW.x*3.1+1.4*sin(vW.z*.63+vW.x*7.));vec3 r=reflect(-V,normalize(N+vec3((br-.5)*.012+(bl-.5)*.04,0.,(bl-.5)*.04)));vec3 hl=vec3(0.);if(r.y<-.02){vec2 ph=vW.xz+r.xz*min((vW.y-4.6)/-r.y,30.);float zl=6.+6.4*clamp(floor((ph.y-6.)/6.4+.5),0.,5.);ph.y-=zl;ph*=vec2(1.,.55);hl=vec3(1.5,1.32,1.02)*exp(-dot(ph,ph)*1.1);}
   vec3 pn=c*vec3(.60,.575,.56)*(.86+.20*bl)*(1.+.07*(br-.5)*(1.-smoothstep(3.,7.,dist)))+hl*vec3(.46,.41,.33)*(.6+.8*fr);
-  vec3 bn=pow(max(c,0.),vec3(1.15))*vec3(.25,.195,.15)*(.7+.6*bl)*mix(1.,1.5,smoothstep(2.1,2.75,ax))+hl*vec3(.30,.23,.14);
+  float cl_=dot(c,vec3(.3,.55,.15));vec3 bn=mix(vec3(cl_)*vec3(1.08,.93,.66),c,.25)*mix(.20,.34,abs(N.z))*(.7+.6*bl)*mix(1.,1.5,smoothstep(2.1,2.75,ax))+hl*vec3(.30,.23,.14);
   c=mix(c9,mix(pn,bn,bm),smoothstep(.9,2.4,vW.z));}
  #endif
  #ifdef RELIEF
@@ -87,7 +87,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
   c=vec3(.33,.245,.140)*Lm*(mix(.08,.26,sf_)+.75*A+.75*B2)*mix(mix(.07,.12,sf_),1.45,smoothstep(.10,.80,s.b))*mix(1.,1.7,sf_)+vec3(1.,.88,.66)*Lm*k1*5.2*smoothstep(.30,.80,s.b);}
  #endif
  if(vW.y>-.1&&vW.y<3.4&&abs(vW.x)<3.1&&(vW.z>40.6&&vW.z<46.||vW.z<.9&&vW.z>-5.6)){float d_=.5+.5*dot(normalize(vec3(N.x,.3,N.z)),normalize(vec3(.4,.35,vW.z>20.?-.8:.8)));c=mix(c,dot(c,vec3(.33))*vec3(1.62,1.00,.36),.40)*(1.15+.65*d_)+vec3(.034,.024,.0105)*(.2+1.1*d_*d_);}
- if(vW.y>5.7&&vW.z>2.){float zi=9.2+6.4*clamp(floor((vW.z-9.2)/6.4+.5),0.,4.);vec3 g_=vec3(abs(vW.x)-2.55,(vW.y-6.1)*.8,vW.z-zi);c+=vec3(1.,.45,.10)*.82*(exp(-dot(g_,g_)*3.4)*.95+exp(-dot(g_,g_)*1.0)*.15)*(.35+.65*cav)*(own>4.?.42:1.)*(.6+.8*dot(b,vec3(.5)));}
+ if(vW.y>5.7&&vW.z>2.){float zi=9.2+6.4*clamp(floor((vW.z-9.2)/6.4+.5),0.,4.);vec3 g_=vec3(abs(vW.x)-2.55,(vW.y-6.1)*.8,vW.z-zi);c+=mix(vec3(1.,.45,.10),vec3(1.,.34,.045),step(own,1.05))*.82*(exp(-dot(g_,g_)*3.4)*mix(.95,3.6,step(own,1.05))+exp(-dot(g_,g_)*.9)*mix(.15,1.5,step(own,1.05)))*(.35+.65*cav)*(own>4.?.42:1.)*(.6+.8*dot(b,vec3(.5)));}
  c*=1.-hole;
  #ifdef RELIEF
  if(tex>.5&&hole>.5)discard;
@@ -95,6 +95,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #endif
 #ifdef PAINT
  float g0=floor(vC.a+.5),mt=floor(g0/32.),g=(g0-mt*32.)/31.;vec3 a=vC.rgb;vec3 l=L;if(vW.y<-1.3&&vW.z<-8.32&&vW.x>-8.2&&vW.x<1.6)l=max(l*vec3(1.9,2.2,2.7),vec3(.34,.42,.56));if(vW.y>-.1&&vW.x<-2.95&&vW.x>-5.2&&vW.z>6.2&&vW.z<9.6)l=max(l*vec3(2.6,3.1,4.2),vec3(.55,.72,1.05));
+ if(vW.x>9.2&&vW.x<11.5&&vW.z>-9.3&&vW.z<-8.30&&vW.y<-1.3){float u_=min(length(vW.xy-vec2(9.93,-2.75)),length(vW.xy-vec2(10.79,-2.75)));l=l*vec3(.62,.50,.50)+vec3(.16,.035,.06)*exp(-u_*u_*5.);}
  if(mt>.5&&dist<14.){vec3 an=abs(N);bool up=an.y>.7,sx=an.x>an.z;vec2 q=up?vW.xz:sx?vW.zy:vW.xy;float H=0.,fd=1.-smoothstep(6.,14.,dist);
   if(mt<2.5){vec2 w=mt<1.5?(up?vW.xz:vec2(sx?vW.z:vW.x,vW.y)):(up?vW.zx:vec2(vW.y,sx?vW.z:vW.x));float t=texture2D(map,w*vec2(2.0,.62)).r,b=texture2D(map,q*1.7+.3).b;vec3 a1=a*mix(vec3(.58,.50,.44),vec3(1.24,1.24,1.20),smoothstep(.20,.90,t))*(.80+.40*b);a=mix(a,a1,fd);g*=.75+.5*b;H=t*.0004;}
   else if(mt<3.5){q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float t=texture2D(map,q*9.1).g,b=texture2D(map,q*1.9+.7).b;a=mix(a,a*(.84+.24*t)*(.80+.45*b),fd);g*=.80+.36*b;H=t*.00035+b*.0022;if(refl>.5){vec3 hr=reflect(-V,N);l+=0.*hr;a+=vec3(.055,.056,.058)*smoothstep(.35,.95,hr.y)*(.6+.8*b)+vec3(.22,.225,.23)*smoothstep(.80,.97,hr.y)*(.45+.8*b*b);}}
@@ -107,7 +108,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  c=a*l;if(refl>.5&&g>.12){float F=(.04+.96*fr)*g;vec3 r=reflect(-V,N);c=c*(1.-F*.5)+(box(r,(1.-g)*7.+.6)*.8+l*pow(clamp(dot(N,normalize(V+vec3(.1,.9,.3))),0.,1.),20.+g*180.)*(1.2+5.*g))*F;}
 #endif
 #ifdef EMIS
- c=vC.rgb*vC.a/16.*(.62+.38*nv);if(vW.y>5.5&&vW.y<6.5&&abs(vW.x)>2.2&&abs(vW.x)<2.9){float ti=fract((vW.y-5.62)/.118),li=smoothstep(.40,.52,ti)*smoothstep(1.,.93,ti);c=mix(vec3(.17,.085,.022)*(.45+.9*nv*nv),c*vec3(.66,.31,.065)*(.60+.55*smoothstep(5.65,6.2,vW.y)),li);}if(vW.y>3.2&&abs(vW.x)<.5&&lin<.5)c*=mix(.30,.92,smoothstep(.10,.80,nv))*mix(vec3(1.,.86,.66),vec3(1.),smoothstep(.1,.6,nv));c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);if(vW.y<-1.3){float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),h_=smoothstep(.35,.7,sa);float rd=step(c.g,c.r);c=mix(c,c*mix(2.4,1.9,rd)+mix(vec3(.45,.5,.35),vec3(.5,.20,.07),rd)*mx*smoothstep(.6,1.,nv),h_);if(vW.x>9.2&&vW.x<11.5&&vW.z>-8.9)c*=mix(mix(vec3(.34,.62,1.15),vec3(1.),smoothstep(.25,.85,nv)),vec3(1.),h_);}
+ c=vC.rgb*vC.a/16.*(.62+.38*nv);if(vW.y>5.5&&vW.y<6.5&&abs(vW.x)>2.2&&abs(vW.x)<2.9){float ti=fract((vW.y-5.62)/.118),li=smoothstep(.40,.52,ti)*smoothstep(1.,.93,ti);c=mix(vec3(.17,.085,.022)*(.45+.9*nv*nv),c*vec3(.66,.31,.065)*(.60+.55*smoothstep(5.65,6.2,vW.y)),li);}if(vW.y>3.2&&abs(vW.x)<.5&&lin<.5)c*=mix(.30,.92,smoothstep(.10,.80,nv))*mix(vec3(1.,.86,.66),vec3(1.),smoothstep(.1,.6,nv));c=mix(c,vec3(dot(c,vec3(.33)))*1.1,smoothstep(.35,1.,nv)*own);if(vW.y<-1.3){float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),h_=smoothstep(.35,.7,sa);float rd=step(c.g,c.r);c=mix(c,c*mix(2.4,1.9,rd)+mix(vec3(.45,.5,.35),vec3(.5,.20,.07),rd)*mx*smoothstep(.6,1.,nv),h_);if(vW.x>9.2&&vW.x<11.5&&vW.z>-8.9){float k_=smoothstep(.30,.95,nv);c=h_>.5?(rd>.5?mix(vec3(1.6,.012,.004),vec3(3.4,.10,.035),k_):mix(vec3(.004,.55,.10),vec3(.12,2.3,.62),k_)):mix(vec3(.03,.42,2.2),vec3(2.4,3.4,4.6),k_);if(lin>.5)c*=2.2;}}
 #endif
 #ifdef SIGN
  vec4 s=texture2D(map,vU);if(tex>.5&&s.a<.5)discard;vec3 a=L3(s.rgb);c=a*L+a*col;
@@ -129,7 +130,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #endif
  if(lin<.5){vec2 q=gl_FragCoord.xy/res-.5;c=film(c*ex*(1.-.26*dot(q,q)));c=pow(c,vec3(.4545));if(vW.y>-.1||vW.z>3.9&&vW.x<-2.9){float g_=dot(c,vec3(.3,.6,.1)),k0=.96;
 #ifdef STONE
- k0=.82;
+ k0=.82;if(vW.y>.17&&vW.y<5.75&&abs(vW.x)>2.6&&abs(vW.x)<3.05&&abs(mod(vW.z-9.2+3.2,6.4)-3.2)<.235)c*=mix(vec3(.80,.70,.56),vec3(.92,.84,.72),smoothstep(.2,.8,c.r));
 #endif
  c=mix(vec3(g_),c,mix(k0,.98,smoothstep(.0,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))-.28)));c=mix(c,c*c*(3.-2.*c),.42)*mix(.93,1.,smoothstep(.6,.95,g_));}
  else if(vW.y>=-1.3&&vW.x<-4.5&&vW.z>-8.3&&vW.y<-.5)c=mix(c,c*c*vec3(.92,.80,.56),.75);
