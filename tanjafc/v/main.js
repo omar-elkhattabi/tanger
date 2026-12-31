@@ -1,6 +1,7 @@
 import * as T from "./three.module.js";
 
-import { loadPeople, Human, img } from "./people.js";
+import { loadPeople, Human, img, A as BODY } from "./people.js";
+import { build } from "./match.js";
 
 import { World, PLACES } from "./world.js";
 
@@ -1747,7 +1748,9 @@ function playReplay(dt) {
  let i = 0;
  while (i < rec.length - 2 && rec[i + 1].at <= r.f) i++;
  const a = rec[i], b = rec[i + 1], k = clamp((r.f - a.at) / (b.at - a.at || 1), 0, 1), L = (x, y) => x + (y - x) * k;
+ const wp = world.ball.position, wx0 = wp.x, wz0 = wp.z;
  world.ball.position.set(L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2], b.b[2]));
+ world.roll(wp.x - wx0, wp.z - wz0, wp.y, dt);
  a.p.forEach((p, n) => {
   const q = b.p[n], h = humans[n];
   h.g.visible = !!(p && q);
@@ -2170,11 +2173,7 @@ export function frame(dt) {
     const p = g.pl[g.taker];
     B.position.set(p.x + Math.sin(p.a) * .05, 2.02 * p.s.h / 181, p.z + Math.cos(p.a) * .05);
    }
-   const mx = b.x - bx0, mz = b.z - bz0, l = hyp(mx, mz);
-   if (l > 1e-4 && l < 2) {
-    ax.set(mz / l, 0, -mx / l);
-    B.quaternion.premultiply(bq.setFromAxisAngle(ax, Math.min(b.y > .3 || b.shot ? 13 * d : .5, l / .11)));
-   }
+   world.roll(b.x - bx0, b.z - bz0, b.y, d);
    bx0 = b.x;
    bz0 = b.z;
    trail.step(b, d);
@@ -2518,7 +2517,7 @@ ON = makeOnline({
   size();
   extras();
   au.mute(!opt.sound);
-  await Promise.all([ tick(loadPeople()), tick(world.load()), tick(Promise.race([ document.fonts.load('700 40px "Archivo Narrow"'), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
+  await Promise.all([ tick(loadPeople().then(() => build(BODY.runs))), tick(world.load()), tick(Promise.race([ document.fonts.load('700 40px "Archivo Narrow"'), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
   await tick(venue());
   await tick(home());
   window.TEST && !window.INTRO || await opening();
@@ -2542,6 +2541,7 @@ ON = makeOnline({
    venue: venue,
    world: world,
    cam: cam,
+   scene: scene,
    R: R,
    humans: humans,
    padTick: padTick,

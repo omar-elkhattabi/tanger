@@ -59,7 +59,8 @@ export function img(u) {
 }
 
 export async function loadPeople() {
- const [pb, mb] = await Promise.all([ "a/people.txt", "a/moves.txt" ].map(bytes));
+ const [pb, mb, rb] = await Promise.all([ "a/people.txt", "a/moves.txt", "a/run.txt" ].map(bytes));
+ A.runs = rb;
  A.pb = pb;
  for (const c of MOVES) A.clip[c.name] = {
   ...c,
@@ -71,7 +72,8 @@ export async function loadPeople() {
   boots: "a/boots.webp",
   fold: "a/fold.webp",
   norm: "a/body_n.webp",
-  rough: "a/rough.webp"
+  rough: "a/rough.webp",
+  ao: "a/ao.webp"
  };
  await Promise.all(Object.entries(L).map(async ([k, u]) => A.img[k] = await img(u)));
  A.norm = tex(A.img.norm, 0);
@@ -118,16 +120,238 @@ function neck(g) {
  g.setIndex(new T.BufferAttribute(J, 1));
 }
 
+const ss = (a, b, x) => {
+ x = Math.max(0, Math.min(1, (x - a) / (b - a)));
+ return x * x * (3 - 2 * x);
+};
+
+// a footballer's neck is short and thick; and hair sits on a skull, it is not a helmet
+export const DROP = .024;
+const PUFF = { 1: .034, 5: .030, 3: .017, 6: .020, 4: .015, 16: .017, 9: .012, 7: .006, 11: .006, 12: .008, 13: .006 };
+
+function head(g, k) {
+ const p = g.attributes.position, uv = g.attributes.uv, puff = PUFF[k] ?? .011;
+ for (let i = 0; i < p.count; i++) {
+  let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+  const up = ss(1.55, 1.605, y), nk = 1 + .13 * (1 - up), z0 = .008;
+  // lids at rest: a calm look, not a stare
+  if (z > .075 && !(uv.getY(i) > .83 && uv.getX(i) > .17 && uv.getX(i) < .37)) { const e = Math.exp(-(((Math.abs(x) - .0325) / .017) ** 4)); y += e * (-.0030 * Math.exp(-(((y - 1.7085) / .0042) ** 2)) + .0009 * Math.exp(-(((y - 1.6945) / .003) ** 2))); }
+  // skull: half width .074, .101 above and .094 behind its middle
+  const dx = x, dy = y - 1.71, dz = z - .012, e = Math.hypot(dx / .074, dy / .1, dz / (dz > 0 ? .115 : .094)), l = Math.hypot(dx, dy, dz);
+  const m = Math.max(ss(1.735, 1.775, y), ss(.0, -.03, z) * ss(1.60, 1.66, y));
+  if (m > 0 && e > .5) {
+   const lim = l / e + puff, q = l > lim ? lim + (l - lim) * .22 : l, t = 1 + (q / l - 1) * m;
+   x = dx * t;
+   y = 1.71 + dy * t;
+   z = .012 + dz * t;
+  }
+  p.setXYZ(i, x * nk * (1 + .04 * up), y - DROP * ss(1.5, 1.6, y) + (y - 1.6) * .04 * up, z0 + (z - z0) * nk * (1 + .04 * up));
+ }
+}
+
+// muscle on the mannequin: every limb is filled out round its own bone, and the shoulders run up into the neck
+const MUSCLE = { 2: 1.03, 3: 1.055, 6: 1.03, 7: 1.08, 8: 1.12, 10: 1.03, 11: 1.08, 12: 1.12, 14: 1.05, 15: 1.12, 18: 1.05, 19: 1.12 }, NEXT = { 2: 3, 3: 4, 6: 7, 7: 8, 8: 9, 10: 11, 11: 12, 12: 13, 14: 15, 15: 16, 18: 19, 19: 20 };
+
+function athlete(g) {
+ const p = g.attributes.position, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, J = PP.J;
+ for (let i = 0; i < p.count; i++) {
+  const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+  let X = x, Y = y, Z = z;
+  for (let c = 0; c < 4; c++) {
+   const b = si[i * 4 + c], w = sw[i * 4 + c] / 255, k = MUSCLE[b];
+   if (!k || !w) continue;
+   const a = J[b], n = J[NEXT[b]], d = [ n[0] - a[0], n[1] - a[1], n[2] - a[2] ], l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], t = Math.max(0, Math.min(1, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l)), e = b === 8 || b === 12 || b === 15 || b === 19 ? Math.sin(Math.PI * Math.min(1, .25 + t)) : 1, q = (k - 1) * w * e;
+   X += (x - a[0] - d[0] * t) * q;
+   Y += (y - a[1] - d[1] * t) * q * (b < 4 ? 0 : 1);
+   Z += (z - a[2] - d[2] * t) * q;
+  }
+  const r = Math.abs(x), t = ss(1.42, 1.48, y) * ss(.065, .1, r) * (1 - ss(.13, .2, r));
+  p.setXYZ(i, X, Y + .02 * t, Z);
+ }
+}
+
+// cloth hangs: the shirt stands off the waist, sleeves and shorts open towards the hem
+function loose(g) {
+ const p = g.attributes.position, uv = g.attributes.uv, J = PP.J;
+ for (let i = 0; i < p.count; i++) {
+  let x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = uv.getX(i), v = uv.getY(i), s = u > .5 ? 1 : 0, a = s ? 1 - u : u;
+  if (a > .27 && v > .07 && v < .84 && Math.abs(x) < .24 && y > .86 && (a > .35 || v > .3)) {
+   const t = ss(1.32, 1.0, y), th = Math.atan2(x, z), k = 1 + t * (.055 + .022 * Math.sin(th * 5 + y * 9) + .014 * Math.sin(th * 9 - y * 14));
+   x *= k;
+   z = z * k + (z < 0 ? -.006 : .004) * t;
+   // a match shirt hangs over the hips, outside the shorts
+   const h = ss(1.2, 1.0, y), e = Math.hypot(x / .194, (z - (z > 0 ? 0 : -.012)) / (z > 0 ? .184 : .166));
+   if (h > 0) { const q = e < 1 && e > .3 ? 1 + (1 / e - 1) * ss(1.06, .99, y) : 1; x *= q; z *= q; y -= .085 * h; }
+  } else if (a > .22 && a < .46 && v > .29 && v < .65 && y > 1.1) {
+   const b = x > 0 ? 7 : 11, A0 = J[b], n = J[b + 1], d = [ n[0] - A0[0], n[1] - A0[1], n[2] - A0[2] ], l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], t = ((x - A0[0]) * d[0] + (y - A0[1]) * d[1] + (z - A0[2]) * d[2]) / l, c = [ A0[0] + d[0] * t, A0[1] + d[1] * t, A0[2] + d[2] * t ], q = ss(.25, .7, t), R = [ x - c[0], y - c[1], z - c[2] ], w = Math.atan2(R[2], R[1]), k = 1 + q * (.035 + .02 * Math.sin(w * 4 + t * 7));
+   x = c[0] + R[0] * k;
+   y = c[1] + R[1] * k;
+   z = c[2] + R[2] * k;
+  } else if (v < .31 && a < .355 && y >= .95 || v < .31 && a < .355 && y > .87) {
+   const t = .11 * ss(.87, .92, y);
+   x *= 1 - t;
+   z *= 1 - t * 1.25;
+  } else if (v < .31 && a < .355 && y < .95) {
+   const b = x > 0 ? 14 : 18, A0 = J[b], n = J[b + 1], t = (A0[1] - y) / (A0[1] - n[1]), cx = A0[0] + (n[0] - A0[0]) * t, cz = A0[2] + (n[2] - A0[2]) * t, q = ss(.1, .75, t), w = Math.atan2(x - cx, z - cz), k = 1 + q * (.10 + .035 * Math.sin(w * 5 + y * 11)), out = (x - cx) * Math.sign(x) > 0 ? 1 : .35;
+   x = cx + (x - cx) * (1 + (k - 1) * out);
+   z = cz + (z - cz) * k;
+   z > .06 && (z -= .020 * ss(.085, .03, Math.abs(x)) * ss(.70, .78, y) * ss(.93, .86, y));
+  }
+  p.setXYZ(i, x, y, z);
+ }
+}
+
+/* ---------- hair that has an edge: a few hundred small locks laid along the scalp ---------- */
+let LOCK = null;
+
+function lockTex() {
+ if (LOCK) return LOCK;
+ const c = document.createElement("canvas");
+ c.width = 1024;
+ c.height = 256;
+ const g = c.getContext("2d");
+ let q = 7;
+ const R = () => (q = q * 16807 % 2147483647) / 2147483647;
+ g.lineCap = "round";
+ for (let t = 0; t < 8; t++) for (let i = 0; i < 46; i++) {
+  const curl = t > 3, x0 = t * 128 + 14 + R() * 100, l = 256 * (.5 + .49 * R()), b = (R() - .5) * 40, v = 80 + R() * 150 | 0, ph = R() * 6, am = curl ? 7 + R() * 8 : 0;
+  g.strokeStyle = `rgb(${v},${v},${v})`;
+  let px = x0, py = 0;
+  for (let k = 1; k <= 28; k++) {
+   const f = k / 28, x = Math.max(t * 128 + 4, Math.min(t * 128 + 124, x0 + b * f * f + Math.sin(ph + f * 13) * am * Math.min(1, f * 4))), y = l * f;
+   g.lineWidth = (curl ? 2.6 : 2.7) * (1 - f * .7);
+   g.beginPath();
+   g.moveTo(px, py);
+   g.lineTo(x, y);
+   g.stroke();
+   px = x;
+   py = y;
+  }
+ }
+ LOCK = new T.CanvasTexture(c);
+ LOCK.flipY = false;
+ LOCK.anisotropy = 4;
+ return LOCK;
+}
+
+// n locks, length on top, length at the sides, how far they stand off, curly
+const CUT = { 0: [ 390, 0.0291, 0.0123, .42 ], 1: [ 315, 0.0269, 0.0224, .8, 1 ], 2: [ 420, 0.0269, 0.0134, .5 ], 3: [ 390, 0.0381, 0.0336, .16 ], 4: [ 390, 0.0403, 0.0291, .2 ], 5: [ 465, 0.0235, 0.0190, .95, 1 ], 6: [ 390, 0.0426, 0.0403, .2 ], 7: [ 372, .0080, .0050, .20 ], 8: [ 405, 0.0291, 0.0101, .45 ], 9: [ 420, 0.0336, 0.0269, .3 ], 10: [ 390, 0.0235, 0.0112, .5 ], 11: [ 336, .0070, .0050, .30, 1 ], 12: [ 300, 0.0146, 0.0090, .5 ], 13: [ 150, 0.0112, 0.0112, .3 ], 14: [ 420, 0.0291, 0.0134, .5 ], 15: [ 405, 0.0269, 0.0134, .45 ], 16: [ 405, 0.0403, 0.0358, .18 ] };
+
+function locks(k, im) {
+ const name = "L" + k;
+ if (A.geo[name]) return A.geo[name];
+ const c = document.createElement("canvas");
+ c.width = c.height = 256;
+ const cx = c.getContext("2d", { willReadFrequently: true });
+ cx.drawImage(im, 0, 0, 256, 256);
+ const D = cx.getImageData(0, 0, 256, 256).data, G = geo("h" + k), P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, I = G.index.array, skin = .3 * REF[k][0] + .59 * REF[k][1] + .11 * REF[k][2];
+ let q = 11 + k * 97;
+ const R = () => (q = q * 16807 % 2147483647) / 2147483647, [n, top, side, off, curl] = CUT[k], tri = [];
+ let sum = 0;
+ for (let t = 0; t < I.length; t += 3) {
+  const [a, b, d] = [ I[t], I[t + 1], I[t + 2] ], y = (P.getY(a) + P.getY(b) + P.getY(d)) / 3 + DROP, z = (P.getZ(a) + P.getZ(b) + P.getZ(d)) / 3, x = Math.abs(P.getX(a) + P.getX(b) + P.getX(d)) / 3, u = (U.getX(a) + U.getX(b) + U.getX(d)) / 3, v = (U.getY(a) + U.getY(b) + U.getY(d)) / 3;
+  if (v > .56 || y < 1.625 || z > .055 && y < 1.772 || z > .03 && y < 1.735 || x > .062 && z > -.035 && z < .04 && y < 1.728) continue;
+  const o = ((v * 256 | 0) * 256 + (u * 256 | 0)) * 4, L = .3 * D[o] + .59 * D[o + 1] + .11 * D[o + 2];
+  if (k === 14 ? x > .066 && y < 1.735 && z > -.03 || y < 1.65 || z > .075 && y < 1.77 : L > skin * .66) continue;
+  const e = new T.Vector3(P.getX(b) - P.getX(a), P.getY(b) - P.getY(a), P.getZ(b) - P.getZ(a)).cross(new T.Vector3(P.getX(d) - P.getX(a), P.getY(d) - P.getY(a), P.getZ(d) - P.getZ(a))).length() / 2;
+  sum += e * (z > .03 || y > 1.79 ? 1.5 : 1);
+  tri.push([ sum, a, b, d ]);
+ }
+ const pos = [], nor = [], uv = [], sh = [], ix = [];
+ if (tri.length) for (let i = 0; i < n; i++) {
+  const s = R() * sum, t = tri.find(t => t[0] >= s) || tri[0];
+  let u = R(), v = R();
+  u + v > 1 && (u = 1 - u, v = 1 - v);
+  const V = (B, m) => new T.Vector3(...[ 0, 1, 2 ].map(j => { const h = (m) => B.getComponent(m, j); return h(t[1]) * (1 - u - v) + h(t[2]) * u + h(t[3]) * v; })), o = V(P), nn = V(N).normalize();
+  const hy = o.y + DROP, up = ss(1.745, 1.80, hy), front = ss(-.02, .05, o.z), L = (side + (top - side) * up) * (.7 + .6 * R());
+  // away from the crown; on top the hair is brushed forward and a little across
+  const f = curl ? new T.Vector3(R() - .5, R() - .5, R() - .5) : new T.Vector3(o.x * (1 - up * .6) * 6 + up * .35 * (k % 2 ? 1 : -1), -1 + up * .6, (-.35 * (1 - front) + front * .7) * (1 - up) * .4 + up * (o.z > -.045 ? 1 : -.8));
+  f.x += (R() - .5) * .7;
+  f.z += (R() - .5) * .7;
+  f.y += (R() - .5) * .4;
+  f.addScaledVector(nn, -f.dot(nn)).normalize();
+  const w = new T.Vector3().crossVectors(nn, f).normalize().multiplyScalar((curl ? .0075 : .0068) * (.85 + .5 * R()) * Math.min(1, .4 + L * 24)), c0 = (curl ? 4 : 0) + (R() * 4 | 0), g0 = .72 + .22 * R(), lift = off * (.6 + .8 * R()), z = pos.length / 3;
+  for (let j = 0; j < 3; j++) {
+   const h = j / 2, m = o.clone().addScaledVector(f, L * h).addScaledVector(nn, .0012 + L * lift * h * (1.25 - .45 * h));
+   for (const e of [ -1, 1 ]) {
+    const a = m.clone().addScaledVector(w, e * (1 - .25 * h));
+    pos.push(a.x, a.y, a.z);
+    const nz = nn.clone().addScaledVector(f, .25 * h).normalize();
+    nor.push(nz.x, nz.y, nz.z);
+    uv.push((c0 + (e + 1) / 2) / 8, h * .98 + .005);
+    sh.push(g0 * (.62 + .5 * h));
+   }
+  }
+  ix.push(z, z + 1, z + 2, z + 1, z + 3, z + 2, z + 2, z + 3, z + 4, z + 3, z + 5, z + 4);
+ }
+ const g = new T.BufferGeometry, m = pos.length / 3, si = new Uint8Array(m * 4), sw = new Uint8Array(m * 4);
+ for (let i = 0; i < m; i++) si[i * 4] = 5, sw[i * 4] = 255;
+ g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+ g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+ g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+ g.setAttribute("lk", new T.Float32BufferAttribute(sh, 1));
+ g.setAttribute("skinIndex", new T.BufferAttribute(si, 4));
+ g.setAttribute("skinWeight", new T.BufferAttribute(sw, 4, true));
+ g.setIndex(ix);
+ return A.geo[name] = g;
+}
+
+// every triangle becomes four and bends to the surface it stands for, so no shoulder or skull shows its corners
+function round(g) {
+ const at = [ "position", "normal", "uv", "skinIndex", "skinWeight" ].map(k => g.attributes[k]), I = g.index.array, n = at[0].count, P = at[0], N = at[1], key = i => `${Math.round(P.getX(i) * 2e4)},${Math.round(P.getY(i) * 2e4)},${Math.round(P.getZ(i) * 2e4)}`, W = new Map, id = new Int32Array(n);
+ const wn = [];
+ for (let i = 0; i < n; i++) {
+  const k = key(i);
+  let j = W.get(k);
+  if (j === undefined) W.set(k, j = wn.length), wn.push([ 0, 0, 0 ]);
+  id[i] = j;
+  wn[j][0] += N.getX(i);
+  wn[j][1] += N.getY(i);
+  wn[j][2] += N.getZ(i);
+ }
+ for (const v of wn) { const l = Math.hypot(...v) || 1; v[0] /= l; v[1] /= l; v[2] /= l; }
+ const pos = [], nor = [], uv = [], si = [], sw = [], E = new Map, F = [], mid = (a, b) => {
+  const k = a < b ? a * 65536 + b : b * 65536 + a;
+  let m = E.get(k);
+  if (m !== undefined) return m;
+  m = n + pos.length / 3;
+  E.set(k, m);
+  const A1 = [ P.getX(a), P.getY(a), P.getZ(a) ], B1 = [ P.getX(b), P.getY(b), P.getZ(b) ], na = wn[id[a]], nb = wn[id[b]], d = [ 0, 1, 2 ].map(i => B1[i] - A1[i]), da = d[0] * na[0] + d[1] * na[1] + d[2] * na[2], db = -(d[0] * nb[0] + d[1] * nb[1] + d[2] * nb[2]), same = na[0] * nb[0] + na[1] * nb[1] + na[2] * nb[2] > .35 ? .125 : 0;
+  // cubic through both ends, square to both normals
+  for (let i = 0; i < 3; i++) pos.push((A1[i] + B1[i]) / 2 - (da * na[i] + db * nb[i]) * same);
+  const q = [ N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b) ], l = Math.hypot(...q) || 1;
+  nor.push(...q.map(v => Math.round(v / l * 127)));
+  uv.push((at[2].getX(a) + at[2].getX(b)) / 2, (at[2].getY(a) + at[2].getY(b)) / 2);
+  const w = {};
+  for (const v of [ a, b ]) for (let c = 0; c < 4; c++) { const x = at[4].array[v * 4 + c]; x && (w[at[3].array[v * 4 + c]] = (w[at[3].array[v * 4 + c]] || 0) + x / 2); }
+  const t = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 4), S = t.reduce((x, y) => x + y[1], 0), u = t.map(x => Math.round(x[1] / S * 255));
+  u[0] += 255 - u.reduce((x, y) => x + y, 0);
+  for (let c = 0; c < 4; c++) si.push(+(t[c]?.[0] ?? 0)), sw.push(u[c] ?? 0);
+  return m;
+ };
+ for (let t = 0; t < I.length; t += 3) {
+  const [ a, b, c ] = [ I[t], I[t + 1], I[t + 2] ], x = mid(a, b), y = mid(b, c), z = mid(c, a);
+  F.push(a, x, z, x, b, y, z, y, c, x, y, z);
+ }
+ const o = new T.BufferGeometry;
+ [ pos, nor, uv, si, sw ].forEach((v, i) => { const s = at[i], A2 = new s.array.constructor(s.array.length + v.length); A2.set(s.array); A2.set(v, s.array.length); o.setAttribute([ "position", "normal", "uv", "skinIndex", "skinWeight" ][i], new T.BufferAttribute(A2, s.itemSize, s.normalized)); });
+ o.setIndex(new T.BufferAttribute(n + pos.length / 3 > 65535 ? new Uint32Array(F) : new Uint16Array(F), 1));
+ return o;
+}
+
 export function geo(name, buf = A.pb, P = PP.parts) {
  if (A.geo[name]) return A.geo[name];
- const d = P[name], g = new T.BufferGeometry;
+ const d = P[name];
+ let g = new T.BufferGeometry;
  g.setAttribute("position", new T.BufferAttribute(new Float32Array(buf, d.p, d.n * 3), 3));
  g.setAttribute("normal", new T.BufferAttribute(new Int8Array(buf, d.nr, d.n * 3), 3, true));
  g.setAttribute("uv", new T.BufferAttribute(new Float32Array(buf, d.u, d.n * 2), 2));
  g.setAttribute("skinIndex", new T.BufferAttribute(new Uint8Array(buf, d.i, d.n * 4), 4));
  g.setAttribute("skinWeight", new T.BufferAttribute(new Uint8Array(buf, d.w, d.n * 4), 4, true));
  g.setIndex(new T.BufferAttribute(new Uint16Array(buf, d.f, d.t), 1));
+ name[0] === "h" ? head(g, parseInt(name.slice(1))) : /^body/.test(name) && (athlete(g), loose(g));
  /^h\d+l?$/.test(name) && neck(g);
+ /^(body|h\d+)$/.test(name) && P === PP.parts && (g = round(g));
  g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 2.2);
  return A.geo[name] = g;
 }
@@ -135,13 +359,13 @@ export function geo(name, buf = A.pb, P = PP.parts) {
 /* ---------- basketball: bare shoulders, shorts to the knee ---------- */
 /* ---------- kits ---------- */
 export const SKIN = {
- a: "#d9a88c",
- b: "#cf9c7c",
- c: "#bd8b68",
- d: "#a97853",
- e: "#81543a",
- f: "#62402e",
- g: "#503426"
+ a: "#d3a891",
+ b: "#c79a80",
+ c: "#b5896c",
+ d: "#a07658",
+ e: "#7b5540",
+ f: "#5e4233",
+ g: "#4c362b"
 };
 
 const rgb = h => [ 1, 3, 5 ].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -174,7 +398,7 @@ function kitCanvas(p, kit, crest, gk, X, team) {
   if (k.kind === 0) {
    g.save();
    g.clip();
-   for (let i = 0; i < 4; i++) R(b, .286 + i * .052, .28, .026, .38);
+   for (let i = 0; i < 2; i++) R(b, .286 + i * .052, .28, .026, .38);
    g.restore();
   }
   R(trim, .232, .3, .04, .34);
@@ -227,6 +451,7 @@ function kitCanvas(p, kit, crest, gk, X, team) {
  // cloth folds over everything woven, then bare skin and boots on top
   g.globalCompositeOperation = "multiply";
  g.drawImage(A.img.fold, 0, 0, X, X);
+
  g.globalCompositeOperation = "source-over";
  const o = document.createElement("canvas");
  o.width = o.height = X;
@@ -263,6 +488,8 @@ function kitCanvas(p, kit, crest, gk, X, team) {
  q.globalCompositeOperation = "destination-in";
  q.drawImage(A.img.boots, 0, 0, X, X);
  g.drawImage(o, 0, 0);
+ g.globalCompositeOperation = "multiply";
+ g.drawImage(A.img.ao, 0, 0, X, X);
  return c;
 }
 
@@ -371,10 +598,13 @@ export function headOf(p) {
 
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
-const REF = [ [ 199, 138, 110 ], [ 168, 113, 77 ], [ 191, 131, 104 ], [ 169, 125, 101 ], [ 178, 133, 105 ], [ 133, 89, 65 ], [ 173, 123, 95 ], [ 176, 120, 86 ], [ 171, 118, 90 ], [ 165, 114, 75 ], [ 203, 143, 115 ], [ 88, 55, 37 ], [ 180, 117, 91 ], [ 181, 119, 89 ], [ 200, 148, 117 ], [ 175, 121, 99 ], [ 172, 122, 94 ] ], lin = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
+const REF = [[185, 135, 108], [145, 100, 70], [181, 134, 108], [177, 137, 113], [181, 142, 114], [102, 71, 51], [179, 135, 108], [165, 118, 87], [173, 129, 100], [177, 128, 85], [205, 149, 120], [72, 48, 34], [175, 125, 101], [184, 131, 103], [190, 147, 120], [161, 121, 103], [162, 123, 96]], REFB = {"0": [184, 135, 109], "2": [176, 132, 106], "4": [182, 143, 115], "5": [101, 70, 50], "7": [164, 116, 86], "8": [173, 129, 100], "11": [73, 48, 33], "15": [162, 122, 103], "16": [160, 121, 95]}, lin = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
 
  // measured colour of each head's own neck and cheeks (src/tone.py)
-const headTone = (k, p) => (new T.Color).setRGB(...rgb(SKIN[p.skin]).map((v, i) => Math.min(2.8, Math.max(.12, lin(v * .95) / lin(REF[k][i])))));
+// two men can share a skull and still have two faces
+const twin = (k, p) => k in REFB && (hash(p.n) >> 3 & 1) === 1, refOf = (k, p) => twin(k, p) ? REFB[k] : REF[k];
+
+const headTone = (k, p) => (new T.Color).setRGB(...rgb(SKIN[p.skin]).map((v, i) => Math.min(2.8, Math.max(.12, lin(v * .95) / lin(refOf(k, p)[i])))));
 
 /* ---------- pose maths on flat arrays ---------- */ const qm = (o, i, a, j, b, k) => {
  const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3];
@@ -393,7 +623,7 @@ const rot = (o, i, q, j, v) => {
 
 const tq = new Float64Array(4), tr = new Float64Array(4), tv = new Float64Array(3);
 
-const arc = (a, b) => {
+export const arc = (a, b) => {
  const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1;
  let x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], w = la * lb + a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
  const l = Math.hypot(x, y, z, w) || 1;
@@ -521,18 +751,18 @@ export class Pose {
  }
 }
 
-/* ---------- one scan, many men: jaw, length, nose, width, brow, and a beard that grows where beards grow ---------- */ const SHAPE = "uniform vec4 fa;uniform vec4 fb;varying vec3 vF;\nvec3 shapeFace(vec3 p){float d=p.y-1.665,f=smoothstep(-.02,.07,p.z),n=exp(-(p.x*p.x/.00026+(d+.004)*(d+.004)/.0006));\nfloat jaw=smoothstep(.0,-.065,d)*smoothstep(-.135,-.085,d)*f,top=smoothstep(-.10,-.02,d);\np.x*=1.+fa.x*.15*jaw+fa.w*.065*top+n*fb.x*.32;p.y+=(-fa.y*.013*smoothstep(-.012,-.075,d)*smoothstep(-.145,-.09,d)+fb.y*.012*smoothstep(.06,.15,d))*f;\np.z+=fa.z*.011*n*f+fb.z*.0055*exp(-(d-.052)*(d-.052)/.00022)*f*smoothstep(.075,.03,abs(p.x))+fb.w*.007*exp(-(p.x*p.x/.0006+(d+.082)*(d+.082)/.0003))*f;return p;}";
+/* ---------- one scan, many men: jaw, length, nose, width, brow, and a beard that grows where beards grow ---------- */ const SHAPE = "uniform vec4 fa;uniform vec4 fb;varying vec3 vF;\nvec3 shapeFace(vec3 p){float d=p.y+.024-1.665,f=smoothstep(-.02,.07,p.z),n=exp(-(p.x*p.x/.00026+(d+.004)*(d+.004)/.0006));\nfloat jaw=smoothstep(.0,-.065,d)*smoothstep(-.135,-.085,d)*f,top=smoothstep(-.10,-.02,d);\np.x*=1.+fa.x*.15*jaw+fa.w*.065*top+n*fb.x*.32;p.y+=(-fa.y*.013*smoothstep(-.012,-.075,d)*smoothstep(-.145,-.09,d)+fb.y*.012*smoothstep(.06,.15,d))*f;\np.z+=fa.z*.011*n*f+fb.z*.0055*exp(-(d-.052)*(d-.052)/.00022)*f*smoothstep(.075,.03,abs(p.x))+fb.w*.007*exp(-(p.x*p.x/.0006+(d+.082)*(d+.082)/.0003))*f;return p;}";
 
 const BEARD = "uniform vec4 bd;varying vec3 vF;\nfloat h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}";
 
 
 // hair keeps its own colour whatever the skin is, and never shines like glass
 const HAIR = "uniform vec4 hr;varying vec3 vF;\n", HAIRMASK = "float hl=dot(texelT,vec3(.3,.59,.11)),hd=vF.y-1.665,hm=smoothstep(.62*hr.w,.30*hr.w,hl)*smoothstep(-.045,-.015,hd)*max(smoothstep(.066,.045,vF.z),smoothstep(.052,.070,hd));\n";
-const GROW = "vec3 texelT=texture2D(map,vMapUv).rgb;\n#include <map_fragment>\n" + HAIRMASK + "diffuseColor.rgb=mix(diffuseColor.rgb,hr.rgb*clamp(hl/(.19*hr.w)+.25,.35,3.2),hm*.9);\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.34,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
+const GROW = "vec3 texelT=texture2D(map,vMapUv).rgb;\n#include <map_fragment>\n" + HAIRMASK + "if(vF.y<1.57&&texelT.b>.72*texelT.r&&dot(texelT,vec3(.3,.59,.11))>1.7*hr.w)discard;\ndiffuseColor.rgb=mix(diffuseColor.rgb,mix(texelT*(dot(hr.rgb,vec3(.33))/.05),hr.rgb*clamp(hl/(.13*hr.w)+.15,.2,3.6),.6),hm*.9);\nif(vMapUv.x>.19&&vMapUv.x<.36&&vMapUv.y>.84)diffuseColor.rgb*=.50+.22*smoothstep(1.706,1.694,vF.y);\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.10,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
 
 const HAIRC = {
- k: [ .016, .012, .01 ],
- d: [ .035, .022, .014 ],
+ k: [ .021, .016, .013 ],
+ d: [ .040, .027, .018 ],
  b: [ .075, .042, .022 ],
  r: [ .16, .06, .022 ],
  l: [ .26, .17, .075 ],
@@ -547,7 +777,7 @@ export function faceOf(p) {
   h = Math.imul(h ^ h >>> 15, 2246822519) + 2654435769 >>> 0;
   h ^= h >>> 13;
   return (h >>> 0) / 4294967296;
- }, G = () => 1.25 * (R() + R() + R() - 1.5);
+ }, G = () => .75 * (R() + R() + R() - 1.5);
  return p.me ? [ 0, 0, 0, 0, 0, 0, 0, 0 ] : [ G(), G(), G(), G(), G(), G(), G(), G() ];
 }
 
@@ -567,7 +797,8 @@ export function faceOf(p) {
    normalMap: A.norm,
    roughnessMap: A.rough,
    roughness: 1,
-   envMapIntensity: 1
+   envMapIntensity: 1,
+   normalScale: new T.Vector2(1.7, 1.7)
   }));
   this.cut = {
    value: 0
@@ -587,6 +818,16 @@ export function faceOf(p) {
    side: T.DoubleSide
   }));
   this.hair.visible = false;
+  this.fur = this.mesh(geo("h1o"), this.mf = new T.MeshStandardMaterial({
+   map: lockTex(),
+   roughness: .68,
+   envMapIntensity: .5,
+   alphaTest: .4,
+   alphaToCoverage: true,
+   side: T.DoubleSide
+  }));
+  this.fur.visible = false;
+  this.fur.castShadow = false;
   this.pose = new Pose;
   this.fa = {
    value: new T.Vector4
@@ -606,9 +847,18 @@ export function faceOf(p) {
     fb: this.fb,
     bd: this.bd
    });
-   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);");
+   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position+vec3(0.,.024,0.);transformed=shapeFace(transformed);");
    s.uniforms.hr = this.hr;
-   s.fragmentShader = "uniform vec4 hr;\n" + BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.92,hm);");
+   s.fragmentShader = "uniform vec4 hr;\n" + BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,hm);");
+  };
+  this.mf.onBeforeCompile = s => {
+   Object.assign(s.uniforms, {
+    fa: this.fa,
+    fb: this.fb,
+    hr: this.hr
+   });
+   s.vertexShader = "attribute float lk;varying float vK;\n" + SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvK=lk;vF=position;transformed=shapeFace(transformed);");
+   s.fragmentShader = "varying float vK;\n" + HAIR + s.fragmentShader.replace("#include <map_fragment>", "vec4 hx=texture2D(map,vMapUv);diffuseColor=vec4(diffuse*hr.rgb*vK*(.50+.75*hx.r/max(hx.a,.35)),hx.a*smoothstep(0.,.07,vMapUv.y));").replace("#include <normal_fragment_begin>", "vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;");
   };
   this.mo.onBeforeCompile = s => {
    Object.assign(s.uniforms, {
@@ -616,7 +866,7 @@ export function faceOf(p) {
     fb: this.fb,
     hr: this.hr
    });
-   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 objectNormal=normalize(mix(position-vec3(0.,1.70,-.012),normal,.18));").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position;transformed=shapeFace(transformed);");
+   s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 objectNormal=normalize(mix(position-vec3(0.,1.676,-.012),normal,.18));").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position+vec3(0.,.024,0.);transformed=shapeFace(transformed);");
    s.fragmentShader = HAIR + s.fragmentShader.replace("#include <map_fragment>", "vec4 hx=texture2D(map,vMapUv);diffuseColor=vec4(hr.rgb*clamp(dot(hx.rgb,vec3(.3,.59,.11))/(.19*hr.w)+.25,.35,3.2),hx.a);").replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif(!gl_FrontFacing)normal=-normal;").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor=vec3(0.);material.specularF90=0.;");
   };
  }
@@ -637,7 +887,7 @@ export function faceOf(p) {
   this.mb.map?.dispose();
   this.mb.map = tex(kitCanvas(p, team[side], crest, gk, lite ? 512 : 1024, team), 1, 8);
   this.mb.needsUpdate = true;
-  const k = headOf(p), o = [ 1, 5, 6 ].includes(k), [m, n, op] = await Promise.all([ img(`a/h${k}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null ]);
+  const k = headOf(p), o = [ 1, 5, 6 ].includes(k), [m, n, op] = await Promise.all([ img(`a/h${k}${twin(k, p) ? "b" : ""}.webp`), img(`a/h${k}n.webp`), o ? img(`a/h${k}o.webp`) : null ]);
   if (this.key !== key) return;
   const share = (i, s) => {
    if (!lite) return i._t || (i._t = tex(i, s));
@@ -669,11 +919,13 @@ export function faceOf(p) {
    this.mo.needsUpdate = true;
    this.mo.color.copy(this.mh.color);
   }
+  this.fur.geometry = locks(k, m);
+  this.fur.visible = !this.low;
   const F = faceOf(p);
   this.fa.value.set(F[0], F[1], F[2], F[3]);
   this.fb.value.set(F[4], F[5], F[6], F[7]);
   this.bd.value.set(...HAIRC[p.hair] || HAIRC.k, clamp01((p.beard || 0) / 70));
-  this.hr.value.set(...(HAIRC[p.hair] || HAIRC.k).map(v => v * 1.25 + .009), REF[k].reduce((a, v, i) => a + lin(v) * [ .3, .59, .11 ][i], 0));
+  this.hr.value.set(...(HAIRC[p.hair] || HAIRC.k).map(v => v * 1.25 + .009), refOf(k, p).reduce((a, v, i) => a + lin(v) * [ .3, .59, .11 ][i], 0));
   this.g.scale.setScalar(p.h / 181 * 1);
  }
  shade(k) {
@@ -686,6 +938,7 @@ export function faceOf(p) {
   this.mb.color.setScalar(k);
   this.mh.color.copy(this.tone).multiplyScalar(k);
   this.mo.color.copy(this.mh.color);
+  this.mf.color.setScalar(k);
  }
  full(on) {
   const l = this.lite && !on;
@@ -693,6 +946,7 @@ export function faceOf(p) {
   this.low = l;
   this.body.geometry = geo(l ? "bodyl" : "body");
   this.head.geometry = geo("h" + this.k + (l ? "l" : ""));
+  this.fur.visible = !l;
  }
  write(P = this.pose) {
   const b = this.bones, q = P.q;
