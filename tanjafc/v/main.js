@@ -2576,6 +2576,18 @@ ON = makeOnline({
     e.ports[0]?.postMessage("ok");
     fresh();
    });
+   // a Home Screen app is woken, not opened: look for a new version each time he comes back to it
+   let seen = 0;
+   const look = () => {
+    if (document.hidden || Date.now() - seen < 2e4) return;
+    seen = Date.now();
+    navigator.serviceWorker.controller?.postMessage("check");
+    navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => 0);
+   };
+   document.addEventListener("visibilitychange", look);
+   addEventListener("pageshow", look);
+   addEventListener("online", look);
+   setInterval(look, 12e4);
   }
  } catch (e) {
   console.error(e);
