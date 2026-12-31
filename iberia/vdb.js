@@ -48,7 +48,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
   ro=.12+.10*n4.g+.10*n3.b+.25*j_;f0=.052;N=normalize(N+vec3(n4.g-.5,0.,n4.b-.5)*.012*near+vec3(k-.5,0.,k2-.5)*.0035);}
 #endif
 #ifdef TRV
- {vec2 p=vW.xz;vec2 q=p/vec2(1.22,.85)+vec2(floor(p.y/.85)*.5,0.),i=floor(q),f=fract(q);vec2 m_=min(f,1.-f)*vec2(1.22,.85);float e=min(m_.x,m_.y),fw=max(fwidth(p.x),fwidth(p.y))+1e-4,j_=(1.-smoothstep(.002,.002+max(fw,.002),e))*min(1.,.005/fw);vec4 n1=texture2D(nz,p*vec2(.3,1.6)+i*.3),n2=texture2D(nz,p*vec2(1.4,6.));a=vec3(.68,.585,.475)*(.90+.14*n1.g)*(.96+.05*h1(i));a=mix(a,a*.62,smoothstep(.66,.8,n2.b)*.5*near);a=mix(a,a*.5,j_*.7);ro=.26+.1*n1.g;f0=.045;}
+ {vec2 p=vW.xz;vec2 q=p/vec2(1.22,.85)+vec2(floor(p.y/.85)*.5,0.),i=floor(q),f=fract(q);vec2 m_=min(f,1.-f)*vec2(1.22,.85);float e=min(m_.x,m_.y),fw=max(fwidth(p.x),fwidth(p.y))+1e-4,j_=(1.-smoothstep(.002,.002+max(fw,.002),e))*min(1.,.005/fw);vec4 n1=texture2D(nz,p*vec2(.3,1.6)+i*.3),n2=texture2D(nz,p*vec2(3.1,.47)+vec2(h1(i+2.),h1(i+5.))*3.1),n5=texture2D(nz,p*vec2(10.7,1.7)+vec2(h1(i+9.),h1(i+4.))*5.);a=vec3(.70,.585,.455)*(.95+.10*n2.g)*(.90+.14*n1.g)*(.96+.05*h1(i));a=mix(a,a*.55,smoothstep(.66,.84,n5.b*.6+n2.b*.4)*.6*near);a=mix(a,a*.5,j_*.7);ro=.26+.1*n1.g;f0=.045;}
 #endif
 #ifdef PL
  {vec4 n1=texture2D(nz,vW.xz*.12+vW.y*.1);a=vec3(.71,.60,.45)*(.95+.08*n1.g);ro=.7;f0=.03;}
@@ -146,7 +146,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
   sh.refl.value=1;halo.visible=true;R.setRenderTarget(null);R.render(S,cam);halo.visible=false};
  const step=dt=>{const s=Math.sin(P.yaw),c=Math.cos(P.yaw),sp=2.9,tx=(s*-jy-c*jx)*sp,tz=(c*-jy+s*jx)*sp,k=1-Math.exp(-dt*7);P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
   push();const f=floor(P.x,P.z,P.y);P.y+=(f-P.y)*(1-Math.exp(-dt*18));const e=1-Math.exp(-dt*16);P.yaw+=(P.ty-P.yaw)*e;P.pit+=(P.tp-P.pit)*e;
-  const n_=P.z<-1.2?'con':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
+  const n_=P.z<-.35?'con':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
  const raf=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
  const tick=t=>{if(!live)return;const rd=(t-l)/1000,dt=Math.min(.05,Math.max(0,rd));l=t;if(t-beat>450)jx=jy=0;P.eye=null;step(dt);if(rd>0&&rd<.4){slow=slow*.94+rd*.06;if(slow>.024&&qk>.55&&cnt>60&&cnt%60===0){qk*=.85;size(W,HH)}}cnt++;const k_=P.x.toFixed(4)+P.z.toFixed(4)+P.y.toFixed(3)+P.yaw.toFixed(4)+P.pit.toFixed(4)+W+HH+qk+Math.abs(exv-want()).toFixed(2);if(k_!==was){was=k_;idle=0}else idle++;if(idle<4||cnt<30)draw();raf(tick)};
  say2({k:'p',v:.95});await new Promise(f=>setTimeout(f,0));draw();say2('ready');if(!o.still){l=performance.now();raf(tick)}
