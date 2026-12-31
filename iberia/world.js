@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=230';
-import {fz} from './tz.js?v=230';
+import {Post} from './post.js?v=231';
+import {fz} from './tz.js?v=231';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -1025,4 +1025,4 @@ async function travel(cf,at,auto){if(TRAV||cf!=null&&(window.CITYF||'')===cf)ret
    WARP.mark(ch,2);const p=await WARP.pick();if(p===ch)break;ch=p;tap=true}
   R.setPixelRatio(PR);POST.size();if(ch===from)await CUR.settle(pos.x,pos.z,TOUCH?130:220);await arrive()}
  catch(e){console.error('travel',e);location.href=BASE+(ch?ch.slice(0,-2):'ville/')+(at?'#at='+at.join():'')}TRAV=0}
-window.G.travel=travel;window.G.hookG=hookG;Object.defineProperty(window.G,"yaw",{get:()=>yaw});/*HOOKX*/$('#back')?.addEventListener('click',e=>{e.preventDefault();travel('',null,true)});{const b=$('#back');if(b){const h=b.cloneNode();h.id='hall';h.removeAttribute('href');h.textContent='Lobby';b.after(h);h.addEventListener('click',e=>{e.preventDefault();travel(null)});const f=()=>{for(const q of[b,h])q.classList.toggle('on',!!window.CITYF)};f();window.G.places=f}}
+window.G.travel=travel;window.G.hookG=hookG;Object.defineProperty(window.G,"yaw",{get:()=>yaw});/*HOOKX*/$('#back')?.addEventListener('click',e=>{e.preventDefault();travel('',null,true)});{const b=$('#back');if(b){const h=b.cloneNode();h.id='hall';h.removeAttribute('href');h.textContent='Lobby';b.after(h);h.addEventListener('click',e=>{e.preventDefault();travel(null)});const f=()=>{for(const q of[b,h])q.classList.toggle('on',!!window.CITYF);$('#homeb')?.classList.toggle('ny',!!window.CITYF)};f();window.G.places=f}}
