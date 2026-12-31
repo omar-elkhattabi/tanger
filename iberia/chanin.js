@@ -94,7 +94,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  #endif
 #endif
 #ifdef PAINT
- float g0=floor(vC.a+.5),mt=floor(g0/32.),g=(g0-mt*32.)/31.;vec3 a=vC.rgb;vec3 l=L;if(vW.y<-1.3&&vW.z<-8.32&&vW.x>-8.2&&vW.x<1.6)l=max(l*vec3(1.9,2.2,2.7),vec3(.34,.42,.56));if(vW.y>-.1&&vW.x<-2.95&&vW.x>-5.2&&vW.z>6.2&&vW.z<9.6)l=max(l*vec3(2.6,3.1,4.2),vec3(.55,.72,1.05));
+ float g0=floor(vC.a+.5),mt=floor(g0/32.),g=(g0-mt*32.)/31.;vec3 a=vC.rgb;vec3 l=L;if(vW.y<-1.3&&vW.z<-8.32&&vW.x>-8.2&&vW.x<1.6)l=max(l*vec3(1.45,1.62,1.9),vec3(.15,.18,.235));if(vW.y>-.1&&vW.x<-2.95&&vW.x>-5.2&&vW.z>6.2&&vW.z<9.6)l=max(l*vec3(2.6,3.1,4.2),vec3(.55,.72,1.05));
  float cs_=0.;
  if(vW.x>9.2&&vW.x<11.5&&vW.z>-9.3&&vW.z<-8.30&&vW.y<-1.3){float u_=min(length(vW.xy-vec2(9.93,-2.75)),length(vW.xy-vec2(10.79,-2.75)));l=l*vec3(.62,.50,.50)+vec3(.16,.035,.06)*exp(-u_*u_*5.);}
  if(mt>.5&&dist<14.){vec3 an=abs(N);bool up=an.y>.7,sx=an.x>an.z;vec2 q=up?vW.xz:sx?vW.zy:vW.xy;float H=0.,fd=1.-smoothstep(6.,14.,dist);
@@ -106,6 +106,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
   else{q=vec2(dot(vW,vec3(.82,.12,.57)),dot(vW,vec3(-.22,.88,.41)));float b=texture2D(map,q*3.1).b,s=texture2D(map,q*9.7+.6).b;H=b*.018+s*.004;a*=.80+.36*s;}
   if(lin<.5&&H>0.){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(dFdx(H)*r1+dFdy(H)*r2);N=normalize(mix(N,normalize(abs(dt)*N-gr*fd),.85));l*=.62+.38*clamp(dot(N,vec3(.15,.85,.35))*.6+.62,0.,1.25)/.85;}
   nv=clamp(dot(N,V),0.,1.);fr=pow(1.-nv,5.);}
+ if(vW.y<-1.3&&vW.z<-8.36&&vW.x>3.2){if(mt>5.5&&mt<6.5){float gz=texture2D(map,vW.xz*2.3+vW.y*1.7).b;a*=mix(.40,.80,gz)*vec3(1.02,1.,.94);g=min(1.,g*1.25+.08);}if(mt>.5&&mt<2.5)a*=vec3(.86,.68,.60);if(vW.y>-1.63)a*=.80;}
  c=a*l;if(refl>.5&&g>.12){float F=(.04+.96*fr)*g;vec3 r=reflect(-V,N);c=c*(1.-F*.5)+(box(r,(1.-g)*7.+.6)*.8+l*pow(clamp(dot(N,normalize(V+vec3(.1,.9,.3))),0.,1.),20.+g*180.)*(1.2+5.*g))*F;}
 #endif
 #ifdef EMIS
@@ -131,7 +132,13 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #endif
 
 
- if(lin<.5){vec2 q=gl_FragCoord.xy/res-.5;c=film(c*ex*(1.-.26*dot(q,q)));c=pow(c,vec3(.4545));if(vW.y>-.1||vW.z>3.9&&vW.x<-2.9){float g_=dot(c,vec3(.3,.6,.1)),k0=.96;
+ if(lin<.5){vec2 q=gl_FragCoord.xy/res-.5;c=film(c*ex*(1.-.26*dot(q,q)));c=pow(c,vec3(.4545));
+#if !defined(EMIS)
+ if(vW.y<-1.3&&vW.z<-8.36){c*=mix(.86,1.,smoothstep(-4.2,-3.55,vW.y));float y_=dot(c,vec3(.3,.59,.11));
+  if(vW.x>3.2){c=pow(c,vec3(.86));y_=dot(c,vec3(.3,.59,.11));float k_=1.-.17*smoothstep(.36,.78,y_)*(1.-smoothstep(.84,.97,y_));c*=k_;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.92)*vec3(1.02,1.,.955)+.018;}
+  else{c=pow(c,vec3(1.22));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.93)*vec3(1.01,1.,.985)+.012;}}
+#endif
+ if(vW.y>-.1||vW.z>3.9&&vW.x<-2.9){float g_=dot(c,vec3(.3,.6,.1)),k0=.96;
 #ifdef STONE
  k0=.82;if(vW.y>.17&&vW.y<5.75&&abs(vW.x)>2.6&&abs(vW.x)<3.05&&abs(mod(vW.z-9.2+3.2,6.4)-3.2)<.235)c*=mix(vec3(.80,.70,.56),vec3(.92,.84,.72),smoothstep(.2,.8,c.r));
 #endif
