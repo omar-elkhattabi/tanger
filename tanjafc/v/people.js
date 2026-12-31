@@ -236,8 +236,8 @@ function lockTex() {
 // n locks, length on top, length at the sides, how far they stand off, curly
 const CUT = { 0: [ 390, 0.0291, 0.0123, .42 ], 1: [ 315, 0.0269, 0.0224, .8, 1 ], 2: [ 420, 0.0269, 0.0134, .5 ], 3: [ 390, 0.0381, 0.0336, .16 ], 4: [ 390, 0.0403, 0.0291, .2 ], 5: [ 465, 0.0235, 0.0190, .95, 1 ], 6: [ 390, 0.0426, 0.0403, .2 ], 7: [ 372, .0080, .0050, .20 ], 8: [ 405, 0.0291, 0.0101, .45 ], 9: [ 420, 0.0336, 0.0269, .3 ], 10: [ 390, 0.0235, 0.0112, .5 ], 11: [ 336, .0070, .0050, .30, 1 ], 12: [ 300, 0.0146, 0.0090, .5 ], 13: [ 150, 0.0112, 0.0112, .3 ], 14: [ 420, 0.0291, 0.0134, .5 ], 15: [ 405, 0.0269, 0.0134, .45 ], 16: [ 405, 0.0403, 0.0358, .18 ] };
 
-function locks(k, im) {
- const name = "L" + k;
+function locks(k, im, cut) {
+ const name = "L" + k + (cut ? cut.join() : "");
  if (A.geo[name]) return A.geo[name];
  const c = document.createElement("canvas");
  c.width = c.height = 256;
@@ -245,7 +245,7 @@ function locks(k, im) {
  cx.drawImage(im, 0, 0, 256, 256);
  const D = cx.getImageData(0, 0, 256, 256).data, G = geo("h" + k), P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, I = G.index.array, skin = .3 * REF[k][0] + .59 * REF[k][1] + .11 * REF[k][2];
  let q = 11 + k * 97;
- const R = () => (q = q * 16807 % 2147483647) / 2147483647, [n, top, side, off, curl] = CUT[k], tri = [];
+ const R = () => (q = q * 16807 % 2147483647) / 2147483647, [n, top, side, off, curl] = cut || CUT[k], tri = [];
  let sum = 0;
  for (let t = 0; t < I.length; t += 3) {
   const [a, b, d] = [ I[t], I[t + 1], I[t + 2] ], y = (P.getY(a) + P.getY(b) + P.getY(d)) / 3 + DROP, z = (P.getZ(a) + P.getZ(b) + P.getZ(d)) / 3, x = Math.abs(P.getX(a) + P.getX(b) + P.getX(d)) / 3, u = (U.getX(a) + U.getX(b) + U.getX(d)) / 3, v = (U.getY(a) + U.getY(b) + U.getY(d)) / 3;
@@ -336,6 +336,134 @@ function round(g) {
  [ pos, nor, uv, si, sw ].forEach((v, i) => { const s = at[i], A2 = new s.array.constructor(s.array.length + v.length); A2.set(s.array); A2.set(v, s.array.length); o.setAttribute([ "position", "normal", "uv", "skinIndex", "skinWeight" ][i], new T.BufferAttribute(A2, s.itemSize, s.normalized)); });
  o.setIndex(new T.BufferAttribute(n + pos.length / 3 > 65535 ? new Uint32Array(F) : new Uint16Array(F), 1));
  return o;
+}
+
+function grown(k, m) {
+ const name = `h${k}o${m}`;
+ if (A.geo[name]) return A.geo[name];
+ const g = geo(`h${k}o`).clone(), p = g.attributes.position;
+ for (let i = 0; i < p.count; i++) { const y = p.getY(i), t = 1 + (m - 1) * ss(1.60, 1.70, y); p.setXYZ(i, p.getX(i) * t, 1.70 + (y - 1.70) * t, p.getZ(i) < .05 ? p.getZ(i) * t : p.getZ(i)); }
+ return A.geo[name] = g;
+}
+
+function pack(name, pos, nor, uv, sh, ix) {
+ const g = new T.BufferGeometry, m = pos.length / 3, si = new Uint8Array(m * 4), sw = new Uint8Array(m * 4);
+ for (let i = 0; i < m; i++) si[i * 4] = 5, sw[i * 4] = 255;
+ g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+ g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+ g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+ g.setAttribute("lk", new T.Float32BufferAttribute(sh, 1));
+ g.setAttribute("skinIndex", new T.BufferAttribute(si, 4));
+ g.setAttribute("skinWeight", new T.BufferAttribute(sw, 4, true));
+ g.setIndex(ix);
+ return A.geo[name] = g;
+}
+
+// how far each head really reaches in every direction, so hair and bands sit on it and not in it
+const HC = [ 0, 1.665, -.004 ], RA = 48, RE = 30;
+
+function skull(k) {
+ if (A.sk?.[k]) return A.sk[k];
+ const m = new Float32Array(RA * RE), P = geo("h" + k).attributes.position;
+ const at = (x, y, z) => [ (Math.atan2(x, z) / Math.PI / 2 + 1) % 1 * RA, (Math.atan2(y, Math.hypot(x, z)) / Math.PI + .5) * (RE - 1) ];
+ for (let i = 0; i < P.count; i++) {
+  const x = P.getX(i), y = P.getY(i) - HC[1], z = P.getZ(i) - HC[2], l = Math.hypot(x, y, z), [ u, v ] = at(x, y, z);
+  // the ears do not count
+  if (Math.abs(x) > .0835 && y < .06 && y > -.05) continue;
+  for (const a of [ Math.floor(u), Math.floor(u) + 1 ]) { const j = Math.round(v) * RA + a % RA; m[j] = Math.max(m[j], l); }
+ }
+ for (let n = 0; n < 12; n++) for (let j = 0; j < RE; j++) for (let i = 0; i < RA; i++) if (!m[j * RA + i]) {
+  let t = 0, c = 0;
+  for (const [ a, b ] of [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ]) { const v = m[Math.max(0, Math.min(RE - 1, j + b)) * RA + (i + a + RA) % RA]; if (v) t += v, c++; }
+  if (c) m[j * RA + i] = t / c;
+ }
+ const R = (x, y, z) => {
+  const [ u, v ] = at(x, y, z), i = Math.floor(u), j = Math.min(RE - 2, Math.floor(v)), a = u - i, b = v - j, g = (p, q) => m[q * RA + p % RA];
+  return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
+ };
+ return (A.sk ||= {})[k] = R;
+}
+
+// hair that falls: each lock runs over the skull, then hangs down past the ears and rests on the neck
+function falls(k0, L) {
+ const [ len, curl, back ] = L.long || [ 0, 0, 1 ], tail = L.tail || 0, name = "F" + [ k0, len, curl, back, tail ].join();
+ if (A.geo[name]) return A.geo[name];
+ let q = 4711;
+ const R = () => (q = q * 16807 % 2147483647) / 2147483647, K = skull(k0), pos = [], nor = [], uv = [], sh = [], ix = [], V = T.Vector3, C = new V(...HC);
+ // P: points measured from the middle of the head
+ const lay = (P, w0, c0, g0, out) => {
+  const z0 = pos.length / 3, n = P.length;
+  for (let i = 0; i < n; i++) {
+   const a = P[i], d = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), o = out ? a.clone().sub(out).normalize() : new V(a.x, Math.max(0, a.y) * .9, a.z).normalize(), s = new V().crossVectors(o, d).normalize(), w = w0 * (1 - .4 * i / (n - 1));
+   for (const e of [ -1, 1 ]) {
+    pos.push(a.x + s.x * w * e, a.y + HC[1] + s.y * w * e, a.z + HC[2] + s.z * w * e);
+    nor.push(o.x, o.y, o.z);
+    uv.push((c0 + (e + 1) / 2) / 8, i / (n - 1) * .97 + .01);
+    sh.push(g0 * (.60 + .32 * i / (n - 1)));
+   }
+   if (i) { const k = z0 + i * 2 - 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+ };
+ // where a tail is tied
+ const kd = new V(0, .42, -.9).normalize(), knot = kd.clone().multiplyScalar(K(kd.x, kd.y, kd.z) + .008);
+ const N = tail ? 420 : 600;
+ for (let i = 0, g = 0; i < N && g < 6000; g++) {
+  const th = R() * Math.PI * 2, el = Math.asin(-.05 + 1.04 * R() > 1 ? .99 : -.05 + 1.04 * R() - .0), d = new V(Math.sin(th) * Math.cos(el), Math.sin(el), Math.cos(th) * Math.cos(el)), p = d.clone().multiplyScalar(K(d.x, d.y, d.z)), y = p.y + HC[1], ax = Math.abs(p.x);
+  if (p.z > .055 && y < (back && !tail || k0 === 14 ? 1.752 : 1.762) || p.z > .02 && y < 1.722 || p.z > -.035 && y < 1.705) continue;
+  i++;
+  const P = [ p.clone() ], side = p.x < 0 ? -1 : 1, ph = R() * 6, off = .002 + .008 * R() * (tail ? .6 : 1) + (curl ? .016 * R() : 0), over = ss(1.69, 1.79, y), S = 10, total = tail ? .22 : (.03 + .115 * over) * (.85 + .3 * R()) + len * (.78 + .34 * R()), ds = total / S, v = new V;
+  for (let k = 1; k <= S; k++) {
+   const u = p.clone().normalize(), low = p.y < .005;
+   if (tail) v.copy(knot).sub(p);
+   else if (low) v.set(v.x * .3, -1, p.z > -.03 ? -.35 : v.z * .3);
+   else if (back) v.set(side * .22 * ss(-.05, .0, p.z), -.35 - .5 * ss(.02, -.07, p.z), -1.1 * ss(-.10, -.02, p.z) - .05);
+   else v.set(side * 1.1 * ss(.085, .05, Math.abs(p.x)) * ss(-.07, -.01, p.z), -.8, p.z > .02 ? -.55 : -.12);
+   if (!low || tail) v.addScaledVector(u, -v.dot(u));
+   v.normalize();
+   p.addScaledVector(v, ds);
+   const l = p.length(), lim = K(p.x / l, p.y / l, p.z / l) + off + (low ? .004 : 0);
+   if (!low || l < lim) p.multiplyScalar(lim / l);
+   if (low) {
+    const Y = p.y + HC[1], nr = .070 + .06 * ss(1.585, 1.50, Y), h = Math.hypot(p.x, p.z);
+    if (h < nr) { p.x *= nr / h; p.z *= nr / h; }
+    if (p.z > .025) p.z = .025;
+    if (p.z > -.02 && Math.abs(p.x) < .080) p.x = side * .080;
+   }
+   const c = curl ? .0125 * Math.min(1, k / 3) : .0013;
+   P.push(p.clone().add(new V(Math.sin(ph + k * (curl ? 1.9 : .8)) * c, 0, Math.cos(ph + k * (curl ? 2.2 : .7)) * c)));
+   if (tail && p.distanceTo(knot) < .016) break;
+  }
+  P.length > 2 && lay(P, curl ? .0115 : .0098, (curl ? 4 : 0) + (R() * 4 | 0), .74 + .26 * R());
+ }
+ if (tail) for (let i = 0; i < 60; i++) {
+  const a = R() * 6.28, w = .010 + .009 * R(), P = [], ln = tail * (.8 + .3 * R()), cc = knot.clone();
+  for (let k = 0; k <= 7; k++) { const t = k / 7, b = .45 + 1.25 * Math.sin(Math.min(1, t * 1.1) * 2.6); P.push(new V(knot.x + Math.cos(a) * w * b, knot.y - ln * t * (.35 + .65 * t) + Math.sin(a) * w * b * (1 - t) * .8, knot.z - .026 * Math.sin(Math.min(1, t * 1.6) * 1.57) + Math.sin(a) * w * b * t)); }
+  cc.y -= tail * .4; cc.z -= .02;
+  lay(P, .0085, R() * 4 | 0, .75 + .25 * R(), cc);
+ }
+ return pack(name, pos, nor, uv, sh, ix);
+}
+
+// a band round the head, just behind the hairline
+function bandGeo(k0, wide) {
+ const name = "B" + k0 + wide;
+ if (A.geo[name]) return A.geo[name];
+ const pos = [], nor = [], uv = [], sh = [], ix = [], n = 64, K = skull(k0);
+ for (let i = 0; i <= n; i++) {
+  const a = i / n * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), y0 = 1.750 - .046 * (1 - c) / 2 - HC[1];
+  for (const j of [ -1, 0, 1 ]) {
+   const y = y0 + j * wide;
+   let h = .095;
+   for (let t = 0; t < 5; t++) { const l = Math.hypot(h, y), R = K(s * h, y, c * h); h *= R / l; }
+   h += .0065 + (wide > .008 ? .012 * ss(1, .5, c) : 0) + .0055 * ss(.75, .2, c) + (j ? 0 : .0012);
+   pos.push(s * h, y + HC[1], c * h + HC[2]);
+   nor.push(s, j * .4, c);
+   uv.push(i / n, (j + 1) / 2);
+   sh.push(1);
+  }
+  if (i) for (const j of [ 0, 1 ]) { const k = (i - 1) * 3 + j; ix.push(k, k + 3, k + 1, k + 3, k + 4, k + 1); }
+ }
+ return pack(name, pos, nor, uv, sh, ix);
 }
 
 export function geo(name, buf = A.pb, P = PP.parts) {
@@ -502,6 +630,98 @@ function gkKit(n) {
  };
 }
 
+/* ---------- what each man is known for ----------
+ h head, c hair colour, cut [locks, top, sides, stand, curly], long [length, curl, swept back], tail length of a ponytail,
+ band headband colour, bald shaved head, b beard strength, bt [cheeks and chin, moustache, chin only], tw which of the two faces */
+const DB1 = [ .15, .095, .042 ], AUB = [ .12, .052, .022 ];
+const LOOK = {
+ Messi: { h: 3, c: [ .062, .038, .023 ], cut: [ 520, .040, .030, .2 ], b: 0 },
+ Ronaldinho: { h: 7, tw: 1, c: [ .030, .020, .014 ], long: [ .165, 1, 1 ], band: "#f2f2f2", wide: .011, b: 48, bt: [ 0, .7, 1 ] },
+ Puyol: { h: 6, c: [ .060, .035, .019 ], long: [ .150, 1, 0 ], b: 12 },
+ Cruyff: { h: 3, c: [ .085, .050, .026 ], long: [ .105, 0, 0 ], b: 0 },
+ Iniesta: { h: 12, b: 6 },
+ Neymar: { h: 8, c: [ .20, .13, .06 ], cut: [ 560, .034, .005, .5 ], b: 30, bt: [ 0, .5, 1 ] },
+ "Dani Alves": { h: 7, cut: [ 420, .006, .004, .2 ], b: 62 },
+ Xavi: { h: 2, cut: [ 440, .018, .009, .5 ], b: 25 },
+ Busquets: { h: 2, tw: 1, cut: [ 440, .024, .014, .45 ], b: 34 },
+ Abidal: { h: 11, bald: 1, b: 8 },
+ "Eto'o": { h: 11, tw: 1, bald: .8, b: 12, bt: [ 0, .6, 1 ] },
+ Rivaldo: { h: 7, tw: 1, cut: [ 420, .010, .006, .3 ], b: 6 },
+ Koeman: { h: 14, c: [ .24, .16, .075 ], cut: [ 460, .026, .018, .3 ], b: 0 },
+ Guardiola: { h: 2, cut: [ 440, .022, .012, .3 ], b: 0 },
+ Zidane: { h: 13, b: 16 },
+ "Roberto Carlos": { h: 7, bald: 1, b: 0 },
+ Ronaldo: { h: 11, bald: .9, b: 0 },
+ "Makélélé": { h: 11, tw: 1, bald: 1, b: 0 },
+ "Ronaldo|7": { h: 8, tw: 1, c: [ .045, .029, .018 ], cut: [ 460, .034, .012, .5, 1 ], b: 0 },
+ Cristiano: { h: 8, cut: [ 460, .032, .007, .62 ], b: 4 },
+ "Modrić": { h: 4, c: [ .16, .098, .045 ], long: [ .120, 0, 1 ], band: "#1a1a1a", b: 14 },
+ Marcelo: { h: 5, big: 1.14, b: 18, bt: [ .3, .6, 1 ] },
+ Ramos: { h: 16, c: [ .055, .034, .020 ], long: [ .095, 0, 1 ], band: "#f2f2f2", b: 66 },
+ Benzema: { h: 7, cut: [ 420, .005, .003, .2 ], b: 92 },
+ Bale: { h: 4, c: [ .065, .038, .020 ], tail: .045, b: 24 },
+ Kroos: { h: 14, c: [ .25, .16, .07 ], cut: [ 460, .024, .010, .22 ], b: 10 },
+ Casillas: { h: 8, cut: [ 440, .022, .011, .4 ], b: 50 },
+ Carvajal: { h: 0, c: [ .045, .030, .018 ], cut: [ 440, .020, .009, .4 ], b: 78 },
+ "Raúl": { h: 3, c: [ .036, .024, .016 ], cut: [ 440, .034, .030, .2, 1 ], b: 0 },
+ "Vinícius": { h: 11, tw: 1, cut: [ 420, .014, .005, .6, 1 ], b: 6 },
+ Hakimi: { h: 7, cut: [ 640, .024, .008, .85, 1 ], b: 40 },
+ Amrabat: { h: 13, bald: 1, b: 99 },
+ Ounahi: { h: 5, b: 14, bt: [ .3, .7, 1 ] },
+ "Brahim Díaz": { h: 8, tw: 1, cut: [ 460, .030, .009, .5 ], b: 14 },
+ Bounou: { h: 16, cut: [ 440, .030, .022, .25 ], b: 62 },
+ Mazraoui: { h: 2, tw: 1, cut: [ 440, .024, .010, .45 ], b: 55 },
+ "El Kaabi": { h: 7, tw: 1, cut: [ 420, .007, .005, .2 ], b: 66 },
+ Beckham: { h: 14, c: [ .23, .15, .066 ], long: [ .030, 0, 0 ], b: 10 },
+ Scholes: { h: 10, c: [ .20, .068, .020 ], b: 0 },
+ Rooney: { h: 10, c: [ .070, .042, .024 ], cut: [ 420, .010, .007, .3 ], b: 20 },
+ Cantona: { h: 2, cut: [ 420, .013, .010, .4 ], b: 36 },
+ Keane: { h: 0, tw: 1, cut: [ 420, .008, .006, .3 ], b: 58 },
+ Giggs: { h: 16, cut: [ 520, .030, .024, .6, 1 ], b: 10 },
+ Schmeichel: { h: 14, c: [ .24, .16, .08 ], cut: [ 460, .030, .020, .3 ], b: 0 },
+ "Vidić": { h: 0, cut: [ 420, .007, .005, .3 ], b: 24 },
+ Ferdinand: { h: 7, cut: [ 420, .006, .004, .2 ], b: 8 },
+ "Van Nistelrooy": { h: 3, c: [ .055, .035, .021 ], cut: [ 460, .030, .022, .3 ], b: 6 },
+ Henry: { h: 11, bald: .75, b: 34, bt: [ 0, .8, 1 ] },
+ Petit: { h: 14, c: [ .27, .185, .085 ], long: [ .155, 0, 1 ], b: 0 },
+ Seaman: { h: 15, c: [ .060, .037, .022 ], tail: .10, b: 88, bt: [ .1, 1.5, .2 ] },
+ Bergkamp: { h: 10, c: DB1, cut: [ 440, .020, .010, .35 ], b: 0 },
+ "Pirès": { h: 16, c: [ .040, .027, .018 ], long: [ .070, 0, 1 ], b: 55, bt: [ .1, .9, 1 ] },
+ Ljungberg: { h: 10, tw: 1, c: [ .24, .035, .022 ], cut: [ 460, .030, .004, .8 ], b: 6 },
+ Vieira: { h: 11, bald: .6, b: 0 },
+ Campbell: { h: 11, tw: 1, bald: 1, b: 0 },
+ Adams: { h: 12, cut: [ 420, .014, .010, .3 ], b: 10 },
+ "Fàbregas": { h: 3, c: [ .036, .024, .016 ], cut: [ 460, .034, .028, .25 ], b: 16 },
+ "Van Persie": { h: 0, cut: [ 440, .022, .011, .4 ], b: 14 },
+ Gullit: { h: 1, mesh: 1, c: [ .030, .021, .015 ], b: 90, bt: [ 0, 1.4, .1 ] },
+ Rijkaard: { h: 5, big: .9, b: 40, bt: [ 0, 1, .2 ] },
+ Pirlo: { h: 4, c: [ .050, .032, .020 ], long: [ .115, 0, 1 ], b: 46 },
+ Maldini: { h: 16, c: [ .040, .027, .018 ], long: [ .085, 0, 1 ], b: 12 },
+ Nesta: { h: 4, tw: 1, long: [ .130, 0, 1 ], band: "#1a1a1a", b: 22 },
+ Gattuso: { h: 15, c: [ .040, .027, .018 ], long: [ .072, 0, 1 ], b: 99 },
+ "Kaká": { h: 2, tw: 1, cut: [ 440, .022, .012, .35 ], b: 0 },
+ "Van Basten": { h: 3, c: [ .072, .044, .026 ], cut: [ 460, .026, .016, .3 ], b: 0 },
+ Baresi: { h: 12, b: 0 },
+ Shevchenko: { h: 10, tw: 1, c: DB1, cut: [ 460, .028, .018, .28 ], b: 0 },
+ Dida: { h: 11, bald: 1, b: 0 },
+ Cafu: { h: 7, tw: 1, cut: [ 420, .008, .006, .4, 1 ], b: 6 },
+ Seedorf: { h: 11, tw: 1, cut: [ 480, .016, .010, .7, 1 ], b: 10 },
+ Inzaghi: { h: 8, tw: 1, cut: [ 460, .034, .022, .22 ], b: 10 },
+ Salah: { h: 5, big: 1.02, b: 96 },
+ Torres: { h: 14, c: [ .30, .205, .092 ], long: [ .085, 0, 0 ], band: "#f2f2f2", b: 0 },
+ "Van Dijk": { h: 7, c: [ .026, .018, .013 ], tail: .055, b: 66 },
+ Souness: { h: 3, c: [ .045, .030, .020 ], cut: [ 640, .030, .034, .8, 1 ], b: 96, bt: [ .05, 1.5, .15 ] },
+ Rush: { h: 4, tw: 1, cut: [ 460, .024, .024, .3 ], b: 92, bt: [ 0, 1.5, 0 ] },
+ Alonso: { h: 15, c: AUB, cut: [ 460, .024, .014, .35 ], b: 72 },
+ Gerrard: { h: 0, c: [ .058, .036, .021 ], cut: [ 440, .016, .009, .4 ], b: 4 },
+ Alisson: { h: 15, tw: 1, cut: [ 460, .026, .014, .3 ], b: 88 },
+ "Suárez": { h: 9, cut: [ 460, .026, .016, .35 ], b: 8 },
+ "Mané": { h: 11, cut: [ 460, .020, .004, .8, 1 ], b: 6 },
+ Dalglish: { h: 10, c: DB1, long: [ .055, 0, 0 ], b: 0 },
+ Robertson: { h: 10, tw: 1, c: [ .070, .042, .023 ], b: 42 },
+ "Alexander-Arnold": { h: 7, cut: [ 520, .018, .006, .8, 1 ], b: 8 }
+}, lookOf = p => p.me ? null : LOOK[p.n + "|" + p.num] || LOOK[p.n];
+
 /* ---------- which head ---------- */ const HEAD = {
  Messi: 3,
  Ronaldinho: 1,
@@ -570,8 +790,9 @@ const give = () => {
  for (const [id, T] of Object.entries(TEAMS)) {
   if (id[0] === "_") continue;
   const n = {};
-  for (const p of T.players) p.n in HEAD && (n[HEAD[p.n]] = (n[HEAD[p.n]] || 0) + 1);
+  for (const p of T.players) { const k = lookOf(p)?.h ?? HEAD[p.n]; k != null && (n[k] = (n[k] || 0) + 1); }
   for (const p of T.players) {
+   if (lookOf(p)) continue;
    if (p.n in HEAD || p.n in GIVEN) {
     p.n in GIVEN && (n[GIVEN[p.n]] = (n[GIVEN[p.n]] || 0) + 1);
     continue;
@@ -592,7 +813,7 @@ const give = () => {
 
 export function headOf(p) {
  GIVEN || give();
- return p.hd ?? HEAD[p.n] ?? GIVEN[p.n] ?? heads(p, hash(p.n))[0];
+ return p.hd ?? lookOf(p)?.h ?? HEAD[p.n] ?? GIVEN[p.n] ?? heads(p, hash(p.n))[0];
 }
 
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -601,7 +822,7 @@ const REF = [[185, 135, 108], [145, 100, 70], [181, 134, 108], [177, 137, 113], 
 
  // measured colour of each head's own neck and cheeks (src/tone.py)
 // two men can share a skull and still have two faces
-const twin = (k, p) => k in REFB && (hash(p.n) >> 3 & 1) === 1, refOf = (k, p) => twin(k, p) ? REFB[k] : REF[k];
+const twin = (k, p) => k in REFB && (lookOf(p) ? !!lookOf(p).tw : (hash(p.n) >> 3 & 1) === 1), refOf = (k, p) => twin(k, p) ? REFB[k] : REF[k];
 
 const headTone = (k, p) => (new T.Color).setRGB(...rgb(SKIN[p.skin]).map((v, i) => Math.min(2.8, Math.max(.12, lin(v * .95) / lin(refOf(k, p)[i])))));
 
@@ -757,7 +978,7 @@ const BEARD = "uniform vec4 bd;varying vec3 vF;\nfloat h2(vec2 p){return fract(s
 
 // hair keeps its own colour whatever the skin is, and never shines like glass
 const HAIR = "uniform vec4 hr;varying vec3 vF;\n", HAIRMASK = "float hl=dot(texelT,vec3(.3,.59,.11)),hd=vF.y-1.665,hm=smoothstep(.62*hr.w,.30*hr.w,hl)*smoothstep(-.045,-.015,hd)*max(smoothstep(.066,.045,vF.z),smoothstep(.052,.070,hd));\n";
-const GROW = "vec3 texelT=texture2D(map,vMapUv).rgb;\n#include <map_fragment>\n" + HAIRMASK + "if(vF.y<1.57&&texelT.b>.72*texelT.r&&dot(texelT,vec3(.3,.59,.11))>1.7*hr.w)discard;\ndiffuseColor.rgb=mix(diffuseColor.rgb,mix(texelT*(dot(hr.rgb,vec3(.33))/.05),hr.rgb*clamp(hl/(.13*hr.w)+.15,.2,3.6),.6),hm*.9);\nif(vMapUv.x>.19&&vMapUv.x<.36&&vMapUv.y>.84)diffuseColor.rgb*=.50+.22*smoothstep(1.706,1.694,vF.y);\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);m=max(m,mo);\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,1.45,length(l))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.10,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
+const GROW = "vec3 texelT=texture2D(map,vMapUv).rgb;\n#include <map_fragment>\n" + HAIRMASK + "diffuseColor.rgb=mix(diffuseColor.rgb,mix(texelT*(dot(hr.rgb,vec3(.33))/.05),hr.rgb*clamp(hl/(.13*hr.w)+.15,bt.w<-.01?.62:.2,1.55),.6),hm*.9);\nif(bt.w<-.01)diffuseColor.rgb=mix(diffuseColor.rgb,hr.rgb*(.62+.5*n2(vec2(vF.x*600.,vF.z*90.))),smoothstep(.034,.052,hd-.076*smoothstep(-.02,.045,vF.z)+max(0.,-vF.z-.02)*1.2)*.92*min(1.,-bt.w));\nif(bt.w>.01)diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*sk*mix(vec3(.86,.90,.94),vec3(1.02,1.10,1.18),bt.w)*(.90+.16*n2(vF.xz*700.+vF.y*300.)),max(smoothstep(1.0*hr.w,.6*hr.w,hl)*smoothstep(.030,.055,hd-.050*smoothstep(.03,.055,vF.z)*smoothstep(.066,.056,abs(vF.x))+max(0.,-vF.z)*1.3+smoothstep(.0,-.03,vF.z)*.035),smoothstep(.078,.118,hd)*.9)*mix(.6,.97,bt.w));\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuse*sk*.86,smoothstep(1.590,1.568,vF.y)*max(smoothstep(.66,.74,texelT.b/max(texelT.r,.001)),smoothstep(1.12,1.4,hl/hr.w)));\nif(vMapUv.x>.19&&vMapUv.x<.36&&vMapUv.y>.84)diffuseColor.rgb*=.50+.22*smoothstep(1.706,1.694,vF.y);\nif(bd.w>.01){float d=vF.y-1.665,x=abs(vF.x),e=(n2(vF.xy*340.)-.5)*.010,ck=mix(-.056,.004,smoothstep(.030,.070,x))+e,\nm=smoothstep(ck+.012,ck-.014,d)*smoothstep(-.112,-.078,d+e)*smoothstep(.010,.055,vF.z)*mix(1.,.62,smoothstep(.045,.07,x));\nfloat mo=.86*smoothstep(.034,.020,x+e*.6)*smoothstep(-.016,-.026,d+e*.25)*smoothstep(-.066,-.040,d);if(bt.y>1.)mo=1.1*smoothstep(.037,.027,x+e*.5)*smoothstep(-.012,-.019,d+e*.2-x*.12)*smoothstep(-.054-x*.2,-.036-x*.2,d);m=max(max(m*bt.x,m*bt.z*smoothstep(.034,.022,x)),min(1.,mo*bt.y));\nvec2 l=vec2(x/.0235,(d+.0385)/.0078);m*=smoothstep(.85,bt.y>1.?1.1:1.45,length(l)*(bt.y>1.?1.12:1.))*(1.-.45*smoothstep(.006,.0,abs(d+.052))*smoothstep(.016,.007,x));\nfloat st=n2(vec2(vF.x*900.+vF.z*500.,vF.y*420.))*.5+n2(vF.xy*vec2(420.,200.))*.5,k=clamp(m*mix(.10,.80,bd.w)*smoothstep(0.,.25,bd.w)*(.72+.56*st),0.,.86);\ndiffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,bd.rgb*(.7+1.1*st)+diffuseColor.rgb*.10),k);}";
 
 const HAIRC = {
  k: [ .021, .016, .013 ],
@@ -827,6 +1048,12 @@ export function faceOf(p) {
   }));
   this.fur.visible = false;
   this.fur.castShadow = false;
+  this.fall = this.mesh(geo("h1o"), this.mf);
+  this.fall.visible = this.fall.castShadow = false;
+  this.band = this.mesh(geo("h1o"), new T.MeshStandardMaterial({ roughness: .85, side: T.DoubleSide }));
+  this.band.visible = this.band.castShadow = false;
+  this.bt = { value: new T.Vector4(1, 1, 0, 0) };
+  this.skc = { value: new T.Vector3(.4, .25, .16) };
   this.pose = new Pose;
   this.fa = {
    value: new T.Vector4
@@ -844,11 +1071,13 @@ export function faceOf(p) {
    Object.assign(s.uniforms, {
     fa: this.fa,
     fb: this.fb,
-    bd: this.bd
+    bd: this.bd,
+    bt: this.bt,
+    sk: this.skc
    });
    s.vertexShader = SHAPE + "\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=position+vec3(0.,.024,0.);transformed=shapeFace(transformed);");
    s.uniforms.hr = this.hr;
-   s.fragmentShader = "uniform vec4 hr;\n" + BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,hm);");
+   s.fragmentShader = "uniform vec4 hr;uniform vec4 bt;uniform vec3 sk;\n" + BEARD + "\n" + s.fragmentShader.replace("#include <map_fragment>", GROW).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,hm);");
   };
   this.mf.onBeforeCompile = s => {
    Object.assign(s.uniforms, {
@@ -911,20 +1140,29 @@ export function faceOf(p) {
   this.mh.color.copy(headTone(k, p));
   this.mh.needsUpdate = true;
   this.hasHair = !!o;
-  this.hair.visible = !!o;
+  const K = lookOf(p) || {}, mesh = !!o && (p.me || !lookOf(p) || k === 5 || !!K.mesh);
+  this.hasHair = mesh;
+  this.hair.visible = mesh;
   if (o) {
-   this.hair.geometry = geo(`h${k}o`);
+   this.hair.geometry = K.big ? grown(k, K.big) : geo(`h${k}o`);
    this.mo.map = share(op, 1);
    this.mo.needsUpdate = true;
    this.mo.color.copy(this.mh.color);
   }
-  this.fur.geometry = locks(k, m);
-  this.fur.visible = !this.low;
+  this.fur.geometry = locks(k, m, K.cut);
+  this.furOn = !(K.bald || K.long || k === 6 && K.h);
+  this.fur.visible = !this.low && this.furOn;
+  this.fall.visible = !!(K.long || K.tail);
+  if (this.fall.visible) this.fall.geometry = falls(k, K);
+  this.band.visible = !!K.band;
+  if (K.band) this.band.geometry = bandGeo(k, K.wide || .0045), this.band.material.color.set(K.band);
+  this.bt.value.set(...K.bt || [ 1, 1, 0 ], K.bald || (K.long ? -1 : K.h === 14 || K.h === 10 ? -.7 : 0));
+  this.skc.value.set(...refOf(k, p).map((v, i) => lin(v) * (k === 11 ? [ 1.13, 1.27, 1.42 ] : k === 7 ? [ 1, 1.05, 1.1 ] : [ 1, 1, 1 ])[i]));
   const F = faceOf(p);
   this.fa.value.set(F[0], F[1], F[2], F[3]);
   this.fb.value.set(F[4], F[5], F[6], F[7]);
-  this.bd.value.set(...HAIRC[p.hair] || HAIRC.k, clamp01((p.beard || 0) / 70));
-  this.hr.value.set(...(HAIRC[p.hair] || HAIRC.k).map(v => v * 1.25 + .009), refOf(k, p).reduce((a, v, i) => a + lin(v) * [ .3, .59, .11 ][i], 0));
+  this.bd.value.set(...K.c && K.c[0] < .2 ? K.c : K.c ? K.c.map(v => v * .55) : HAIRC[p.hair] || HAIRC.k, clamp01((K.b ?? p.beard ?? 0) / 70));
+  this.hr.value.set(...(K.c || HAIRC[p.hair] || HAIRC.k).map(v => v * 1.25 + .009), refOf(k, p).reduce((a, v, i) => a + lin(v) * [ .3, .59, .11 ][i], 0));
   this.g.scale.setScalar(p.h / 181 * 1);
  }
  shade(k) {
@@ -945,7 +1183,7 @@ export function faceOf(p) {
   this.low = l;
   this.body.geometry = geo(l ? "bodyl" : "body");
   this.head.geometry = geo("h" + this.k + (l ? "l" : ""));
-  this.fur.visible = !l;
+  this.fur.visible = !l && this.furOn;
  }
  write(P = this.pose) {
   const b = this.bones, q = P.q;
