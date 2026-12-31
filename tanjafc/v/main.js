@@ -1,7 +1,6 @@
 import * as T from "./three.module.js";
 
-import { loadPeople, Human, img, A as BODY } from "./people.js";
-import { build } from "./match.js";
+import { loadPeople, Human, img } from "./people.js";
 
 import { World, PLACES } from "./world.js";
 
@@ -2517,7 +2516,7 @@ ON = makeOnline({
   size();
   extras();
   au.mute(!opt.sound);
-  await Promise.all([ tick(loadPeople().then(() => build(BODY.runs))), tick(world.load()), tick(Promise.race([ document.fonts.load('700 40px "Archivo Narrow"'), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
+  await Promise.all([ tick(loadPeople()), tick(world.load()), tick(Promise.race([ document.fonts.load('700 40px "Archivo Narrow"'), new Promise(r => setTimeout(r, 2500)) ]).catch(() => {})) ]);
   await tick(venue());
   await tick(home());
   window.TEST && !window.INTRO || await opening();
