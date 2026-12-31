@@ -109,15 +109,15 @@ function ab(g, d, a, z, ply, nul) {
 const LV = [{ ms: 120, d: 2, n: 110 }, { ms: 350, d: 4, n: 34 }, { ms: 1100, d: 30, n: 0 }, { ms: 3200, d: 40, n: 0 }];
 const BOOK = ['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7', 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3', 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6', 'e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7', 'e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5', 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8', 'd2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4', 'd2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8', 'd2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8', 'c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3', 'g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7'].map(s => s.split(' '));
 const uci = m => nm(m & 127) + nm(m >> 7 & 127) + (m >> 14 & 15 ? CH[m >> 14 & 15] : '');
-function think(fen, line, level) {
+function think(fen, line, level, ms) {
   const g = new Game(); G = g; for (const u of line) { const m = g.moves().find(x => uci(x) === u); if (!m) { g.load(fen); break; } g.make(m); } const root = g.moves(); if (!root.length) return 0;
-  const bk = BOOK.filter(b => b.length > line.length && line.every((x, i) => b[i] === x)); if (bk.length && level > 0) { const u = bk[Math.random() * bk.length | 0][line.length]; const m = root.find(x => uci(x) === u); if (m) return m; }
-  const L = LV[level] || LV[2]; hist = new Float64Array(16 << 7); kill = new Int32Array(200); nodes = 0; stop = performance.now() + L.ms; let best = root[0], dep = 0;
+  const bk = BOOK.filter(b => b.length > line.length && line.every((x, i) => b[i] === x)); if (bk.length && level > 0 && !ms) { const u = bk[Math.random() * bk.length | 0][line.length]; const m = root.find(x => uci(x) === u); if (m) return m; }
+  const L = ms ? { ms, d: 30, n: 0 } : LV[level] || LV[2]; hist = new Float64Array(16 << 7); kill = new Int32Array(200); nodes = 0; stop = performance.now() + L.ms; let best = root[0], dep = 0;
   if (L.n) { stop = performance.now() + 4000; let bv = -1e9; const dd = L.d; for (const m of root) { g.make(m); let v; try { v = -ab(g, dd - 1, -MATE * 2, MATE * 2, 1, false); } catch (e) { if (e !== stop) throw e; v = -evalu(g); } g.undo(); const w = v > MATE - 200 ? v : v + (Math.random() - .5) * 2 * L.n; if (w > bv) { bv = w; best = m; } } return best; }
   let val = 0; for (let d = 1; d <= L.d; d++) { const n0 = g.hist.length; try { let a = d > 4 ? val - 40 : -MATE * 2, z = d > 4 ? val + 40 : MATE * 2; val = ab(g, d, a, z, 0, false); if (val <= a || val >= z) val = ab(g, d, -MATE * 2, MATE * 2, 0, false); const i = (g.ha >>> 0) % TS; if (tk[i] === g.hb && root.includes(tm[i])) best = tm[i]; dep = d; if (Math.abs(val) > MATE - 200) break; } catch (e) { if (e !== stop) throw e; while (g.hist.length > n0) g.undo(); break; } }
   think.info = { dep, nodes, val }; return best;
 }
 const api = { Game, think, uci, nm, sq, START, TYPE: CH };
 if (typeof module !== 'undefined') module.exports = api; else self.Chess = api;
-if (typeof importScripts === 'function') onmessage = e => { const { id, fen, line, level } = e.data; postMessage({ id, m: think(fen, line, level) }); };
+if (typeof importScripts === 'function') onmessage = e => { const { id, fen, line, level, ms } = e.data; think.info = null; const m = think(fen, line, level, ms); postMessage({ id, m, v: think.info ? think.info.val : null }); };
 })();
