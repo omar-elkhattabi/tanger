@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=232';
-import {fz} from './tz.js?v=232';
+import {Post} from './post.js?v=233';
+import {fz} from './tz.js?v=233';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -580,7 +580,7 @@ await Y();
 const SPN=['wash','broad','hedge','plane','ficus','queen','fan','norfolk','cypress','euc'];
 const kerb=l=>{   // a lamp never stands in the road: to the nearest pavement, or not at all
   const ok=(x,z)=>!onRoad(x,z)&&!onRoad(x+.35,z)&&!onRoad(x-.35,z)&&!onRoad(x,z+.35)&&!onRoad(x,z-.35)&&at(x,z)<60;if(CF?.ny||!onRoad(l[0],l[1]))return l;for(let d=.4;d<5.5;d+=.3)for(let k=0;k<16;k++){const a=k*.3927,x=l[0]+Math.cos(a)*d,z=l[1]+Math.sin(a)*d;if(ok(x,z))return[x,z,...l.slice(2)]}return null};
-const TR=D.t.filter(t=>MINE(t[0],t[1])).map(t=>t[3]===6?t:kerb(t)).filter(t=>t).map(t=>{const k=t[3],u=rnd(),h=k>5||k===0&&t[2]>4?t[2]:k===0?(IB&&Math.hypot(t[0],t[1])<3?14.5:9.5+u*4.5):k===1?(t[5]||Math.min(10.5,2.6+t[2]*1.65)*(CF?.tall||1)):k===3?7.4+u*2:k===4?4+u*1.1:6.6+u*2.2;return{x:t[0],z:t[1],r:k===3?t[2]*1.08:k>5?1.5:t[2],k,y:gy(t[0],t[1])-.05+(t[4]||0),a:rnd()*6.28,h,v:Math.floor(rnd()*6)}});
+const TR=D.t.filter(t=>MINE(t[0],t[1])).map(t=>t[3]===6?t:kerb(t)).filter(t=>t).map(t=>{const k=t[3],u=rnd(),h=k>5||k===0&&t[2]>4?t[2]:k===0?(IB&&Math.hypot(t[0],t[1])<3?14.5:9.5+u*4.5):k===1?(t[5]||Math.min(10.5,2.6+t[2]*1.65)*(CF?.tall||1)):k===3?7.4+u*2:k===4?4+u*1.1:t[5]||6.6+u*2.2;return{x:t[0],z:t[1],r:k===3?t[2]*1.08:k>5?1.5:t[2],k,y:gy(t[0],t[1])-.05+(t[4]||0),a:rnd()*6.28,h,v:Math.floor(rnd()*6)}});
 if(GAPD&&OFF[0]>-2700){const D_=GAPD.arr.tree;for(let i=0;i<D_.length;i+=5){const x=D_[i],z=D_[i+2];if(dR(M.dom,x,z)<150){const u=rnd(),r=D_[i+3]*.95;TR.push({x:x-OFF[0],z:z-OFF[2],r,k:1,y:D_[i+1]-OFF[1]-.05,a:u*6.28,h:Math.min(9.5,2.6+r*1.65),v:Math.floor(rnd()*6)})}}}
 const palmP=flat(gPalm);palmP.forEach(p=>{p.g.scale(1/14.5,1/14.5,1/14.5);leaf(p.m);p.m.color.setScalar(.95)});
 const NT=TOUCH?70:130,inst=(P,n)=>P.map(p=>{const o=new T.InstancedMesh(p.g,p.m,n);o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;o.count=0;scene.add(o);return o});const palmI=inst(palmP,NT);
