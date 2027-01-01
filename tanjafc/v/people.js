@@ -468,14 +468,13 @@ function kitCanvas(p, kit, crest, gk, X, team) {
  q.fillStyle = `rgb(${f.map(v => Math.round(v / mx * 255))})`;
  q.fillRect(0, 0, X, X);
  if (gk) {
-  q.fillStyle = "#e9e9e4";
+  /* gloves are gloves: one plain colour from the cuff down, no skin showing through */ q.fillStyle = "#eceae4";
   q.globalCompositeOperation = "source-over";
-  q.fillRect(0, .8 * X, .23 * X, .2 * X);
-  q.fillRect(.77 * X, .8 * X, .23 * X, .2 * X);
-  q.globalCompositeOperation = "multiply";
-  q.globalAlpha = .55;
-  q.drawImage(A.img.skin, 0, 0, X, X);
-  q.globalAlpha = 1;
+  q.fillRect(0, .8 * X, .235 * X, .2 * X);
+  q.fillRect(.765 * X, .8 * X, .235 * X, .2 * X);
+  q.fillStyle = k.c[2];
+  q.fillRect(0, .8 * X, .235 * X, .014 * X);
+  q.fillRect(.765 * X, .8 * X, .235 * X, .014 * X);
  }
  q.globalCompositeOperation = "destination-in";
  q.drawImage(A.img.skin, 0, 0, X, X);
