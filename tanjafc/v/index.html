@@ -135,12 +135,13 @@ body #face,body.arun:not(.x) #face{right:4px;bottom:calc(12px + env(safe-area-in
 .cd{display:flex;gap:2px}.cd:empty{display:none}.cd i,#call .card{display:block;background:#ffd21f;border-radius:1.5px}.cd i{width:7px;height:11px}.cd i.red,#call .card.red{background:#e5202b}
 #call .card{display:inline-block!important;width:30px!important;height:42px!important;min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:0;flex:none;margin:0 14px 0 0;vertical-align:-9px;border-radius:4px;transform:rotate(-6deg);box-shadow:0 4px 14px #0007}#call.slow{font-size:clamp(28px,4.6vw,44px)}#call.slow.on{animation-duration:2s}
 #hud.pk #bx,#hud.pk #bq,#hud.pk #bt,#hud.pk #bl{opacity:.15}
-</style></head><body>
+#upd{position:absolute;left:calc(var(--l, 28px));top:84px;font-size:13px;font-weight:600;color:#f6efe2c0;text-shadow:0 1px 3px #000;pointer-events:none}</style></head><body>
 <canvas id="view"></canvas>
 <div id="fade"></div>
 <div class="layer" id="home" hidden>
   <div id="names"></div>
   <div id="club"><img alt=""><h1 class="big"></h1></div>
+  <time id="upd" datetime="2027-01-01T16:06:01Z"></time><script>{ const e = document.getElementById("upd"), d = new Date(e.dateTime); e.textContent = "Updated " + d.toLocaleDateString("en-GB", { day:"numeric", month:"short" }) + ", " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" }); }</script>
   <button class="turn" id="prev" aria-label="Previous club"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="5"><path d="M20 3 5 20l15 17"/></svg></button>
   <button class="turn" id="nextc" aria-label="Next club"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="5"><path d="m4 3 15 17L4 37"/></svg></button>
   <button id="friend">Friend</button>
