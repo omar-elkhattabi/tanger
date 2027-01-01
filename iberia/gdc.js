@@ -62,7 +62,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  {vec2 p=vW.xz;vec4 t=tile(p,.155,.008);vec4 n=texture2D(nz,p*2.3);a=mix(vec3(.265,.110,.070),vec3(.375,.175,.110),t.y)*(.85+.3*n.g);a=mix(a,vec3(.20,.17,.14),t.x*.8);ro=.30+.2*n.b+.3*t.x;f0=.045;}
 #endif
 #ifdef TRV
- {vec2 p=vW.xz;vec4 n1=texture2D(nz,p*.09),n2=texture2D(nz,p*.9),n3=texture2D(nz,p*4.7);vec2 cp=p/.016;vec2 ci=floor(cp);float ch=h1(ci),cf=1.-smoothstep(1.2,5.,dist);vec3 b0=vec3(.655,.560,.405);float gx=abs(mod(p.x-24.05+6.025,12.05)-6.025),r1=length(p-vec2(53.83,18.2)),r2=length(p-vec2(29.97,18.2)),r=min(r1,r2),fw=fwidth(p.x)+fwidth(p.y)+1e-4;
+ {vec2 p=vW.xz;vec4 n1=texture2D(nz,p*.09),n2=texture2D(nz,p*.9),n3=texture2D(nz,p*4.7);vec2 cp=p/.016;vec2 ci=floor(cp);float ch=h1(ci),cf=1.-smoothstep(1.2,5.,dist);vec3 b0=vec3(.655,.560,.405);float gx=abs(mod(p.x+step(78.3,p.x)*.65-24.05+6.025,12.05)-6.025),r1=length(p-vec2(53.83,18.2)),r2=length(p-vec2(29.97,18.2)),r=min(r1,r2),fw=fwidth(p.x)+fwidth(p.y)+1e-4;
   #define BD(d,w) (1.-smoothstep(w-fw*.5,w+fw*.5,abs(d)))
   float in_=step(8.05,r),zn=step(p.y,9.62)+step(26.78,p.y),br=BD(gx-.60,.125)*zn;br=max(br,BD(p.y-9.75,.135));br=max(br,BD(p.y-26.65,.135));br=max(br,BD(abs(gx-2.2),.13)*step(4.6,p.y)*step(p.y,9.7));vec2 dq=abs(vec2(gx,p.y-4.75));float di=dq.x+dq.y;br=max(br*step(.72,di),BD(di-.66,.07));br*=in_*step(p.y,28.2);float rb=max(BD(r-7.98,.07),BD(r-7.28,.07)),gn=BD(r-7.63,.28);br=max(br,rb);
   a=b0*(.93+.14*n1.g);a=mix(a,a*mix(.62,1.25,ch),.34*cf);a=mix(a,a*vec3(.55,.40,.28),step(.93,ch)*.5*cf);vec3 bc=vec3(.215,.118,.070)*(.8+.5*n2.g)*mix(1.,mix(.7,1.4,ch),.4*cf),gc=vec3(.085,.150,.105)*(.55+1.1*n2.b)*(.8+.5*n3.g);a=mix(a,bc,br);a=mix(a,gc,gn);
@@ -146,7 +146,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
  for(const e of EN)e.env.value=cubes[0].texture;
  {const seen=new Set(),Q=[];S.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){const id=JSON.stringify(m.defines||0);if(!seen.has(id)){seen.add(id);Q.push([o,m])}}});const all=Q.length;let done=0;const okp=m=>{const p=R.properties.get(m).currentProgram;return !p||p.isReady()};const lane=async()=>{for(let j;j=Q.shift();){const[o,m]=j,k=o===halo?o:new T.Mesh(o.geometry,m);try{R.compile(k,cam,S)}catch(e){}for(let i=0;i<3000&&!okp(m);i++)await new Promise(f=>setTimeout(f,12));done++;say2({k:'p',v:.5+.42*done/all});await new Promise(f=>setTimeout(f,0))}};await Promise.all([lane(),lane(),lane()])}
  EN.forEach((e,i)=>{const cc=new T.CubeCamera(.1,130,cubes[i]);cc.position.copy(e.eC.value);cc.updateMatrixWorld(true);sh.cam.value.copy(cc.position);sh.lin.value=1;for(const x of EN)x.env.value=cubes[(i+1)%2].texture;for(const m of ms)if(m.transparent)m.visible=false;cc.update(R,S);for(const m of ms)m.visible=true});EN.forEach((e,i)=>e.env.value=cubes[i].texture);sh.lin.value=0;
- const PI=Math.PI,AT={door:[41.9,37.,PI,.08],wg:[41.9,39.2,PI,.06],eup:[62.2,12.45,-PI*.5,.05],wup:[21.6,12.45,PI*.5,.05],mid:[58.2,5.8,-PI*.5-.5,.1],nave:[64,5.2,-PI*.5,.06]},P={x:0,z:0,y:0,h:1.65,yaw:0,pit:0,vx:0,vz:0,ty:0,tp:0},LX=83.8,ZC=14.;
+ const PI=Math.PI,AT={door:[41.9,37.,PI,.08],wg:[41.9,39.2,PI,.06],eup:[62.2,12.45,-PI*.5,.05],wup:[21.6,12.45,PI*.5,.05],trk:[83.65,1.9,0,.05],mid:[58.2,5.8,-PI*.5-.5,.1],nave:[64,5.2,-PI*.5,.06]},P={x:0,z:0,y:0,h:1.65,yaw:0,pit:0,vx:0,vz:0,ty:0,tp:0},LX=83.8,ZC=14.;
  // the floor under a point, the one nearest to where the feet already are
  const floor=(x,z,y)=>{for(const[x0,y0,x1,y1,z0,z1]of H.stp){const t=(x-x0)/(x1-x0);if(t>=0&&t<=1&&z>z0&&z<z1)return y0+(y1-y0)*t}return 0};
  const put=a=>{[P.x,P.z,P.yaw,P.pit]=a;P.y=floor(P.x,P.z,a[4]??0);P.eye=a[5]??null;P.ty=P.yaw;P.tp=P.pit;P.rol=a[6]||0;P.vx=P.vz=0};put(o.at&&o.at.length?o.at:AT[o.at]||AT.door);
@@ -164,7 +164,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
   sh.refl.value=1;halo.visible=true;R.setRenderTarget(null);R.render(S,cam);halo.visible=false};
  const step=dt=>{const s=Math.sin(P.yaw),c=Math.cos(P.yaw),sp=2.9,tx=(s*-jy-c*jx)*sp,tz=(c*-jy+s*jx)*sp,k=1-Math.exp(-dt*7);P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
   push();const f=floor(P.x,P.z,P.y);P.y+=(f-P.y)*(1-Math.exp(-dt*18));const e=1-Math.exp(-dt*16);P.yaw+=(P.ty-P.yaw)*e;P.pit+=(P.tp-P.pit)*e;
-  const n_=P.y>2.4?(P.x>42?'eup':'wup'):P.z>41.2?'wg':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
+  const n_=P.y>2.4?(P.x>42?'eup':'wup'):P.z>41.2?'wg':P.z<.75&&P.x>82.6&&P.x<84.7?'trk':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
  const raf=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
  const tick=t=>{if(!live)return;const rd=(t-l)/1000,dt=Math.min(.05,Math.max(0,rd));l=t;if(t-beat>450)jx=jy=0;P.eye=null;step(dt);if(rd>0&&rd<.4){slow=slow*.94+rd*.06;if(slow>.024&&qk>.55&&cnt>60&&cnt%60===0){qk*=.85;size(W,HH)}}cnt++;const k_=P.x.toFixed(4)+P.z.toFixed(4)+P.y.toFixed(3)+P.yaw.toFixed(4)+P.pit.toFixed(4)+W+HH+qk+Math.abs(exv-want()).toFixed(2);if(k_!==was){was=k_;idle=0}else idle++;if(idle<4||cnt<30)draw();raf(tick)};
  say2({k:'p',v:.95});await new Promise(f=>setTimeout(f,0));draw();say2('ready');if(!o.still){l=performance.now();raf(tick)}
