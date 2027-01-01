@@ -24,4 +24,6 @@ Parts of the Chrysler ceiling (the two aeroplanes on the left arm, strips by the
 The marble in the Chrysler hall is drawn by program after photographs of the real stone.
 
 ## Grand Central Terminal
+Graybar Passage: Edward Trumbull's ceiling painting (1927) after a photograph by Wikimedia Commons user Ɱ, "Graybar Passage mural 01.jpg" (CC BY-SA 4.0), straightened, cleaned and recoloured; the picture (`iberia/a/gbp-signs.webp`) is shared under the same licence.
+
 The Main Concourse is measured from photographs. The figures on the painted sky are traced from the western constellation art of Stellarium (Johan Meuris, Free Art License), set out as on the ceiling; the traced sky picture (`iberia/a/gct-sky.webp`) is shared under the same licence. Stars: d3-celestial.
