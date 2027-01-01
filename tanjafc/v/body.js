@@ -16,10 +16,13 @@ const RAWM = () => typeof RAWMOVE !== 'undefined' && RAWMOVE;
 export class Mover {
   constructor(h, seed){ this.h = h; this.ph = seed*.37 % 1; this.v = 0; this.seed = seed; this.lean = 0; this.roll = 0; this.prev = new Pose(); this.fade = 0; this.key = 'run'; this.lx = 0; this.lz = 0; this.yaw = 0; this.hips = 0; this.act = 0; this.idle = seed*13; this.plant = [null, null]; const f = k => { const v = Math.sin((seed + 1)*12.9898*k)*43758.5453; return (v - Math.floor(v))*2 - 1; }; this.my = [f(1), f(2), f(3), f(4)]; this.tw = 0; this.brake = 0; }
   local(p, x, y, z){ const s = this.h.g.scale.x, dx = (x - p.x)/s, dz = (z - p.z)/s, c = Math.cos(p.a), n = Math.sin(p.a); return [dx*c - dz*n, y/s, dx*n + dz*c]; }
-  update(g, p, dt, o = {}){
+  update(g, p0, dt, o = {}){
+    if (this.va == null || p0.home !== undefined || p0.gk || p0.pk || hyp(p0.x - (this.ox ?? p0.x), p0.z - (this.oz ?? p0.z)) > 1.5) { this.va = p0.a; this.vw = 0; } this.ox = p0.x; this.oz = p0.z;
+    { const e = wrap(p0.a - this.va), top = p0.st && p0.st.k === 'slide' ? 9 : 8.5, want = clamp(e*16, -top, top); this.vw += (want - this.vw)*Math.min(1, 24*dt); const st = this.vw*dt; this.va = wrap(Math.abs(st) > Math.abs(e) && st*e > 0 ? p0.a : this.va + st); }
+    const p = Object.create(p0); p.a = this.va;
     const P = this.h.pose, S = p.st, b = g.b, has = b.own === p.id, sc = this.h.g.scale.x; const v = this.v += (hyp(p.vx, p.vz) - this.v)*Math.min(1, 14*dt); P.begin();
     let key = 'run'; if (S) key = S.k; else if (p.cel && g.ph === 'goal') key = 'cel'; else if (p.beat && p.stun) key = 'beat';
-    if (key !== this.key) { this.prev.copy(this.last || P); this.fade = 1; this.key = key; this.act = 0; } this.act += dt; this.fade = Math.max(0, this.fade - dt*(key === 'run' ? 5.5 : 11));
+    if (key !== this.key) { this.prev.copy(this.last || P); this.fade = 1; this.key = key; this.act = 0; } this.act += dt; this.fade = Math.max(0, this.fade - dt*(key === 'run' ? 5 : key === 'slide' ? 5 : key === 'beat' ? 9 : 8.5));
     const rel0 = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0;
     // direction of travel against where the chest points: hips turn, stride can run backwards
     let rel = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0, back = 1; this.bk = Math.abs(rel) > (this.bk ? 1.5 : 1.95); if (this.bk) { rel = wrap(rel + Math.PI); back = -1; } this.hp = (this.hp || 0) + (clamp(rel, -1.15, 1.15) - (this.hp || 0))*Math.min(1, 15*dt); this.hips += (this.hp - this.hips)*Math.min(1, 15*dt);
@@ -72,7 +75,8 @@ export class Mover {
     if (this.fade > 0) P.mix(this.prev, ez(this.fade));
     if (!(typeof RAWMOVE !== 'undefined' && RAWMOVE)) this.human(P);
     if (!full && key !== 'cel' && p.home === undefined && !(S && ['dive', 'bicycle', 'slide'].includes(S.k))) if (!(typeof RAWMOVE !== "undefined" && RAWMOVE)) this.ground(P, p, v, dt, !!S && S.k !== 'juggle' || p.leap != null && g.t - p.leap < .5 || key === 'beat');
-    if (p.home === undefined) this.plants(P, p, v, dt, sc, run && !full && key === 'run', S);
+    if (p.home === undefined) this.plants(P, p, v, dt, sc, !full && (run || S && S.k in TRICK) && key !== 'beat' && key !== 'cel', S);
+    if (full && p.home === undefined) { P.fk(); for (const j of [16, 20]) { const a = P.at(j), t = P.at(j + 1), up = Math.max(.085 - a[1], .028 - t[1], 0); if (up > .003) P.reach(j - 2, [a[0], a[1] + up, a[2]], 1, [0, .6, .8]); } for (const j of [15, 19]) { const y = P.at(j)[1]; if (y < .06) P.root[1] += .06 - y, P.fk(); } }
     // nothing on him may jump: a change too quick for a body is spread over a few pictures
     if (this.last && !full && !(S && ['shot', 'volley', 'pass'].includes(S.k)) && p.home === undefined) { P.fk(); let m = 1; const q = Math.max(.5, dt*60); for (const [j, l] of [[5, .07], [9, .22], [13, .22], [16, .34], [20, .34]]) { const a = P.at(j), o = this.lp?.[j]; if (o) m = Math.max(m, Math.hypot(a[0] - o[0], a[1] - o[1], a[2] - o[2])/(l*q)); } if (m > 1 && m < 40) P.mix(this.last, 1 - 1/m); }
     if (!(typeof RAWMOVE !== 'undefined' && RAWMOVE)) this.human(P, 1);
@@ -80,9 +84,9 @@ export class Mover {
     this.h.g.position.set(p.x, .012, p.z); this.h.g.rotation.y = p.a; if (!o.dry) this.h.write(P);
   }
   kick(P, g, p, S){ // recorded strike, timed so the boot meets the ball
-    const c = A.clip[KICK[S.k]], hitF = c.hit, t = S.t < S.hit ? hitF - (S.hit - S.t)*30*1.15 : hitF + (S.t - S.hit)*30*.95, x0 = this.prev; const w = clamp(S.t/.07, 0, 1)*clamp((S.d - S.t)/.12, 0, 1); const T = this.tmp ||= new Pose(); T.begin(); T.add(c.name, t, 1); T.end(); T.root[0] *= .2; T.root[2] *= .15; P.mix(T, w); P.fk();
+    const c = A.clip[KICK[S.k]], hitF = c.hit, t = S.t < S.hit ? hitF - (S.hit - S.t)*30*1.15 : hitF + (S.t - S.hit)*30*.95, x0 = this.prev; const w = ez(clamp(S.t/Math.max(.10, S.hit*1.05), 0, 1))*ez(clamp((S.d - S.t)/.16, 0, 1)); const T = this.tmp ||= new Pose(); T.begin(); T.add(c.name, t, 1); T.end(); { const y = 2*Math.atan2(T.q[1], T.q[3]), m = wrap(y); T.turn(0, 0, -m*.6, 0); } T.root[0] *= .2; T.root[2] *= .15; P.mix(T, w); P.fk();
     const n = clamp(1 - Math.abs(S.t - S.hit)/.09, 0, 1); if (n > 0 && !S.done || n > .3) { const B = S.done ? this.bl : (this.bl = this.local(p, g.b.x, g.b.y, g.b.z)); if (B) P.reach(18, [clamp(B[0], -.45, .3), Math.max(.12, B[1] + .02), clamp(B[2] - .16, -.2, .75)], n*.85); }
-    const pl = P.at(16); if (pl[1] < .2) P.reach(14, [pl[0], .118, pl[2]], .8*w); }
+    const pl = P.at(16), lift = .075*Math.sin(Math.PI*clamp(S.t/S.hit, 0, 1)); if (pl[1] < .24) P.reach(14, [pl[0], .118 + lift, pl[2]], w); }
   // what a body can do: no shoulder, elbow, hip, knee, back or neck ever goes past what a man's joints allow
   human(P, only){
     P.fk(); const lim = (j, max) => { const q = P.q, k = j*4, w = Math.min(1, Math.abs(q[k+3])), a = 2*Math.acos(w); if (a <= max) return 0; const s = Math.sin(max/2)/(Math.sin(a/2) || 1)*(q[k+3] < 0 ? -1 : 1); q[k] *= s; q[k+1] *= s; q[k+2] *= s; q[k+3] = Math.cos(max/2); return 1; };
@@ -113,8 +117,8 @@ export class Mover {
   plants(P, p, v, dt, sc, on, S){
     let ov = 0; P.fk(); for (const h of [0, 1]) { const k = this.pl2?.[h]; if (!k) continue; if (k.l) k.y = clamp(wrap(k.a - p.a), -.6, .6); else k.y = (k.y || 0)*Math.exp(-11*dt); if (Math.abs(k.y) > .005) { const q = k.y/2, j = h ? 20 : 16; P.spinG(j, [0, Math.sin(q), 0, Math.cos(q)]); P.fk(j); } } const c = Math.cos(p.a), s = Math.sin(p.a), K = this.pl2 ||= [{ x:0, z:0, l:null }, { x:0, z:0, l:null }];
     for (const h of [0, 1]) { const j = h ? 20 : 16, k = K[h], a = P.at(j), t = P.at(j + 1), wx = p.x + (t[0]*c + t[2]*s)*sc, wz = p.z + (-t[0]*s + t[2]*c)*sc, sw = h ? (this.ph + .5) % 1 : this.ph;
-      const act = S && (S.k === 'pass' || S.k === 'shot') && !h && S.t > S.hit - .16 && S.t < S.hit + .14 && t[1] < .07;
-      const down = act || on && v >= .9 && sw < this.du - .01 && t[1] < .075;
+      const act = S && !h && t[1] < .07 && ((S.k === 'pass' || S.k === 'shot') && S.t > S.hit - (S.k === 'pass' ? .015 : .16) && S.t < S.hit + .17 || S.k === 'poke' && S.t < .26);
+      const down = act || on && !(S && h) && v >= .9 && sw < this.du - .01 && t[1] < .075;
       if (down) { if (!k.l) { k.l = [wx + k.x, wz + k.z]; k.a = p.a; k.s = [wx, wz]; } let x = k.l[0] - wx, z = k.l[1] - wz; const d = hyp(x, z), m = act ? .45 : .34; k.e = [wx - k.s[0], wz - k.s[1], p.a]; if (d > m) { x *= m/d; z *= m/d; k.l = [wx + x, wz + z]; } k.x = x; k.z = z; }
       else { /* next landing: as far ahead of the drift as it will fall behind it */ k.l = null; const q = 1 - Math.exp(-13*dt); let tx = 0, tz = 0; if (on && v >= .9 && k.e) { const r = p.a - k.e[2], C = Math.cos(r), N = Math.sin(r), X = k.e[0]*C + k.e[1]*N, Z = -k.e[0]*N + k.e[1]*C, l = hyp(X, Z), w = Math.min(1, .17/(l*.5 || 1))*.5; tx = X*w; tz = Z*w; } k.u = (k.u || 0) + (tx - (k.u || 0))*q; k.w = (k.w || 0) + (tz - (k.w || 0))*q; k.x += (k.u - k.x)*q; k.z += (k.w - k.z)*q; }
       if (hyp(k.x, k.z) < .002) continue;

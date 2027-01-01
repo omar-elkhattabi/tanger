@@ -1662,7 +1662,7 @@ function record(dt) {
  rec.push({
   at: rec.t,
   b: [ g.b.x, g.b.y, g.b.z ],
-  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ p.x, p.z, p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
+  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ p.x, p.z, mv()[i].va ?? p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
  });
  for (;rec.length > 60 && rec[0].at < rec.t - 4.2; ) rec.shift();
 }
