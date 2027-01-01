@@ -11,6 +11,7 @@ const ARMS = [[-.24, 0, .2, 0, -.2], [-.10, .55, 1.05, -.55, -.35], [0, -.10, .9
 // how far each single joint may turn from standing, in radians: spine, chest, neck, head, collarbones, wrists, ankles, toes
 const SPAN = [[1, .60], [2, .50], [3, .50], [4, .65], [5, .60], [6, .42], [10, .42], [9, 1.15], [13, 1.15], [16, 1.25], [20, 1.25], [17, .85], [21, .85]];
 const nz = v => { const l = Math.hypot(...v); return v.map(x => x/l); };
+const DUTY = [1, .60, .33, .262, .205];
 const ss2 = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
 const RAWM = () => typeof RAWMOVE !== 'undefined' && RAWMOVE;
 export class Mover {
@@ -30,11 +31,11 @@ export class Mover {
     P.add(LO[i], at(ca), 1 - k); P.add(LO[i+1], at(cb), k); P.end();
     const q = Math.atan2(b.x - p.x, b.z - p.z) - p.a, bd = hyp(b.x - p.x, b.z - p.z);
     // a crouched, ready stance when defending or waiting
-    const hot = p.gk && g.ph === 'play' && !has && (b.shot ? b.shot.t !== p.t : b.own >= 0 && g.pl[b.own].t !== p.t && bd < 24), low = p.gk && !(has && !b.hands) ? (hot ? .13 : .02) : (!has && b.own >= 0 && g.pl[b.own].t !== p.t && bd < 4.5 ? .1 : has && v < 5 ? .055 : .03)*(v < 5.5 ? 1 : .3);
+    const bend = clamp(Math.abs(this.w1 || 0)/6, 0, 1)*Math.min(1, v/3), hot = p.gk && g.ph === 'play' && !has && (b.shot ? b.shot.t !== p.t : b.own >= 0 && g.pl[b.own].t !== p.t && bd < 24), low = p.gk && !(has && !b.hands) ? (hot ? .13 : .02) : (!has && b.own >= 0 && g.pl[b.own].t !== p.t && bd < 4.5 ? .1 : has && v < 5 ? .055 : .03)*(v < 5.5 ? 1 : .3) + (p.gk ? 0 : .045*bend);
     this.low = (this.low || 0) + (low + this.brake*.55 - (this.low || 0))*Math.min(1, 7*dt);
     const ax = (p.vx - this.lx)/Math.max(dt, .004), az = (p.vz - this.lz)/Math.max(dt, .004); this.lx = p.vx; this.lz = p.vz; const e1 = Math.min(1, 12*dt), fa = this.fa = (this.fa || 0) + (clamp(ax*Math.sin(p.a) + az*Math.cos(p.a), -22, 22) - (this.fa || 0))*e1, sa = this.sa = (this.sa || 0) + (clamp(ax*Math.cos(p.a) - az*Math.sin(p.a), -26, 26) - (this.sa || 0))*e1;
     this.lean += (clamp(fa*.012, -.2, .2) - this.lean)*Math.min(1, 9*dt); this.roll += (clamp(sa*.0165, -.40, .40)*Math.min(1, v/3.2) - this.roll)*Math.min(1, 9*dt);
-    const run = !S || S.k === 'juggle' || S.k === 'stepover';
+    const run = !S || S.k === 'juggle' || S.k === 'stepover'; P.fk(); const F0 = [P.at(16), P.at(20)], R0 = [...P.root];
     if (run) { P.turn(0, 0, this.hips, 0);  P.turn(1, 0, -this.hips*.45, 0); P.turn(2, 0, -this.hips*.3, 0); P.turn(3, 0, -this.hips*.25, 0); P.turn(0, this.lean + (this.low > .08 ? .16 : .03), 0, -this.roll); P.turn(1, this.low*1.2, 0, this.roll*.3);
       /* he looks and turns his chest into the bend first, sits down to brake, and every man carries himself his own way */
       this.w1 = (this.w1 || 0) + ((p.w || 0) - (this.w1 || 0))*Math.min(1, 14*dt); this.tw += (clamp(this.w1*.055, -.34, .34)*Math.min(1, v/2.5) - this.tw)*Math.min(1, 10*dt); this.brake += (clamp(-fa*.011 - .04, 0, .17)*Math.min(1, v/2) - this.brake)*Math.min(1, 9*dt); const m = this.my, w = Math.min(1, v/3);
@@ -57,8 +58,10 @@ export class Mover {
     if (p.home !== undefined) { const m = [0, 1, 2, 0][p.home]; if (m === 1) { P.fk(); for (const s of [1, -1]) P.reach(s > 0 ? 7 : 11, [s*.17, .98, .03], 1, [s*1, 0, -.55]); } else if (m === 2) { P.turn(0, 0, .22, 0); P.turn(5, 0, -.15, 0); } }
     // two feet on the floor when he crouches
     if (!mm || !run) P.root[1] -= this.low*(1 - Math.min(1, v/7)*.5); P.fk();
-    if ((run || key === 'beat') && !full && !mm) { const Q = [P.at(16), P.at(20)]; for (const f of [0, 1]) { const y = Q[f][1] - .118; const t = [Q[f][0] + (f ? -1 : 1)*this.low*.75, Math.max(.118, .118 + (y + this.low*(1 - Math.min(1, v/7)*.5))), Q[f][2]]; const h = P.at(f ? 18 : 14), kn = P.at(f ? 19 : 15), hy = this.hips; P.reach(f ? 18 : 14, t, 1, [kn[0] - h[0] + (f ? -.05 : .05) + .22*Math.sin(hy), kn[1] - h[1], kn[2] - h[2] + .22*Math.cos(hy)]); } }
-    if (!RAWM() && p.home === undefined) this.pin(P, p, v, dt, sc, run && !full && v < 1.9);
+    if ((run || key === 'beat') && !full) { // the boots belong to the floor: he leans over them, they do not tip with him
+      const hc = Math.cos(this.hips), hs = Math.sin(this.hips), sx = run ? -.88*Math.sin(this.roll)*.9 : 0, sz = run ? -.88*Math.sin(this.lean)*.55 : 0, old = run ? 0 : 1; if (run) { P.root[1] -= .88*(1 - Math.cos(this.roll)) + (this.dp || 0); P.fk(); } for (const f of [0, 1]) { const j = f ? 20 : 16, e = F0[f], X = e[0] - R0[0], Z = e[2] - R0[2], y = Math.max(.118, e[1]); let t = old ? P.at(j) : [P.root[0] + X*hc + Z*hs + sx + (f ? -1 : 1)*this.low*.75*clamp(1 - v/5, .2, 1), y, P.root[2] - X*hs + Z*hc + sz]; const h = P.at(j - 2), kn = P.at(j - 1), hy = this.hips, q = [t[0] - h[0], t[1] - h[1], t[2] - h[2]], L = Math.hypot(...q); if (L > .78) { const u = Math.sqrt(Math.max(.01, .6084 - q[1]*q[1]))/(hyp(q[0], q[2]) || 1); if (u < 1) t = [h[0] + q[0]*u, t[1], h[2] + q[2]*u]; }
+        P.reach(j - 2, t, 1, [kn[0] - h[0] + (f ? -.05 : .05) + .22*Math.sin(hy), kn[1] - h[1], kn[2] - h[2] + .22*Math.cos(hy)]); if (run && Math.abs(this.roll) > .01) { const w = this.roll*.42; P.spinG(j, [0, 0, Math.sin(w), Math.cos(w)]); P.fk(j); } } }
+    if (!RAWM() && p.home === undefined) this.pin(P, p, v, dt, sc, run && !full && v < .9); this.du = lerp(i ? DUTY[i] : .62, DUTY[i+1], k);
     // the touch itself: the nearer boot goes out to the ball, pushes, and comes back into the stride
     if (run && !full && (!p.gk || !b.hands)) { const rt = 5 + v*1.25, f0 = has && !g.dead && b.ph > 0 && !b.sp && v > .8 ? ((b.ph - 4.71) % 6.283 + 6.283) % 6.283 : 3, ago = f0/rt, nx = (6.283 - f0)/rt, L = this.local(p, b.x, b.y, b.z), near = L[2] > -.1 && L[2] < 1.15 && L[1] < .5, aim = has && near && nx < .17 ? 1 - Math.max(0, nx)/.17 : has && near && ago < .12 ? 1 - ago/.12 : 0;
       this.tw2 = (this.tw2 || 0) + (ez(aim) - (this.tw2 || 0))*Math.min(1, 16*dt); if (this.tw2 < .03) this.tf = this.ph > .42 && this.ph < .92 ? 0 : 1; this.tg ||= [0, .2, .4]; for (const i of [0, 1, 2]) this.tg[i] += (L[i] - this.tg[i])*Math.min(1, 14*dt);
@@ -70,8 +73,9 @@ export class Mover {
     if (this.fade > 0) P.mix(this.prev, ez(this.fade));
     if (!(typeof RAWMOVE !== 'undefined' && RAWMOVE)) this.human(P);
     if (!full && key !== 'cel' && p.home === undefined && !(S && ['dive', 'bicycle', 'slide'].includes(S.k))) if (!(typeof RAWMOVE !== "undefined" && RAWMOVE)) this.ground(P, p, v, dt, !!S && S.k !== 'juggle' || p.leap != null && g.t - p.leap < .5 || key === 'beat');
+    if (p.home === undefined) this.plants(P, p, v, dt, sc, run && !full && key === 'run', S);
     // nothing on him may jump: a change too quick for a body is spread over a few pictures
-    if (this.last && !full && !(S && ['shot', 'volley', 'pass'].includes(S.k)) && p.home === undefined) { P.fk(); let m = 1; const q = Math.max(.5, dt*60); for (const [j, l] of [[5, .07], [9, .22], [13, .22], [16, .24], [20, .24]]) { const a = P.at(j), o = this.lp?.[j]; if (o) m = Math.max(m, Math.hypot(a[0] - o[0], a[1] - o[1], a[2] - o[2])/(l*q)); } if (m > 1 && m < 40) P.mix(this.last, 1 - 1/m); }
+    if (this.last && !full && !(S && ['shot', 'volley', 'pass'].includes(S.k)) && p.home === undefined) { P.fk(); let m = 1; const q = Math.max(.5, dt*60); for (const [j, l] of [[5, .07], [9, .22], [13, .22], [16, .34], [20, .34]]) { const a = P.at(j), o = this.lp?.[j]; if (o) m = Math.max(m, Math.hypot(a[0] - o[0], a[1] - o[1], a[2] - o[2])/(l*q)); } if (m > 1 && m < 40) P.mix(this.last, 1 - 1/m); }
     if (!(typeof RAWMOVE !== 'undefined' && RAWMOVE)) this.human(P, 1);
     P.fk(); this.lp ||= {}; for (const j of [5, 9, 13, 16, 20]) this.lp[j] = [...P.at(j)]; (this.last ||= new Pose()).copy(P);
     this.h.g.position.set(p.x, .012, p.z); this.h.g.rotation.y = p.a; if (!o.dry) this.h.write(P);
@@ -107,6 +111,19 @@ export class Mover {
       if (k.on) { if (!k.l) k.l = [wx + k.x, wz + k.z]; k.x = k.l[0] - wx; k.z = k.l[1] - wz; const d = hyp(k.x, k.z), m = .16; if (d > m) { k.x *= m/d; k.z *= m/d; k.l = [wx + k.x, wz + k.z]; } } else { k.l = null; const e = Math.exp(-12*dt); k.x *= e; k.z *= e; }
       if (hyp(k.x, k.z) > .003) P.reach(h ? 18 : 14, [a[0] + (k.x*c - k.z*s)/sc, a[1], a[2] + (k.x*s + k.z*c)/sc], 1); }
   }
+  plants(P, p, v, dt, sc, on, S){
+    let ov = 0; P.fk(); for (const h of [0, 1]) { const k = this.pl2?.[h]; if (!k) continue; if (k.l) k.y = clamp(wrap(k.a - p.a), -.6, .6); else k.y = (k.y || 0)*Math.exp(-11*dt); if (Math.abs(k.y) > .005) { const q = k.y/2, j = h ? 20 : 16; P.spinG(j, [0, Math.sin(q), 0, Math.cos(q)]); P.fk(j); } } const c = Math.cos(p.a), s = Math.sin(p.a), K = this.pl2 ||= [{ x:0, z:0, l:null }, { x:0, z:0, l:null }];
+    for (const h of [0, 1]) { const j = h ? 20 : 16, k = K[h], a = P.at(j), t = P.at(j + 1), wx = p.x + (t[0]*c + t[2]*s)*sc, wz = p.z + (-t[0]*s + t[2]*c)*sc, sw = h ? (this.ph + .5) % 1 : this.ph;
+      const act = S && (S.k === 'pass' || S.k === 'shot') && !h && S.t > S.hit - .16 && S.t < S.hit + .14 && t[1] < .07;
+      const down = act || on && v >= .9 && sw < this.du - .01 && t[1] < .075;
+      if (down) { if (!k.l) { k.l = [wx + k.x, wz + k.z]; k.a = p.a; k.s = [wx, wz]; } let x = k.l[0] - wx, z = k.l[1] - wz; const d = hyp(x, z), m = act ? .45 : .34; k.e = [wx - k.s[0], wz - k.s[1], p.a]; if (d > m) { x *= m/d; z *= m/d; k.l = [wx + x, wz + z]; } k.x = x; k.z = z; }
+      else { /* next landing: as far ahead of the drift as it will fall behind it */ k.l = null; const q = 1 - Math.exp(-13*dt); let tx = 0, tz = 0; if (on && v >= .9 && k.e) { const r = p.a - k.e[2], C = Math.cos(r), N = Math.sin(r), X = k.e[0]*C + k.e[1]*N, Z = -k.e[0]*N + k.e[1]*C, l = hyp(X, Z), w = Math.min(1, .17/(l*.5 || 1))*.5; tx = X*w; tz = Z*w; } k.u = (k.u || 0) + (tx - (k.u || 0))*q; k.w = (k.w || 0) + (tz - (k.w || 0))*q; k.x += (k.u - k.x)*q; k.z += (k.w - k.z)*q; }
+      if (hyp(k.x, k.z) < .002) continue;
+      const H = P.at(j - 2); let T = [a[0] + (k.x*c - k.z*s)/sc, a[1], a[2] + (k.x*s + k.z*c)/sc];
+      // never further than the leg goes: the knee keeps a little bend
+      { const q = [T[0] - H[0], T[1] - H[1], T[2] - H[2]], L = Math.hypot(...q), m = .778; if (L > m) { if (down && !act) ov = Math.max(ov, L - m + .006); const u = Math.sqrt(Math.max(.01, m*m - q[1]*q[1]))/(hyp(q[0], q[2]) || 1); if (u < 1) { T[0] = H[0] + q[0]*u; T[2] = H[2] + q[2]*u; } } }
+      P.reach(j - 2, T, 1); }
+    this.dp = clamp((this.dp || 0) + ov*Math.min(1, 22*dt) - (this.dp || 0)*Math.min(1, 2.2*dt), 0, .085); }
   // standing men stand: nobody sits in the air, no foot hangs on its toes, somebody's boot is always on the floor
   ground(P, p, v, dt, free){
     P.fk(); const F = [16, 20];
