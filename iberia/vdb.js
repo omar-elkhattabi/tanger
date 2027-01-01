@@ -146,7 +146,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
   sh.refl.value=1;halo.visible=true;R.setRenderTarget(null);R.render(S,cam);halo.visible=false};
  const step=dt=>{const s=Math.sin(P.yaw),c=Math.cos(P.yaw),sp=2.9,tx=(s*-jy-c*jx)*sp,tz=(c*-jy+s*jx)*sp,k=1-Math.exp(-dt*7);P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
   push();const f=floor(P.x,P.z,P.y);P.y+=(f-P.y)*(1-Math.exp(-dt*18));const e=1-Math.exp(-dt*16);P.yaw+=(P.ty-P.yaw)*e;P.pit+=(P.tp-P.pit)*e;
-  const n_=P.z<-.35?'con':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
+  const n_=P.z<-.35?'con':P.z>17.2?'st':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
  const raf=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
  const tick=t=>{if(!live)return;const rd=(t-l)/1000,dt=Math.min(.05,Math.max(0,rd));l=t;if(t-beat>450)jx=jy=0;P.eye=null;step(dt);if(rd>0&&rd<.4){slow=slow*.94+rd*.06;if(slow>.024&&qk>.55&&cnt>60&&cnt%60===0){qk*=.85;size(W,HH)}}cnt++;const k_=P.x.toFixed(4)+P.z.toFixed(4)+P.y.toFixed(3)+P.yaw.toFixed(4)+P.pit.toFixed(4)+W+HH+qk+Math.abs(exv-want()).toFixed(2);if(k_!==was){was=k_;idle=0}else idle++;if(idle<4||cnt<30)draw();raf(tick)};
  say2({k:'p',v:.95});await new Promise(f=>setTimeout(f,0));draw();say2('ready');if(!o.still){l=performance.now();raf(tick)}
