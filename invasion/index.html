@@ -170,6 +170,9 @@ body:has(#end.on) #over{opacity:0!important}#botb{grid-template-columns:1fr auto
 @media(orientation:landscape) and (max-height:560px){#iinfo{width:min(230px,27vw);top:56px;background:#eef0ea9e;padding:8px 10px;margin-left:-8px;border-radius:4px}#iinfo h4{font-size:21px}#iinfo p,#iinfo ul{font-size:15px}.od b{font-size:34px}#ibot{left:auto;width:min(430px,56vw);background:none}#ileftw{text-shadow:0 1px 6px #000}}
 #rules[data-m="2"] #rult [data-v="2"]{opacity:1;box-shadow:0 1px var(--line)}#rules[data-m="2"] [data-s="0"],#rules[data-m="2"] [data-s="1"],#rules[data-m="0"] [data-s="2"],#rules[data-m="1"] [data-s="2"]{display:none}#rult{gap:0}#rult button{padding:0 9px!important}
 body:has(#end.on) #ihud{opacity:0}
+
+/* Invasion: the land itself, not the arms, is the picture on the set-up page */
+#menu[data-mode="2"] #arms{background:#121817 var(--land) 46% 62%/cover}#menu[data-mode="2"] #arms i{display:none}#menu[data-mode="2"] #arms button::after{inset:62% 0 0}#menu[data-mode="2"] #arms #arma{clip-path:inset(0 50% 0 0)}#menu[data-mode="2"] #arms #armb{clip-path:inset(0 0 0 50%)}#menu[data-mode="2"] #back,#menu[data-mode="2"] #back svg{color:#121817!important;stroke:#121817!important;filter:none}
 </style>
 <div class="sheet" id="menu" data-view="home"><div id="art"></div>
 <div id="homev"><h1><span>Battlefield</span><span>Chess</span></h1><nav><button id="cont" hidden>Continue</button><button data-go="chess">Chess</button><button data-go="battle">Battle</button><button data-go="invade">Invasion</button><button data-go="online">Online</button><button class="how" id="howm">Rules</button></nav></div>
@@ -194,8 +197,8 @@ body:has(#end.on) #ihud{opacity:0}
 <p id="off" role="status"></p></div></div></div>
 <div class="sheet" id="end"><div class="card"><h2 id="endt"></h2><p id="ends"></p><p id="endw" hidden></p><button class="go" id="retry" hidden>Try again from there</button><button class="go" id="again">Play again</button><button class="go alt" id="look">See the board</button><button class="go alt" id="home">Menu</button></div></div>
 <div id="promo"><div><button data-p="5" aria-label="Queen">&#9819;&#xFE0E;</button><button data-p="4" aria-label="Rook">&#9820;&#xFE0E;</button><button data-p="3" aria-label="Bishop">&#9821;&#xFE0E;</button><button data-p="2" aria-label="Knight">&#9822;&#xFE0E;</button></div></div>
-<script src="js/chess.js"></script><script src="v/0715fb5f36.js"></script>
-<script>{ const sw = navigator.serviceWorker, go = () => { if (location.hash.startsWith('#g=')) return; const b = document.querySelector('[data-go=invade]'); if (!window.__bf || document.getElementById('load') || !b) return setTimeout(go, 200); b.click(); }; go();
+<script src="js/chess.js"></script><script src="v/ba11d34253.js"></script>
+<script>{ const sw = navigator.serviceWorker, go = () => { if (location.hash.startsWith('#g=')) return; const b = document.querySelector('[data-go=invade]'); if (!window.__bf || document.getElementById('load') || !b) return setTimeout(go, 200); b.click(); setTimeout(() => document.getElementById('play').click(), 60); }; go();
   if (sw) (async () => { try { const r0 = await sw.getRegistration(document.baseURI); if (r0) await r0.unregister(); await sw.register('sw.js', { updateViaCache: 'none' }); } catch { } })();
-  let n = 0; const look = async () => { try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (v.length === 10 && v !== 'a53badba8b' && !n++ && !document.body.matches('.play,.field')) location.replace(location.pathname + '?' + v); } catch { } }; document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); }</script>
+  let n = 0; const look = async () => { try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (v.length === 10 && v !== 'c487c7e474' && !n++ && !document.body.matches('.play,.field')) location.replace(location.pathname + '?' + v); } catch { } }; document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); }</script>
 </body></html>
