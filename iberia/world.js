@@ -348,7 +348,7 @@ const ROOMS=[],v1h=new T.Vector3();let heroM;{
   vec3 wall=wc*(.90+.16*n1)*(.95+.09*n2)*(.94+.12*n3)*(.80+.40*pl);
   {vec2 bu=vec2(w.x/.215,w.y/.073);bu.x+=.5*mod(floor(bu.y),2.);vec2 be=abs(fract(bu)-.5);float bf=1.-smoothstep(.012,.035,px),j=max(smoothstep(.445,.475,be.x),smoothstep(.40,.44,be.y));vec3 br=wall*(1.+bf*(h12(floor(bu)+sd)-.5)*.42);br=mix(br,wc*1.12+.04,j*bf*.55);
    vec2 su=vec2(w.x/1.15,w.y/.56);su.x+=.5*mod(floor(su.y),2.);vec2 se=abs(fract(su)-.5)*vec2(1.15,.56);float sf=1.-smoothstep(.03,.12,px),sj=max(smoothstep(.565,.572,se.x),smoothstep(.271,.277,se.y));vec3 so=wall*(1.+sf*(h12(floor(su)+sd)-.5)*.10)*(1.-.38*sj*sf);wall=mix(br,so,stn);}
-  ${E5?`if(si==291&&up<.5){   // the synagogue's brownstone: squared blocks, red, tan and dark by turns, every course a little different
+  ${E5?`if(si==293&&up<.5){   // the synagogue's brownstone: squared blocks, red, tan and dark by turns, every course a little different
    float cy=w.y/.42,r=floor(cy),hr=h12(vec2(r,3.7)),wd_=mix(.62,1.05,hr);float cx=w.x/wd_+hr*7.;vec2 bi=vec2(floor(cx),r);float a1=h12(bi+11.),a2=h12(bi+29.),a3=h12(bi*1.7+5.);
    vec3 q=mix(vec3(.205,.112,.082),vec3(.300,.205,.150),smoothstep(.35,.9,a1));q=mix(q,vec3(.115,.070,.058),smoothstep(.72,.80,a2));q=mix(q,vec3(.250,.108,.070),smoothstep(.80,.86,a3)*.8);
    q=mix(vec3(.212,.132,.100),q,.64);vec2 e=vec2(abs(fract(cx)-.5)*wd_,abs(fract(cy)-.5)*.42);float jf=1.-smoothstep(.02,.09,px),j=max(smoothstep(wd_*.5-.012,wd_*.5-.004,e.x),smoothstep(.198,.206,e.y));
