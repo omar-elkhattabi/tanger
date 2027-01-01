@@ -2,6 +2,7 @@
 import * as T from "./three.module.js";
 
 import { TEAMS, PEOPLE as PP, MOVES, TONE } from "./data.js";
+import { build } from "./match.js";
 
 const NJ = 22, PAR = PP.parent, J = PP.J;
 
@@ -59,7 +60,8 @@ export function img(u) {
 }
 
 export async function loadPeople() {
- const [pb, mb] = await Promise.all([ "a/people.txt", "a/moves.txt" ].map(bytes));
+ const [pb, mb, rb] = await Promise.all([ "a/people.txt", "a/moves.txt", "a/real.txt" ].map(bytes));
+ build(rb, Pose);
  A.pb = pb;
  for (const c of MOVES) A.clip[c.name] = {
   ...c,

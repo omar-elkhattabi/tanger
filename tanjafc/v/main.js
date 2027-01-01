@@ -1662,7 +1662,7 @@ function record(dt) {
  rec.push({
   at: rec.t,
   b: [ g.b.x, g.b.y, g.b.z ],
-  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ p.x, p.z, mv()[i].va ?? p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
+  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ mv()[i].vx ?? p.x, mv()[i].vz ?? p.z, mv()[i].va ?? p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
  });
  for (;rec.length > 60 && rec[0].at < rec.t - 4.2; ) rec.shift();
 }
@@ -2194,14 +2194,14 @@ export function frame(dt) {
    ring.visible = on;
    if (on) {
     if (ring.who !== c.id) {
-     ring.dx = ring.who == null ? 0 : ring.position.x - c.x;
-     ring.dz = ring.who == null ? 0 : ring.position.z - c.z;
+     ring.dx = ring.who == null ? 0 : ring.position.x - (movers[g.ctl].vx ?? c.x);
+     ring.dz = ring.who == null ? 0 : ring.position.z - (movers[g.ctl].vz ?? c.z);
      ring.who = c.id;
     }
     const e = Math.exp(-dt * 15);
     ring.dx *= e;
     ring.dz *= e;
-    ring.position.set(c.x + ring.dx, .025, c.z + ring.dz);
+    ring.position.set((movers[g.ctl].vx ?? c.x) + ring.dx, .025, (movers[g.ctl].vz ?? c.z) + ring.dz);
     ring.scale.setScalar(rs);
    }
    const q = b.to >= 0 && g.pl[b.to].t === 0 ? g.pl[b.to] : on && (b.own === g.ctl || g.ph === "set" && g.set.t === 0) && hyp(i?.x || 0, i?.z || 0) > .3 ? S.target(g, c, i.x, i.z) : null;
