@@ -1658,7 +1658,7 @@ function record(dt) {
   rec.goal ??= rec.t;
   if (rec.t - rec.goal > .95) return;
  }
- if (rec.length && rec.t - rec[rec.length - 1].at < 1 / 46) return;
+ if (rec.length && rec.t - rec[rec.length - 1].at < 1 / 75) return;
  rec.push({
   at: rec.t,
   b: [ g.b.x, g.b.y, g.b.z ],
@@ -1731,6 +1731,21 @@ function next() {
  });
 }
 
+// between two pictures every joint keeps its swing: a curve through four of them, not a straight jump
+function glide(Q, a, b, c, d, k) {
+ const k2 = k * k, k3 = k2 * k, wa = -.5 * k3 + k2 - .5 * k, wb = 1.5 * k3 - 2.5 * k2 + 1, wc = -1.5 * k3 + 2 * k2 + .5 * k, wd = .5 * k3 - .5 * k2;
+ for (let j = 0; j < b.length; j += 4) {
+  const dot = q => b[j] * q[j] + b[j + 1] * q[j + 1] + b[j + 2] * q[j + 2] + b[j + 3] * q[j + 3] < 0 ? -1 : 1, x = wa * dot(a), y = wc * dot(c), z = wd * dot(d);
+  let l = 0;
+  for (let m = 0; m < 4; m++) {
+   const v = x * a[j + m] + wb * b[j + m] + y * c[j + m] + z * d[j + m];
+   Q[j + m] = v;
+   l += v * v;
+  }
+  l = Math.sqrt(l) || 1;
+  for (let m = 0; m < 4; m++) Q[j + m] /= l;
+ }
+}
 function playReplay(dt) {
  const r = replay;
  if (r.hold || r.done) return;
@@ -1758,12 +1773,9 @@ function playReplay(dt) {
   h.g.position.set(L(p[0], q[0]), .012, L(p[1], q[1]));
   h.g.rotation.y = p[2] + Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2])) * k;
   const P = h.pose;
-  P.q.set(p[3]);
-  P.root.set(p[4]);
-  P.mix({
-   q: q[3],
-   root: q[4]
-  }, k);
+  const o = (rec[i - 1] || a).p[n] || p, u = (rec[i + 2] || b).p[n] || q;
+  glide(P.q, o[3], p[3], q[3], u[3], k);
+  for (let m = 0; m < 3; m++) P.root[m] = L(p[4][m], q[4][m]);
   h.write(P);
  });
  const bx = world.ball.position.x, bz = world.ball.position.z, by = world.ball.position.y, hl = S.HL, hw = S.HW, B = 1;

@@ -2,7 +2,7 @@
 import { A, JI, Pose, arc } from "./people.js";
 import { TRICK, FALL, gloves } from './sim.js';
 const lerp = (a, b, k) => a + (b - a)*k;
-const LO = ['idle', 'walk', 'jog', 'run', 'sprint'], V = [0, 1.35, 2.8, 4.6, 7.0], hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ez = k => k*k*(3 - 2*k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+/* three sets of real runners: no two men near each other move the same way */ const SETS = ['', '2', '3'].map(k => ['idle', 'walk', 'jog' + k, 'run' + k, 'fast' + k, 'sprint' + k]), VS = {}, hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ez = k => k*k*(3 - 2*k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const KICK = { shot:'shot', volley:'shot2', pass:'pass' };
 // a smooth path through timed points
 const track = (K, t) => { let i = 0; const n = K.length; if (t <= K[0][0]) return K[0].slice(1); if (t >= K[n-1][0]) return K[n-1].slice(1); while (t > K[i+1][0]) i++; const a = K[Math.max(0, i-1)], b = K[i], c = K[i+1], d = K[Math.min(n-1, i+2)], h = c[0] - b[0], u = (t - b[0])/h, u2 = u*u, u3 = u2*u; return b.slice(1).map((v, j) => { const w = c[j+1], m = (w - a[j+1])/(c[0] - a[0] || h)*h, q = (d[j+1] - v)/(d[0] - b[0] || h)*h; return (2*u3 - 3*u2 + 1)*v + (u3 - 2*u2 + u)*m + (3*u2 - 2*u3)*w + (u3 - u2)*q; }); };
@@ -11,7 +11,6 @@ const ARMS = [[-.24, 0, .2, 0, -.2], [-.10, .55, 1.05, -.55, -.35], [0, -.10, .9
 // how far each single joint may turn from standing, in radians: spine, chest, neck, head, collarbones, wrists, ankles, toes
 const SPAN = [[1, .60], [2, .50], [3, .50], [4, .65], [5, .60], [6, .42], [10, .42], [9, 1.15], [13, 1.15], [16, 1.25], [20, 1.25], [17, .85], [21, .85]];
 const nz = v => { const l = Math.hypot(...v); return v.map(x => x/l); };
-const DUTY = [1, .60, .33, .262, .205];
 const ss2 = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
 const RAWM = () => typeof RAWMOVE !== 'undefined' && RAWMOVE;
 export class Mover {
@@ -24,7 +23,7 @@ export class Mover {
     const rel0 = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0;
     // direction of travel against where the chest points: hips turn, stride can run backwards
     let rel = v > .4 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : 0, back = 1; this.bk = Math.abs(rel) > (this.bk ? 1.5 : 1.95); if (this.bk) { rel = wrap(rel + Math.PI); back = -1; } this.hp = (this.hp || 0) + (clamp(rel, -1.15, 1.15) - (this.hp || 0))*Math.min(1, 15*dt); this.hips += (this.hp - this.hips)*Math.min(1, 15*dt);
-    let i = 0; while (i < 3 && v > V[i+1]) i++; const k = clamp((v - V[i])/(V[i+1] - V[i]), 0, 1.0), ca = A.clip[LO[i]], cb = A.clip[LO[i+1]];
+    const LO = SETS[this.seed % 3], V = VS[this.seed % 3] ||= LO.map(n => n === 'idle' ? 0 : A.clip[n].sp); let i = 0; while (i < LO.length - 2 && v > V[i+1]) i++; const k0 = clamp((v - V[i])/(V[i+1] - V[i]), 0, 1), k1 = i === 1 ? ez(clamp((k0 - .15)/.6, 0, 1)) : k0; this.gs = (this.gs || 0) + (i + k1 - (this.gs || 0))*Math.min(1, (i + k1 > (this.gs || 0) ? 13 : 9)*dt); i = Math.min(LO.length - 2, Math.floor(this.gs)); const k = this.gs - i, ca = A.clip[LO[i]], cb = A.clip[LO[i+1]];
     /* one stride covers exactly the ground the boots push back, so nothing skates */ const D1 = cb.st*sc, D0 = i ? ca.st*sc : D1*.62, stride = D0 + (D1 - D0)*k; this.ph = (this.ph + back*v*dt/stride + 1) % 1; this.idle += dt*30;
     const at = c => c.name === 'idle' ? this.idle : (this.ph + c.lf/(c.n - 1))*(c.n - 1);
     const mm = false; 
@@ -39,7 +38,7 @@ export class Mover {
     if (run) { P.turn(0, 0, this.hips, 0);  P.turn(1, 0, -this.hips*.45, 0); P.turn(2, 0, -this.hips*.3, 0); P.turn(3, 0, -this.hips*.25, 0); P.turn(0, this.lean + (this.low > .08 ? .16 : .03), 0, -this.roll); P.turn(1, this.low*1.2, 0, this.roll*.3);
       /* he looks and turns his chest into the bend first, sits down to brake, and every man carries himself his own way */
       this.w1 = (this.w1 || 0) + ((p.w || 0) - (this.w1 || 0))*Math.min(1, 14*dt); this.tw += (clamp(this.w1*.055, -.34, .34)*Math.min(1, v/2.5) - this.tw)*Math.min(1, 10*dt); this.brake += (clamp(-fa*.011 - .04, 0, .17)*Math.min(1, v/2) - this.brake)*Math.min(1, 9*dt); const m = this.my, w = Math.min(1, v/3);
-      P.turn(2, m[1]*.045*w, this.tw*.55, 0); P.turn(3, 0, this.tw*.6, 0); P.turn(4, -m[1]*.04*w, 0, 0); P.turn(7, 0, 0, (.07 + .10*m[2])*w + this.brake*1.6); P.turn(11, 0, 0, -(.07 + .10*m[2])*w - this.brake*1.6); P.turn(8, 0, -.16*m[3]*w, 0); P.turn(12, 0, .16*m[3]*w, 0); P.turn(0, -this.brake*1.1, 0, 0); }
+      P.turn(2, m[1]*.045*w, this.tw*.55, 0); P.turn(3, 0, this.tw*.6, 0); P.turn(4, -m[1]*.04*w, 0, 0); P.turn(7, 0, 0, (.03 + .035*m[2])*w + this.brake*1.2); P.turn(11, 0, 0, -(.03 + .035*m[2])*w - this.brake*1.2); P.turn(8, 0, -.16*m[3]*w, 0); P.turn(12, 0, .16*m[3]*w, 0); P.turn(0, -this.brake*1.1, 0, 0); }
     if (this.low > .03 && v < 2.5 && !mm) for (const [s, a] of [[1, 7], [-1, 11]]) { const w = ez(1 - v/2.5)*clamp((this.low - .03)*12, 0, 1); P.turn(a, -.25*w, 0, s*.38*w); P.turn(a + 1, -.65*w, 0, 0); }
     const lie = key === 'beat' && p.beat in FALL, full = lie || S && S.k === 'slide'; if (full) { this.low = 0; this.lean *= .8; this.roll *= .8; }
     { const w = clamp(1 - v/.9, 0, 1), near = p.gk || S || g.dead ? 0 : clamp((9 - bd)/6, 0, 1); this.ready = (this.ready || 0) + (near - (this.ready || 0))*Math.min(1, 3*dt);
@@ -61,7 +60,7 @@ export class Mover {
     if ((run || key === 'beat') && !full) { // the boots belong to the floor: he leans over them, they do not tip with him
       const hc = Math.cos(this.hips), hs = Math.sin(this.hips), sx = run ? -.88*Math.sin(this.roll)*.9 : 0, sz = run ? -.88*Math.sin(this.lean)*.55 : 0, old = run ? 0 : 1; if (run) { P.root[1] -= .88*(1 - Math.cos(this.roll)) + (this.dp || 0); P.fk(); } for (const f of [0, 1]) { const j = f ? 20 : 16, e = F0[f], X = e[0] - R0[0], Z = e[2] - R0[2], y = Math.max(.118, e[1]); let t = old ? P.at(j) : [P.root[0] + X*hc + Z*hs + sx + (f ? -1 : 1)*this.low*.75*clamp(1 - v/5, .2, 1), y, P.root[2] - X*hs + Z*hc + sz]; const h = P.at(j - 2), kn = P.at(j - 1), hy = this.hips, q = [t[0] - h[0], t[1] - h[1], t[2] - h[2]], L = Math.hypot(...q); if (L > .78) { const u = Math.sqrt(Math.max(.01, .6084 - q[1]*q[1]))/(hyp(q[0], q[2]) || 1); if (u < 1) t = [h[0] + q[0]*u, t[1], h[2] + q[2]*u]; }
         P.reach(j - 2, t, 1, [kn[0] - h[0] + (f ? -.05 : .05) + .22*Math.sin(hy), kn[1] - h[1], kn[2] - h[2] + .22*Math.cos(hy)]); if (run && Math.abs(this.roll) > .01) { const w = this.roll*.42; P.spinG(j, [0, 0, Math.sin(w), Math.cos(w)]); P.fk(j); } } }
-    if (!RAWM() && p.home === undefined) this.pin(P, p, v, dt, sc, run && !full && v < .9); this.du = lerp(i ? DUTY[i] : .62, DUTY[i+1], k);
+    if (!RAWM() && p.home === undefined) this.pin(P, p, v, dt, sc, run && !full && v < .9); this.du = lerp(i ? ca.du : cb.du, cb.du, k);
     // the touch itself: the nearer boot goes out to the ball, pushes, and comes back into the stride
     if (run && !full && (!p.gk || !b.hands)) { const rt = 5 + v*1.25, f0 = has && !g.dead && b.ph > 0 && !b.sp && v > .8 ? ((b.ph - 4.71) % 6.283 + 6.283) % 6.283 : 3, ago = f0/rt, nx = (6.283 - f0)/rt, L = this.local(p, b.x, b.y, b.z), near = L[2] > -.1 && L[2] < 1.15 && L[1] < .5, aim = has && near && nx < .17 ? 1 - Math.max(0, nx)/.17 : has && near && ago < .12 ? 1 - ago/.12 : 0;
       this.tw2 = (this.tw2 || 0) + (ez(aim) - (this.tw2 || 0))*Math.min(1, 16*dt); if (this.tw2 < .03) this.tf = this.ph > .42 && this.ph < .92 ? 0 : 1; this.tg ||= [0, .2, .4]; for (const i of [0, 1, 2]) this.tg[i] += (L[i] - this.tg[i])*Math.min(1, 14*dt);
@@ -93,7 +92,7 @@ export class Mover {
     for (const s of [1, -1]) {
       // shoulder, seen from the chest: back 27 degrees with the arm down, less as it lifts; behind him it stays outside the ribs
       const a = s > 0 ? 7 : 11, u = inv(3, dir(a)), o = u.map(v => v), up = clamp(u[1] + .2, 0, 1); let out = u[0]*s, z = u[2]; if (typeof LIMLOG !== 'undefined') LIMLOG(0, -z, out, u[1]);
-      z = Math.max(z, -lerp(.46 + .22*clamp(this.v/4, 0, 1), .24, up)); const near = z < 0 ? .16 + .22*Math.min(1, -z/.5) : lerp(.16, -.55, clamp(z/.5, 0, 1)); out = Math.max(out, near); const r = Math.sqrt(Math.max(.01, 1 - Math.min(.98, out*out + z*z))); set(a, 3, o, [out*s, u[1] < 0 ? -r : r, z]);
+      z = Math.max(z, -lerp(.46 + .38*clamp(this.v/3, 0, 1), .24, up)); const near = z < 0 ? .16 + .22*Math.min(1, -z/.5) : lerp(.16, -.55, clamp(z/.5, 0, 1)); out = Math.max(out, near); const r = Math.sqrt(Math.max(.01, 1 - Math.min(.98, out*out + z*z))); set(a, 3, o, [out*s, u[1] < 0 ? -r : r, z]);
       // elbow: a hinge that closes forwards and across, never backwards
       const U = inv(3, dir(a)), f = inv(3, dir(a + 1)), al = f[0]*U[0] + f[1]*U[1] + f[2]*U[2], W = [-.45*s, .35, .82], wu = W[0]*U[0] + W[1]*U[1] + W[2]*U[2], F = nz(W.map((v, k) => v - wu*U[k])), e = f.map((v, k) => v - al*U[k]), m = Math.hypot(...e); if (typeof LIMLOG !== 'undefined') LIMLOG(1, m > .05 ? (e[0]*F[0] + e[1]*F[1] + e[2]*F[2])/m : 1, m, al);
       { const n = Math.max(m, .10), c = m > .01 ? (e[0]*F[0] + e[1]*F[1] + e[2]*F[2])/m : 1; let g = m > .01 ? e.map(v => v/m) : F; if (c < .26) { const o2 = nz(g.map((v, k) => v - c*F[k]).map(v => v || 1e-6)); g = F.map((v, k) => v*.26 + o2[k]*.9656); } const a2 = Math.max(-.82, al), n2 = Math.sqrt(1 - Math.min(.99, a2*a2)); set(a + 1, 3, f, U.map((v, k) => v*a2 + g[k]*Math.max(n, n2 > n ? n2 : n))); }
