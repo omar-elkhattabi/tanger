@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Street Soccer 2</title><style>html,body{height:100%;margin:0;background:#02040c;color:#fff;font:600 17px system-ui}body{display:grid;place-content:center}</style></head><body><p>Getting the new version</p><script>
+(async () => {
+  // only this game's saved copy goes; his cup, team and settings live elsewhere and stay
+  const lim = (p, t) => Promise.race([p, new Promise(r => setTimeout(r, t))]);
+  try { for (const r of await lim(navigator.serviceWorker.getRegistrations(), 3000) || []) if (new URL(r.scope).pathname.includes("/streetsoccer2/") || r.scope === new URL("../", location).href) await lim(r.unregister(), 3000); } catch (e) {}
+  try { await lim(caches.delete("streetsoccer2-1"), 6000); } catch (e) {}
+  sessionStorage.removeItem("n");
+  location.replace("../?new=" + Date.now());
+})();
+</script></body></html>
