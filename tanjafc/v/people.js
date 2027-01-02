@@ -2,7 +2,6 @@
 import * as T from "./three.module.js";
 
 import { TEAMS, PEOPLE as PP, MOVES, TONE } from "./data.js";
-import { build } from "./match.js";
 
 const NJ = 22, PAR = PP.parent, J = PP.J;
 
@@ -60,8 +59,7 @@ export function img(u) {
 }
 
 export async function loadPeople() {
- const [pb, mb, rb] = await Promise.all([ "a/people.txt", "a/moves.txt", "a/real.txt" ].map(bytes));
- build(rb, Pose);
+ const [pb, mb] = await Promise.all([ "a/people.txt", "a/moves.txt" ].map(bytes));
  A.pb = pb;
  for (const c of MOVES) A.clip[c.name] = {
   ...c,
@@ -468,13 +466,14 @@ function kitCanvas(p, kit, crest, gk, X, team) {
  q.fillStyle = `rgb(${f.map(v => Math.round(v / mx * 255))})`;
  q.fillRect(0, 0, X, X);
  if (gk) {
-  /* gloves are gloves: one plain colour from the cuff down, no skin showing through */ q.fillStyle = "#eceae4";
+  q.fillStyle = "#e9e9e4";
   q.globalCompositeOperation = "source-over";
-  q.fillRect(0, .8 * X, .235 * X, .2 * X);
-  q.fillRect(.765 * X, .8 * X, .235 * X, .2 * X);
-  q.fillStyle = k.c[2];
-  q.fillRect(0, .8 * X, .235 * X, .014 * X);
-  q.fillRect(.765 * X, .8 * X, .235 * X, .014 * X);
+  q.fillRect(0, .8 * X, .23 * X, .2 * X);
+  q.fillRect(.77 * X, .8 * X, .23 * X, .2 * X);
+  q.globalCompositeOperation = "multiply";
+  q.globalAlpha = .55;
+  q.drawImage(A.img.skin, 0, 0, X, X);
+  q.globalAlpha = 1;
  }
  q.globalCompositeOperation = "destination-in";
  q.drawImage(A.img.skin, 0, 0, X, X);

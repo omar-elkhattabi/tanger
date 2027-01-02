@@ -1658,11 +1658,11 @@ function record(dt) {
   rec.goal ??= rec.t;
   if (rec.t - rec.goal > .95) return;
  }
- if (rec.length && rec.t - rec[rec.length - 1].at < 1 / 75) return;
+ if (rec.length && rec.t - rec[rec.length - 1].at < 1 / 46) return;
  rec.push({
   at: rec.t,
   b: [ g.b.x, g.b.y, g.b.z ],
-  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ mv()[i].vx ?? p.x, mv()[i].vz ?? p.z, mv()[i].va ?? p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
+  p: g.pl.map((p, i) => p.out || !mv()[i].last || false ? null : [ p.x, p.z, p.a, Float32Array.from(mv()[i].last.q), [ ...mv()[i].last.root ] ])
  });
  for (;rec.length > 60 && rec[0].at < rec.t - 4.2; ) rec.shift();
 }
@@ -1731,21 +1731,6 @@ function next() {
  });
 }
 
-// between two pictures every joint keeps its swing: a curve through four of them, not a straight jump
-function glide(Q, a, b, c, d, k) {
- const k2 = k * k, k3 = k2 * k, wa = -.5 * k3 + k2 - .5 * k, wb = 1.5 * k3 - 2.5 * k2 + 1, wc = -1.5 * k3 + 2 * k2 + .5 * k, wd = .5 * k3 - .5 * k2;
- for (let j = 0; j < b.length; j += 4) {
-  const dot = q => b[j] * q[j] + b[j + 1] * q[j + 1] + b[j + 2] * q[j + 2] + b[j + 3] * q[j + 3] < 0 ? -1 : 1, x = wa * dot(a), y = wc * dot(c), z = wd * dot(d);
-  let l = 0;
-  for (let m = 0; m < 4; m++) {
-   const v = x * a[j + m] + wb * b[j + m] + y * c[j + m] + z * d[j + m];
-   Q[j + m] = v;
-   l += v * v;
-  }
-  l = Math.sqrt(l) || 1;
-  for (let m = 0; m < 4; m++) Q[j + m] /= l;
- }
-}
 function playReplay(dt) {
  const r = replay;
  if (r.hold || r.done) return;
@@ -1773,9 +1758,12 @@ function playReplay(dt) {
   h.g.position.set(L(p[0], q[0]), .012, L(p[1], q[1]));
   h.g.rotation.y = p[2] + Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2])) * k;
   const P = h.pose;
-  const o = (rec[i - 1] || a).p[n] || p, u = (rec[i + 2] || b).p[n] || q;
-  glide(P.q, o[3], p[3], q[3], u[3], k);
-  for (let m = 0; m < 3; m++) P.root[m] = L(p[4][m], q[4][m]);
+  P.q.set(p[3]);
+  P.root.set(p[4]);
+  P.mix({
+   q: q[3],
+   root: q[4]
+  }, k);
   h.write(P);
  });
  const bx = world.ball.position.x, bz = world.ball.position.z, by = world.ball.position.y, hl = S.HL, hw = S.HW, B = 1;
@@ -2194,14 +2182,14 @@ export function frame(dt) {
    ring.visible = on;
    if (on) {
     if (ring.who !== c.id) {
-     ring.dx = ring.who == null ? 0 : ring.position.x - (movers[g.ctl].vx ?? c.x);
-     ring.dz = ring.who == null ? 0 : ring.position.z - (movers[g.ctl].vz ?? c.z);
+     ring.dx = ring.who == null ? 0 : ring.position.x - c.x;
+     ring.dz = ring.who == null ? 0 : ring.position.z - c.z;
      ring.who = c.id;
     }
     const e = Math.exp(-dt * 15);
     ring.dx *= e;
     ring.dz *= e;
-    ring.position.set((movers[g.ctl].vx ?? c.x) + ring.dx, .025, (movers[g.ctl].vz ?? c.z) + ring.dz);
+    ring.position.set(c.x + ring.dx, .025, c.z + ring.dz);
     ring.scale.setScalar(rs);
    }
    const q = b.to >= 0 && g.pl[b.to].t === 0 ? g.pl[b.to] : on && (b.own === g.ctl || g.ph === "set" && g.set.t === 0) && hyp(i?.x || 0, i?.z || 0) > .3 ? S.target(g, c, i.x, i.z) : null;
