@@ -2,8 +2,8 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {Post} from './post.js?v=287';
-import {fz} from './tz.js?v=287';
+import {Post} from './post.js?v=288';
+import {fz} from './tz.js?v=288';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const EMPTY=true;   // no parked cars, no traffic, nobody about: his wish for now. false brings the cars back
 self.FH=self.FH||(()=>{const s=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,f=()=>s&&/iPhone|iPad/.test(navigator.userAgent)?Math.max(innerHeight,innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerHeight,p=()=>document.documentElement.style.setProperty('--fh',f()+'px');if(s){p();addEventListener('resize',p);const c=document.createElement('style');c.textContent='html,body{height:var(--fh,100%)!important}';document.head.append(c)}return f})();
@@ -687,7 +687,7 @@ const solid=[];for(const t of TR)if(roadDist(t.x,t.z)<60)solid.push([t.x,t.z,t.k
  // bins, benches, planters
  const bin=mergeGeometries([Lt([[.17,.24],[.20,.26],[.245,.80],[.275,.83],[.275,.87],[.235,.88],[.22,.80],[.17,.30]],20).toNonIndexed(),...[0,1,2,3].map(i=>new T.CylinderGeometry(.014,.02,.30,8).translate(.16*Math.cos(i*1.571+.785),.14,.16*Math.sin(i*1.571+.785)).toNonIndexed()),...Array.from({length:14},(_,i)=>new T.BoxGeometry(.018,.46,.014).rotateX(.08).translate(0,.54,.232).rotateY(i*.4488).toNonIndexed())]),be=[];for(let i=0;i<5;i++)be.push(bx(1.8,.035,.085,0,.45,-.2+i*.1));for(let i=0;i<4;i++)be.push(bx(1.8,.085,.03,0,.56+i*.105,-.27-i*.02,-.15));const leg=[];for(const x of[-.8,.8])leg.push(bx(.045,.46,.05,x,.22,.17,-.12),bx(.045,.46,.05,x,.22,-.19,.14),bx(.045,.045,.46,x,.42,-.01),bx(.045,.52,.045,x,.69,-.30,-.17),bx(.045,.035,.40,x,.655,-.06),bx(.045,.24,.035,x,.54,.13),bx(.06,.03,.14,x,.015,.20),bx(.06,.03,.14,x,.015,-.22));
  const pot=Lt([[0,0],[.30,0],[.36,.06],[.47,.50],[.52,.54],[.50,.60],[.42,.58],[.40,.5],[0,.5]],16),I1=[],I2=[],I3=[];
- for(const k of IB?['bourguiba','belgique','sidi','nord','mosquee']:Object.keys(D.roads).filter(k=>D.roads[k].w>6&&!CF?.bare&&!D.ny?.sk)){const q=D.roads[k];let n=0;walkLine(q.p,8.5,(x,z,dx,dz)=>{n++;for(const s of[1,-1]){const o=q.w/2+(n%3===0?2.6:1.15),px=x-dz*o*s,pz=z+dx*o*s,a=Math.atan2(dz*s,-dx*s);if(IB&&Math.hypot(px,pz)<30||D.cfg.nob?.some(r=>px>r[0]&&pz>r[1]&&px<r[2]&&pz<r[3])||!free(px,pz))continue;const h=Math.atan2(-(-dz*s),-(dx*s));if(n%7===3&&s>0||n%7===6&&s<0){I1.push(put(px,pz,h+Math.PI));solid.push([px,pz,.3])}else if(n%6===0){I2.push(put(px,pz,h));solid.push([px,pz,.45])}}})}
+ for(const k of IB?['bourguiba','belgique','sidi','nord','mosquee']:Object.keys(D.roads).filter(k=>D.roads[k].w>6&&!CF?.bare&&!D.ny?.sk)){const q=D.roads[k];let n=0;walkLine(q.p,8.5,(x,z,dx,dz)=>{n++;for(const s of[1,-1]){const o=q.w/2+(n%3===0?2.6:1.15),px=x-dz*o*s,pz=z+dx*o*s,a=Math.atan2(dz*s,-dx*s);if(IB&&Math.hypot(px,pz)<30||D.cfg?.nob?.some(r=>px>r[0]&&pz>r[1]&&px<r[2]&&pz<r[3])||!free(px,pz))continue;const h=Math.atan2(-(-dz*s),-(dx*s));if(n%7===3&&s>0||n%7===6&&s<0){I1.push(put(px,pz,h+Math.PI));solid.push([px,pz,.3])}else if(n%6===0){I2.push(put(px,pz,h));solid.push([px,pz,.45])}}})}
  const T1=D.roads.nord,edge=[];for(let i=0;IB&&i<14;i++){const a=-2.35+i*.105,x=Math.cos(a)*32.6,z=Math.sin(a)*32.6;if(free(x,z)){I3.push(put(x,z,a,1));solid.push([x,z,.5]);TR.push({x,z,r:.62,k:4,v:i,y:gy(x,z)+.5,a:i,h:1.5,small:1})}}
  around([{g:bin,m:Object.assign(M(0x15181a,.42,.45),{side:T.DoubleSide})}],I1,0,far);around([{g:mergeGeometries(be),m:M(0x5a3a22,.7)},{g:mergeGeometries(leg),m:M(0x17191a,.5,.4)}],I2,0,far);around([{g:pot,m:M(0x8a4a30,.85)}],I3,0,far);
  // manhole covers in the lanes and on the pavement
