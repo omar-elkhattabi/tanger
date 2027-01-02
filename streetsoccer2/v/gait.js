@@ -28,7 +28,7 @@ export class Gait {
     const V = hyp(p.vx, p.vz)/sc; this.v += (V - this.v)*Math.min(1, 16*dt); const v = this.v, ta = V > .35 ? wrap(Math.atan2(p.vx, p.vz) - p.a) : this.rel*.98; this.rel = wrap(this.rel + wrap(ta - this.rel)*Math.min(1, 12*dt));
     const W = mixOf(v, this.rel), mv = 1 - (W.m_idle || 0);
     const e = Math.min(1, 11*dt); let S = 0, st = 0, sw = 0; for (const k of LOOPS) { this.w[k] += ((W[k] || 0) - this.w[k])*e; if (this.w[k] < .002) this.w[k] = 0; S += this.w[k]; }
-    st = strideOf(v, this.rel); this.stride = st; this.ph = (this.ph + Math.max(v, .2*mv)*dt/st) % 3; this.idle += dt*30;
+    st = strideOf(v, this.rel); this.stride = st; let go = Math.max(v, .2*mv)*dt/st; if (o.touch != null && v > 1) { let d = .41 + (o.touch - 4.71)/6.283 - this.ph; d -= Math.round(d); go += clamp(d*4*dt, -.28*go, .28*go); } this.ph = (this.ph + go + 3) % 3; this.idle += dt*30;
     P.begin(); for (const k of LOOPS) if (this.w[k]) { const C = A.clip[k]; P.add(k, k === 'm_idle' ? this.idle : C.lf + (this.ph % C.ns)/C.ns*(C.n - 1), this.w[k]/S); } P.end();
     // he leans from the ground up, like a cyclist: into the bend and into the push, as much as the real forces ask for
     const ax = (p.vx - this.px)/Math.max(dt, .004), az = (p.vz - this.pz)/Math.max(dt, .004); this.px = p.vx; this.pz = p.vz; const fa = ax*Math.sin(p.a) + az*Math.cos(p.a), sa = ax*Math.cos(p.a) - az*Math.sin(p.a);
@@ -43,7 +43,8 @@ export class Plant {
     P.fk(); const c = Math.cos(p.a), s = Math.sin(p.a); let lo = 9; for (const j of [16, 20]) lo = Math.min(lo, P.at(j)[1] - .118, P.at(j + 1)[1] - .019); if (lo < 0) { P.root[1] -= lo; P.fk(); }
     for (const h of [0, 1]) { const j = h ? 20 : 16, k = this.k[h], a = P.at(j), t = P.at(j + 1), low = Math.min(a[1] - .118, t[1] - .019), wx = p.x + (t[0]*c + t[2]*s)*sc, wz = p.z + (-t[0]*s + t[2]*c)*sc; k.on = on && low < (k.on ? .030 : .014);
       // dragged too far: he picks the boot up and puts it down again, he never skates on it
-      if (k.up > 0) { k.up -= dt; k.l = null; const e = Math.exp(-22*dt); k.x *= e; k.z *= e; } else if (k.on) { if (!k.l) k.l = [wx + k.x, wz + k.z]; k.x = k.l[0] - wx; k.z = k.l[1] - wz; if (hyp(k.x, k.z) > max) k.up = .13; } else { k.l = null; const e = Math.exp(-14*dt); k.x *= e; k.z *= e; }
-      const lift = k.up > 0 ? .055*Math.sin(Math.PI*k.up/.13) : 0;
+      const go = () => { k.l = null; k.r = [k.x, k.z]; k.rt = 0; }, fade = () => { if (!k.r) { k.x = k.z = 0; return; } k.rt += dt; const u = clamp(k.rt/.24, 0, 1), w = 1 - u*u*u*(u*(6*u - 15) + 10); k.x = k.r[0]*w; k.z = k.r[1]*w; if (u >= 1) k.r = null; };
+      if (k.up > 0) { k.up -= dt; fade(); } else if (k.on) { if (!k.l) { k.l = [wx + k.x, wz + k.z]; k.r = null; } k.x = k.l[0] - wx; k.z = k.l[1] - wz; if (hyp(k.x, k.z) > max) { k.up = .24; go(); } } else { if (k.l) go(); fade(); }
+      const lift = k.up > 0 ? .05*Math.sin(Math.PI*k.up/.24)**2 : 0;
       if (hyp(k.x, k.z) > .002 || lift) P.reach(h ? 18 : 14, [a[0] + (k.x*c - k.z*s)/sc, a[1] + lift, a[2] + (k.x*s + k.z*c)/sc], 1); } }
 }
