@@ -144,7 +144,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
  for(const e of EN)e.env.value=cubes[0].texture;
  {const seen=new Set(),Q=[];S.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){const id=JSON.stringify(m.defines||0);if(!seen.has(id)){seen.add(id);Q.push([o,m])}}});const all=Q.length;let done=0;const okp=m=>{const p=R.properties.get(m).currentProgram;return !p||p.isReady()};const lane=async()=>{for(let j;j=Q.shift();){const[o,m]=j,k=o===halo?o:new T.Mesh(o.geometry,m);try{R.compile(k,cam,S)}catch(e){}for(let i=0;i<3000&&!okp(m);i++)await new Promise(f=>setTimeout(f,12));done++;say2({k:'p',v:.5+.42*done/all});await new Promise(f=>setTimeout(f,0))}};await Promise.all([lane(),lane(),lane()])}
  EN.forEach((e,i)=>{const cc=new T.CubeCamera(.1,130,cubes[i]);cc.position.copy(e.eC.value);cc.updateMatrixWorld(true);sh.cam.value.copy(cc.position);sh.lin.value=1;for(const x of EN)x.env.value=cubes[(i+1)%2].texture;for(const m of ms)if(m.transparent)m.visible=false;cc.update(R,S);for(const m of ms)m.visible=true});EN.forEach((e,i)=>e.env.value=cubes[i].texture);sh.lin.value=0;
- const PI=Math.PI,AT={wg:[41.8,57.3,0,.03],door:[41.8,57.3,0,.03]},P={x:0,z:0,y:0,h:1.65,yaw:0,pit:0,vx:0,vz:0,ty:0,tp:0},LX=41.8,ZC=60.7;
+ const PI=Math.PI,AT={sal:[19.,63.2,PI*.5,.03],wg:[41.8,57.3,0,.03],door:[41.8,57.3,0,.03]},P={x:0,z:0,y:0,h:1.65,yaw:0,pit:0,vx:0,vz:0,ty:0,tp:0},LX=41.8,ZC=60.7;
  // the floor under a point, the one nearest to where the feet already are
  const floor=()=>0;
  const put=a=>{[P.x,P.z,P.yaw,P.pit]=a;P.y=floor(P.x,P.z,a[4]??0);P.eye=a[5]??null;P.ty=P.yaw;P.tp=P.pit;P.rol=a[6]||0;P.vx=P.vz=0};put(o.at&&o.at.length?o.at:AT[o.at]||AT.door);
@@ -162,7 +162,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
   sh.refl.value=1;halo.visible=true;R.setRenderTarget(null);R.render(S,cam);halo.visible=false};
  const step=dt=>{const s=Math.sin(P.yaw),c=Math.cos(P.yaw),sp=2.9,tx=(s*-jy-c*jx)*sp,tz=(c*-jy+s*jx)*sp,k=1-Math.exp(-dt*7);P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
   push();const f=floor(P.x,P.z,P.y);P.y+=(f-P.y)*(1-Math.exp(-dt*18));const e=1-Math.exp(-dt*16);P.yaw+=(P.ty-P.yaw)*e;P.pit+=(P.tp-P.pit)*e;
-  const n_=P.z<56.9&&Math.abs(P.x-41.8)<3.6?'wg':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
+  const n_=P.z<56.9&&Math.abs(P.x-41.8)<3.6?'wg':P.x<18.3&&P.z>62.2&&P.z<64.3?'sal':null;if(n_!==nr){nr=n_;say2({k:'near',id:n_})}};
  const raf=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
  const tick=t=>{if(!live)return;const rd=(t-l)/1000,dt=Math.min(.05,Math.max(0,rd));l=t;if(t-beat>450)jx=jy=0;P.eye=null;step(dt);if(rd>0&&rd<.4){slow=slow*.94+rd*.06;if(slow>.024&&qk>.55&&cnt>60&&cnt%60===0){qk*=.85;size(W,HH)}}cnt++;const k_=P.x.toFixed(4)+P.z.toFixed(4)+P.y.toFixed(3)+P.yaw.toFixed(4)+P.pit.toFixed(4)+W+HH+qk+Math.abs(exv-want()).toFixed(2);if(k_!==was){was=k_;idle=0}else idle++;if(idle<4||cnt<30)draw();raf(tick)};
  say2({k:'p',v:.95});await new Promise(f=>setTimeout(f,0));draw();say2('ready');if(!o.still){l=performance.now();raf(tick)}
