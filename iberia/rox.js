@@ -26,7 +26,10 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  vec3 rl=texture2D(rel,vU).rgb;
 #endif
 #ifdef ST
- {vec4 n1=texture2D(nz,W2*.14),n2=texture2D(nz,P2*.9);a=abs(N.y)>.6&&vW.y<4.?vec3(.400,.265,.130)*(.85+.3*n1.g):vec3(.70,.60,.42)*(.94+.10*n1.g);ro=.6;f0=.03;}
+ {vec4 n1=texture2D(nz,W2*.14),n2=texture2D(nz,P2*.9);a=abs(N.y)>.6&&vW.y<4.?vec3(.400,.255,.170)*(.90+.2*n1.g):vec3(.70,.60,.42)*(.94+.10*n1.g);ro=.6;f0=.03;}
+#endif
+#ifdef LUN
+ {a=vec3(.115,.045,.026)*mix(.55,1.5,rl.r)*mix(.5,1.,rl.g);BUMP(BH);ro=.38;f0=.045;}
 #endif
 #ifdef RLF
  {a=vec3(.70,.60,.42)*mix(.46,1.04,rl.g);BUMP(BH);ro=.6;f0=.03;}
@@ -35,7 +38,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
  {a=vec3(.64,.52,.37)*mix(.46,1.04,rl.g);vec2 c_=fract((vU-RU.xy)/(RU.zw-RU.xy))-.5;float r=length(c_)*2.,in_=smoothstep(.72,.68,r);a=mix(a,vec3(.36,.26,.13)*mix(.35,1.1,rl.r),in_);a=mix(a,vec3(.018,.015,.012),rl.b*in_);BUMP(BH);ro=.5;f0=.04;}
 #endif
 #ifdef BZP
- {a=mix(vec3(.330,.175,.065),vec3(.800,.560,.250),smoothstep(.05,.75,rl.r))*mix(.35,1.,rl.g);if(vW.z>28.)a*=vec3(1.10,.86,.62);N=bmp(N,rl.r,.085*(1.-.80*smoothstep(3.,13.,dist)),dist);met=.55;ro=.36;f0=.05;}
+ {bool fr=vW.z>28.;a=fr?mix(vec3(.560,.370,.105),vec3(.930,.690,.270),smoothstep(.05,.75,rl.r)):mix(vec3(.335,.150,.060),vec3(.880,.640,.290),smoothstep(.05,.70,rl.r));a*=mix(.42,1.,rl.g);N=bmp(N,rl.r,(fr?.055:.085)*(1.-.70*smoothstep(5.,18.,dist)),dist);met=fr?.75:.45;ro=fr?.30:.38;f0=.05;}
 #endif
 #ifdef MARB
  {vec2 p=W2;if(abs(N.y)>.7)p=P2;p.x+=floor(p.x/.92)*3.7;vec2 q=mat2(.80,.60,-.60,.80)*p;vec4 n1=texture2D(nz,q*vec2(.30,.11)+.3),n2=texture2D(nz,q*vec2(.95,.16)+n1.g*.10),n4=texture2D(nz,p*3.1),n5=texture2D(nz,q*vec2(1.9,.30)+n2.b*.07);float v=abs(n2.g-.5),v2=abs(n5.g-.5+.15*(n1.b-.5)),v3=abs(n5.b-.56);a=mix(vec3(.600,.520,.330),vec3(.755,.690,.520),smoothstep(.25,.75,n1.g*.6+.4*n2.b));a=mix(a,vec3(.43,.38,.235),smoothstep(.45,.80,n2.b)*.75);a=mix(a,vec3(.265,.245,.165),(1.-smoothstep(.0,.085,v))*.80*smoothstep(.22,.50,n1.b+.25*n4.g));a=mix(a,vec3(.20,.175,.12),(1.-smoothstep(.0,.030,v2))*.72);a=mix(a,vec3(.86,.82,.71),(1.-smoothstep(0.,.022,v3))*.35);a*=.95+.08*n4.g;
@@ -51,10 +54,10 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
   a=mix(a,a*.45,t.x*.6);ro=.085+.09*n2.g;f0=.05;N=normalize(N+(vec3(n2.g,n2.b,n1.g)-.5)*.008*near);}
 #endif
 #ifdef GUA
- {vec4 n1=texture2D(nz,W2*.22),n2=texture2D(nz,W2*7.);a=(vW.y<1.2?vec3(.095,.050,.035):vW.y>3.02&&vW.z<10.1&&vW.y<3.6?vec3(.05,.03,.02):vec3(.190,.058,.052))*(.86+.2*n1.g)*(.88+.24*n2.b*near);ro=.85;f0=.02;if(vW.y<1.2){ro=.4;f0=.04;}}
+ {vec4 n1=texture2D(nz,W2*.22),n2=texture2D(nz,W2*7.);float up=step(3.05,vW.y)*step(vW.z,10.5);vec3 g=vec3(.062,.076,.095),r=vec3(.150,.026,.032);a=mix(vec3(.110,.022,.026),mix(g,r,step(abs(vW.x),2.7)),up)*(.86+.2*n1.g)*(.9+.2*n2.b*near);vec2 q=abs(fract(W2/vec2(.8,.45))-.5)*vec2(.8,.45);float fw=fwidth(W2.x)+fwidth(W2.y)+1e-4,e=min(.4-q.x,.225-q.y);a*=1.-.5*(1.-smoothstep(.003,.003+fw,e))*min(1.,.006/fw)*up;ro=.8;f0=.025;}
 #endif
 #ifdef TZ
- {vec2 p=abs(N.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y);vec4 n1=texture2D(nz,p*.16),n2=texture2D(nz,p*2.1),n3=texture2D(nz,p*13.);float fw=fwidth(p.x)+fwidth(p.y);vec2 w=abs(fract(p/.0062)-.5);float tf=(w.x+w.y-.5)*clamp(1.-fw/.006,0.,1.);a=vec3(.235,.020,.027)*(.84+.24*n1.g)*(.90+.18*n2.g)*(1.+.45*tf+.28*(n3.r-.5)*near);a=mix(a,a*.74,smoothstep(.55,.85,n2.b)*.35);ro=.95;f0=.012;}
+ {vec2 p=abs(N.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y);vec4 n1=texture2D(nz,p*.16),n2=texture2D(nz,p*2.1),n3=texture2D(nz,p*13.);float fw=fwidth(p.x)+fwidth(p.y);vec2 w=abs(fract(p/.0062)-.5);float tf=(w.x+w.y-.5)*clamp(1.-fw/.006,0.,1.);a=(vW.z>9.9?vec3(.255,.036,.022):vec3(.235,.020,.027))*(.84+.24*n1.g)*(.90+.18*n2.g)*(1.+.45*tf+.28*(n3.r-.5)*near);a=mix(a,a*.74,smoothstep(.55,.85,n2.b)*.35);ro=.95;f0=.012;}
 #endif
 #ifdef QT
  {vec2 p=vW.xz;vec4 t=tile(p,.205,.005);vec4 n=texture2D(nz,p*2.3),n1=texture2D(nz,p*.13),n3=texture2D(nz,p*9.);a=mix(vec3(.270,.098,.052),vec3(.345,.140,.078),t.y)*(.84+.24*n.g)*(.90+.18*n1.g);a=mix(a,a*.72,smoothstep(.55,.8,n3.g)*.35*near);a=mix(a,vec3(.115,.075,.055),t.x*.75);a=mix(a,a*.6,gum(p)*.3);ro=.40+.22*n.b+.2*t.x;f0=.035;}
@@ -122,7 +125,7 @@ void main(){vec3 N=normalize(vN),V=cam-vW;float dist=length(V);V/=dist;if(dot(N,
 #endif
  gl_FragColor=vec4(c,al);}`;
 const HV=`attribute vec4 p;varying vec2 u;varying float k;void main(){u=position.xy;vec4 v=viewMatrix*vec4(p.xyz,1.);k=smoothstep(.8,4.,-v.z);v.xyz*=1.-min(.4,p.w*.4)/max(length(v.xyz),.6);v.xy+=position.xy*p.w;gl_Position=projectionMatrix*v;}`,HF=`precision highp float;varying vec2 u;varying float k;void main(){float r=length(u);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(vec3(.20,.150,.080)*a*a*a*k,1.);}`;
-const M={mf:{s:'MF',fl:1},trv:{s:'TRV',fl:1},st:{s:'ST'},rlf:{s:'RLF',r:1,bh:.10},lunr:{s:'RLF',r:1,bh:.16},ros:{s:'ROS',r:1,bh:.12},bzp:{s:'BZP',r:1},gua:{s:'GUA'},tz:{s:'TZ'},qt:{s:'QT',fl:1},mp:{s:'MARB'},mr:{s:'MRB2'},pl:{s:'PL'},sky:{s:'SKY'},win:{s:'WIN',v:1,we:3.0},win2:{s:'WIN',v:2,we:1.0},win3:{s:'WIN',v:3,we:1.5},win4:{s:'WIN',v:4,we:1.3},clk:{s:'CLK'},cut:{s:'CUT',tr:1},paint:{s:'PAINT',cod:1},sign:{s:'SIGN'},signe:{s:'SIGNE'},emis:{s:'EMIS',cod:1},glass:{s:'GLASS',tr:1,ga:.05}};
+const M={mf:{s:'MF',fl:1},trv:{s:'TRV',fl:1},st:{s:'ST'},rlf:{s:'RLF',r:1,bh:.10},lunr:{s:'LUN',r:1,bh:.16},ros:{s:'ROS',r:1,bh:.12},bzp:{s:'BZP',r:1},gua:{s:'GUA'},tz:{s:'TZ'},qt:{s:'QT',fl:1},mp:{s:'MARB'},mr:{s:'MRB2'},pl:{s:'PL'},sky:{s:'SKY'},win:{s:'WIN',v:1,we:3.0},win2:{s:'WIN',v:2,we:1.0},win3:{s:'WIN',v:3,we:1.5},win4:{s:'WIN',v:4,we:1.3},clk:{s:'CLK'},cut:{s:'CUT',tr:1},paint:{s:'PAINT',cod:1},sign:{s:'SIGN'},signe:{s:'SIGNE'},emis:{s:'EMIS',cod:1},glass:{s:'GLASS',tr:1,ga:.05}};
 export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;const say2=x=>say&&say(x);
  let got_=0;const pull=async u=>{for(let i=0;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status+' '+u);const b=await r.arrayBuffer();clearTimeout(t);say2({k:'p',v:.5*++got_/5});return b}catch(e){clearTimeout(t);if(i>1)throw e}}};
  const tex=async(n,mm)=>{const b=new Blob([await pull(A+'rox-'+n+'.webp'+q)],{type:'image/webp'}),i=await createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(()=>createImageBitmap(b)),t=new T.Texture(i);t.flipY=false;t.premultiplyAlpha=false;t.colorSpace=T.NoColorSpace;t.generateMipmaps=!!mm;t.minFilter=mm?T.LinearMipmapLinearFilter:T.LinearFilter;t.anisotropy=mm?Math.min(6,R.capabilities.getMaxAnisotropy()):1;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;i.close?.()};return t};
@@ -132,7 +135,7 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
  const U8=new Uint8Array(buf),n=new Uint32Array(buf.slice(0,4))[0],H=JSON.parse(new TextDecoder().decode(U8.subarray(4,4+n)));let off=4+n;const v3=(x,y,z)=>new T.Vector3(x,y,z);
  const gf={c:2305,i:false,f:0};{const gl=R.getContext(),o_=gl.frontFace.bind(gl);gl.frontFace=m=>{gf.c=m;o_(gf.i?m^1:m)};gf.f=i=>{gf.i=i;gl.frontFace(gf.c)}}
  const S=new T.Scene(),mir=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),m2=new T.PerspectiveCamera(),c4=new T.Vector4(),vp=new T.Matrix4(),q4=new T.Vector4();S.background=new T.Color(0x0a0808);const cam=new T.PerspectiveCamera(70,1,.1,130);
- const EN=[[[0.,2.2,1.2],[-4.4,0.,-2.9],[4.4,3.5,6.5]],[[0.,2.4,20.],[-9.2,-1.,10.],[9.2,9.2,31.]],[[0.,5.0,5.6],[-7.2,2.24,-2.9],[7.2,7.0,9.9]]].map(e=>({eC:{value:v3(...e[0])},eA:{value:v3(...e[1])},eB:{value:v3(...e[2])},env:{value:null}})),cubes=EN.map(()=>new T.WebGLCubeRenderTarget(512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));
+ const EN=[[[0.,2.2,1.2],[-4.4,0.,-2.9],[4.4,3.5,6.5]],[[0.,2.4,20.],[-8.6,-1.,10.],[8.6,11.2,31.]],[[0.,5.0,5.6],[-7.2,2.24,-2.9],[7.2,7.0,9.9]]].map(e=>({eC:{value:v3(...e[0])},eA:{value:v3(...e[1])},eB:{value:v3(...e[2])},env:{value:null}})),cubes=EN.map(()=>new T.WebGLCubeRenderTarget(512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));
  const sh={plo:{value:v3(...H.lo)},psp:{value:v3(...H.sp)},KV:{value:H.kv},lin:{value:0},res:{value:new T.Vector2()},ex:{value:1},cam:{value:v3(0,0,0)},refl:{value:0},nz:{value:nz},map:{value:sg},rel:{value:rel},skym:{value:rel},mir:{value:lm},mVP:{value:new T.Matrix4()},mY:{value:0}};
  const ms=[],geos=[],meshes=[];const mk=(k,zi)=>{const d=M[k],df={[d.s]:1};if(d.cod)df.COD=1;if(d.fl)df.FLOOR_=1;if(d.def)df[d.def]=1;if(d.r)df.RELB=1;if(d.bh)df.BH=d.bh.toFixed(3);if(d.v){df.WIN=d.v;df.WE=d.we.toFixed(2)}if(k==='ros')df.RU='vec4('+H.ros.map(v=>v.toFixed(6)).join()+')';if(d.ga)df.GA=d.ga.toFixed(2);const e=EN[zi],l=['mf','qt','trv','mp','mr','pl'].includes(k)?0:1;
   const m=new T.ShaderMaterial({defines:df,vertexShader:VS,fragmentShader:FS,side:d.tr?T.DoubleSide:T.FrontSide,transparent:!!d.tr,depthWrite:!d.tr,blending:d.tr?T.CustomBlending:T.NormalBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{...sh,...e,lmap:{value:l?lm1:lm},K:{value:H.k[l]}}});m.userData={k,fl:!!d.fl};ms.push(m);return m},MC={},mat=(k,z)=>MC[k+z]||(MC[k+z]=mk(k,z));
@@ -146,13 +149,13 @@ export async function open(cv,o,say){const A=o.base,q=o.v||'',R=new T.WebGLRende
  EN.forEach((e,i)=>{const cc=new T.CubeCamera(.1,130,cubes[i]);cc.position.copy(e.eC.value);cc.updateMatrixWorld(true);sh.cam.value.copy(cc.position);sh.lin.value=1;for(const x of EN)x.env.value=cubes[(i+1)%2].texture;for(const m of ms)if(m.transparent)m.visible=false;cc.update(R,S);for(const m of ms)m.visible=true});EN.forEach((e,i)=>e.env.value=cubes[i].texture);sh.lin.value=0;
  const PI=Math.PI,AT={door:[-9.1,1.5,PI*.5,.03],in:[-9.1,1.5,PI*.5,.03],salle:[0,11.3,0,.06]},P={x:0,z:0,y:0,h:1.65,yaw:0,pit:0,vx:0,vz:0,ty:0,tp:0},LX=0.,ZC=12.;
  // the floor under a point, the one nearest to where the feet already are
- const floor=(x,z,y=0)=>{const m=y+.62,ax=Math.abs(x);let b=z<9.6?0:-.05*(Math.min(Math.max(z,10),28)-10);const t=h=>{if(h<=m&&h>b)b=h};if(z<10){if(ax<1.8&&z>3.3&&z<7.3)t(Math.min(2.24,.16+(z-3.4)/.3*.16));if(ax<=2.42&&z>=7.3)t(2.24);const u=ax-2.4,v=z-7.5,rr=(3.9-2.24)/10;if(u>=0&&ax<4.1){if(v>=0)t(2.24+rr*(.5+4*Math.atan2(u,v)/(PI/2)));else if(z>5.5)t(Math.min(3.9,2.24+rr*(4.5-v/.28)))}if(ax>2.3||z<4.45)if(!(ax<4.07&&z>5.82))t(z<8.6||ax<5.5?3.9:Math.min(4.29,3.9+(z-8.6)/.7*.39))}for(const[x0,z0,x1,z1,y0,y1,a]of H.stp)if(x>=x0&&x<=x1&&z>=z0&&z<=z1)t(y0+(y1-y0)*(a?(z-z0)/(z1-z0):(x-x0)/(x1-x0)));if(z>12&&z<17.3+.014*x*x)t(4.29-Math.min(1,Math.max(0,(z-11.7)/.95*.2)));return b};
+ const floor=(x,z,y=0)=>{const m=y+.62,ax=Math.abs(x);let b=z<9.6?0:-.05*(Math.min(Math.max(z,10),28)-10);const t=h=>{if(h<=m&&h>b)b=h};if(z<10){if(ax<1.8&&z>3.3&&z<7.3)t(Math.min(2.24,.16+(z-3.4)/.3*.16));if(ax<=2.42&&z>=7.3)t(2.24);const u=ax-2.4,v=z-7.5,rr=(3.9-2.24)/10;if(u>=0&&ax<4.1){if(v>=0)t(2.24+rr*(.5+4*Math.atan2(u,v)/(PI/2)));else if(z>5.5)t(Math.min(3.9,2.24+rr*(4.5-v/.28)))}if(ax>2.3||z<4.45)if(!(ax<4.07&&z>5.82))t(z<8.6||ax<5.5?3.9:Math.min(4.29,3.9+(z-8.6)/.7*.39))}for(const[x0,z0,x1,z1,y0,y1,a]of H.stp)if(x>=x0&&x<=x1&&z>=z0&&z<=z1)t(y0+(y1-y0)*(a?(z-z0)/(z1-z0):(x-x0)/(x1-x0)));if(z>=10&&z<17.3+.014*x*x)t(z>14.75||ax>6.2&&ax<7.1?4.29:4.29+.5*Math.min(9,Math.max(0,(15.-z)/.95)));return b};
  const put=a=>{[P.x,P.z,P.yaw,P.pit]=a;P.y=floor(P.x,P.z,a[4]??0);P.eye=a[5]??null;P.ty=P.yaw;P.tp=P.pit;P.rol=a[6]||0;P.vx=P.vz=0};put(o.at&&o.at.length?o.at:AT[o.at]||AT.door);
  let vk=null,was='',idle=0,jx=0,jy=0,beat=0,W=0,HH=0,live=true,l=0,qk=o.q||1,slow=0,cnt=0,exv=0,nr=null,mf=0,my=9,mp=9,mx=9e9,mz=0,me_=0;
  const size=(w,h)=>{W=w;HH=h;const x=Math.max(2,Math.round(w*qk)),y=Math.max(2,Math.round(h*qk));R.setSize(x,y,false);cam.aspect=w/h;cam.fov=o.fov||(w<h?76:62);cam.updateProjectionMatrix();mir.setSize(Math.max(64,x*.5|0),Math.max(64,y*.5|0));sh.res.value.set(x,y)};size(o.w,o.h);
  const push=()=>{for(let k=0;k<3;k++)for(const[a,b,c,d,lv]of H.col){const RD=.26;if(lv===1){if(P.y>1.6)continue}else if(lv===2){if(P.y<1.6)continue}else if(lv===3){if(P.y<2.9)continue}else if(lv===4){if(P.y>3.2)continue}else if(lv===5){if(P.y<1.6||P.y>3.6)continue}
   const ex=c-a,ez=d-b,t=Math.max(0,Math.min(1,((P.x-a)*ex+(P.z-b)*ez)/(ex*ex+ez*ez+1e-9))),dx=P.x-a-ex*t,dz=P.z-b-ez*t,r=Math.hypot(dx,dz);if(r<RD&&r>1e-5){P.x+=dx/r*(RD-r);P.z+=dz/r*(RD-r)}}};
- const want=()=>(P.z<9.?.90:P.z>12.?1.6:.90+.7*(P.z-9.)/3.)*(o.exa||1);
+ const want=()=>(P.z<9.?.90:P.z>12.?1.25:.90+.35*(P.z-9.)/3.)*(o.exa||1);
  const draw=()=>{const y=P.eye??P.y+P.h;exv=o.still||!exv?want():exv+(want()-exv)*.05;sh.ex.value=exv;cam.position.set(P.x,y,P.z);cam.rotation.order='YXZ';cam.rotation.set(P.pit,P.yaw+PI,P.rol||0);cam.updateMatrixWorld();sh.cam.value.copy(cam.position);
   for(const m of meshes)m.renderOrder=Math.round(Math.max(0,m.geometry.boundingSphere.center.distanceTo(cam.position)-m.geometry.boundingSphere.radius*.8)*2);
   // the floor's own picture: the room seen from under it, everything lower cut away
